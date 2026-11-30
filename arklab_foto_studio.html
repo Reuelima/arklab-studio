@@ -1744,7 +1744,7 @@ try{state&&state.f&&state.f.custom==="ebook"&&route===state.f.id&&go(route,!0)}c
 <script id="v21-version">
 /* ===================== v21: versão visível no menu e no Painel do Administrador ===================== */
 (function(){
-window.ARK_VERSION="v28.1";window.ARK_BUILD="29/11/2026";
+window.ARK_VERSION="v28.2";window.ARK_BUILD="29/11/2026";
 const RAW="https://raw.githubusercontent.com/Reuelima/arklab-studio/main/arklab_foto_studio.html";
 function badge(){try{const b=document.querySelector("#sb .px-brand small");if(b&&!b.querySelector(".ark-ver")){const s=document.createElement("span");s.className="ark-ver";s.style.cssText="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--soft);font-weight:700;font-size:10.5px";s.textContent=ARK_VERSION;s.title=ARK_BUILD;b.appendChild(s)}}catch(e){}}
 const _rs5=renderSidebar;renderSidebar=function(){const r=_rs5.apply(this,arguments);badge();return r};
@@ -2912,7 +2912,7 @@ async function render(o){const ims=await Promise.all(o.srcs.map(loadImg)),f=o.fm
  if(audio){ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:audio.rate});await ac.resume();const b=ac.createBuffer(1,audio.pcm.length,audio.rate);b.copyToChannel(audio.pcm,0);src=ac.createBufferSource();src.buffer=b;const d=ac.createMediaStreamDestination();src.connect(d);tracks.push(...d.stream.getAudioTracks())}
  frame(0);const rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:W*H>1.5e6?9e6:7e6,audioBitsPerSecond:160e3}),ch=[];rec.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);const done=new Promise(r=>rec.onstop=r);
  rec.start(250);const t0=performance.now(),a0=ac?ac.currentTime+.05:0;src&&src.start(a0);
- await new Promise(res=>{let lastT=0,lastCap=-1;const clk=()=>{if(!ac)return(performance.now()-t0)/1000;let c=ac.currentTime;try{const ts=ac.getOutputTimestamp&&ac.getOutputTimestamp();if(ts&&ts.performanceTime)c=ts.contextTime+(performance.now()-ts.performanceTime)/1000}catch(e){}return Math.max(0,c-a0)};const tick=()=>{if(o.cancel&&o.cancel.on){res();return}const t=Math.max(lastT,clk());lastT=t;if(t>=total){res();return}frame(t);if(canReq&&t-lastCap>=1/30-.004){vtr.requestFrame();lastCap=t}o.onProgress&&o.onProgress(t/total);document.hidden?setTimeout(tick,16):requestAnimationFrame(tick)};tick()});
+ await new Promise(res=>{let lastT=0,lastCap=-1;const clk=()=>{if(!ac)return(performance.now()-t0)/1000;let c=ac.currentTime;try{const ts=ac.getOutputTimestamp&&ac.getOutputTimestamp();if(ts&&ts.performanceTime){const c2=ts.contextTime+(performance.now()-ts.performanceTime)/1000;if(Math.abs(c2-c)<.5)c=c2}}catch(e){}return Math.max(0,c-a0)};const tick=()=>{if(o.cancel&&o.cancel.on){res();return}const t=Math.max(lastT,clk());lastT=t;if(t>=total||performance.now()-wall0>(total+8)*1000){res();return}frame(t);if(canReq&&t-lastCap>=1/30-.004){vtr.requestFrame();lastCap=t}o.onProgress&&o.onProgress(t/total);setTimeout(tick,1000/60)};const wall0=performance.now();tick()});
  frame(total);canReq&&vtr.requestFrame();await wait(150);rec.stop();ims.forEach(v=>v&&v.__vid&&v.pause());await done;tracks.forEach(t=>t.stop());ac&&ac.close();
  return{blob:new Blob(ch,{type:mime.split(";")[0]}),ext:mime.includes("mp4")?"mp4":"webm"}}
 async function jszip(){window.JSZip||await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https:/"+"/cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";s.onload=res;s.onerror=()=>rej(new Error("ZIP"));document.head.appendChild(s)});return new JSZip}
