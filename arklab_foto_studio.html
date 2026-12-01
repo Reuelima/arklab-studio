@@ -1757,7 +1757,7 @@ try{state&&state.f&&state.f.custom==="ebook"&&route===state.f.id&&go(route,!0)}c
 <script id="v21-version">
 /* ===================== v21: versão visível no menu e no Painel do Administrador ===================== */
 (function(){
-window.ARK_VERSION="v38.1";window.ARK_BUILD="29/11/2026";
+window.ARK_VERSION="v38.3";window.ARK_BUILD="29/11/2026";
 const RAW="https://raw.githubusercontent.com/Reuelima/arklab-studio/main/arklab_foto_studio.html";
 function badge(){try{const b=document.querySelector("#sb .px-brand small");if(b&&!b.querySelector(".ark-ver")){const s=document.createElement("span");s.className="ark-ver";s.style.cssText="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--soft);font-weight:700;font-size:10.5px";s.textContent=ARK_VERSION;s.title=ARK_BUILD;b.appendChild(s)}}catch(e){}}
 const _rs5=renderSidebar;renderSidebar=function(){const r=_rs5.apply(this,arguments);badge();return r};
@@ -2609,7 +2609,7 @@ function splitVo(A,ts){const R=A.rate,x=A.pcm,fr=Math.max(1,Math.round(R*.01)),n
   if(best<0)best=Math.min(nf-1,Math.max(prev+1,Math.round(ex)));cuts.push(best);prev=best}
  const B=[0,...cuts,nf];return ts.map((_,k)=>{const p=trimPcm(x.slice(B[k]*fr,B[k+1]*fr),R);return{pcm:p,rate:R,dur:p.length/R}})}
 async function vbatch(tx,g,o){const N=tx.length,out=new Array(N).fill(null),groups=[];let cur=[],len=0;const push=()=>{cur.length&&groups.push(cur);cur=[];len=0};
- tx.forEach((t,i)=>{if(o.say(i)||!t){push();groups.push([i]);return}if(cur.length>=6||len+t.length>1100)push();cur.push(i);len+=t.length});push();
+ tx.forEach((t,i)=>{if(o.say(i)||!t){push();groups.push([i]);return}if(cur.length>=20||len+t.length>2600)push();cur.push(i);len+=t.length});push();
  LANGLOCK=tx.join(" ").slice(0,1500);const raw=[];let done=0;
  try{await o.pool(groups.map((G,gi)=>async()=>{if(o.cancel.on)return;
    if(G.length===1){const i=G[0],sy=o.say(i),a=sy?await sy().catch(()=>null):null;if(a)out[i]={a,clip:1};else if(tx[i]){const A=await tts(tx[i],g.voice,g.tone);raw[gi]=A;out[i]={a:A,g:gi}}}
@@ -2636,24 +2636,26 @@ const D3={p:null,fail:0,on:!1,map:new Map(),gl:null},d3TO=(p,ms)=>Promise.race([
 async function d3Model(){if(D3.fail)return null;if(!D3.p)D3.p=(async()=>{const TJ=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2");let dev="wasm";try{if(navigator.gpu&&await navigator.gpu.requestAdapter())dev="webgpu"}catch(e){}
   const mk=(d,q)=>TJ.pipeline("depth-estimation","onnx-community/depth-anything-v2-small",{device:d,dtype:q});try{return await mk(dev,dev==="webgpu"?"fp16":"q8")}catch(e){if(dev!=="wasm")return await mk("wasm","q8");throw e}})();
  try{return await d3TO(D3.p,12e4)}catch(e){D3.fail=1;console.warn("[ArkLab] 3D indisponível",e);return null}}
-async function d3Prep(ims,o){try{if(o.d3===!1||o.copy||o.look==="ugc"||window.ARK_NO3D)return;const L=[...new Set(ims)].filter(im=>im&&im.tagName==="IMG"&&im.naturalWidth&&!D3.map.has(im.src));if(!L.length)return;
+async function d3Prep(ims,o){try{if(o.d3===!1||o.copy||window.ARK_NO3D)return;const L=[...new Set(ims)].filter(im=>im&&im.tagName==="IMG"&&im.naturalWidth&&!D3.map.has(im.src));if(!L.length)return;
  D3.fail||typeof toast!=="function"||toast(T("Preparando o movimento 3D das fotos…"));const p=await d3Model();if(!p)return;
  for(const im of L){try{const s=Math.min(1,512/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   const r=await d3TO(p(c.toDataURL("image/jpeg",.9)),45e3),dc=r.depth.toCanvas(),bc=document.createElement("canvas");bc.width=dc.width;bc.height=dc.height;const g=bc.getContext("2d");g.filter="blur(3px)";g.drawImage(dc,0,0);D3.map.set(im.src,bc)}catch(e){console.warn("[ArkLab] 3D imagem",e)}}}catch(e){console.warn("[ArkLab] 3D",e)}}
-function d3Frame(im,p,k){if(!im||im.tagName!=="IMG")return null;const dm=D3.map.get(im.src);if(!dm)return null;try{
+function d3Frame(im,p,k,t){if(!im||im.tagName!=="IMG")return null;const dm=D3.map.get(im.src);if(!dm)return null;try{
  if(!D3.gl){const cv=document.createElement("canvas"),gl=cv.getContext("webgl",{preserveDrawingBuffer:!0,premultipliedAlpha:!1,antialias:!1});if(!gl)throw new Error("sem webgl");
   const sh=(ty,s0)=>{const s=gl.createShader(ty);gl.shaderSource(s,s0);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s},pr=gl.createProgram();
   gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision highp float;varying vec2 uv;uniform sampler2D tx,dp;uniform vec2 off;uniform float zm;void main(){vec2 b=.5+(uv-.5)/zm,q=b;for(int i=0;i<10;i++){float d=texture2D(dp,clamp(q,0.,1.)).r;q=b+off*(d-.35);}gl_FragColor=vec4(texture2D(tx,clamp(q,0.,1.)).rgb,1.);}"));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision highp float;varying vec2 uv;uniform sampler2D tx,dp;uniform vec2 off;uniform float zm,dz,t,fog;uniform vec3 fc;\nfloat h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}\nfloat fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n2(p);p*=2.03;a*=.5;}return v;}\nvoid main(){vec2 b=.5+(uv-.5)/zm,q=b;float d=0.;for(int i=0;i<10;i++){d=texture2D(dp,clamp(q,0.,1.)).r;q=b+off*(d-.35)-(b-.5)*dz*(d-.35);}\n vec3 col=texture2D(tx,clamp(q,0.,1.)).rgb;\n if(fog>0.){float far=1.-smoothstep(.12,.7,d);vec2 fp=q*vec2(2.2,3.2)+vec2(t*.04,-t*.015);float n=fbm(fp+fbm(fp*1.7+vec2(t*.06,t*.02))*1.5);float low=smoothstep(.5,1.,q.y)*(1.-d)*.7;float m=clamp((far*.9+low)*smoothstep(.38,.82,n),0.,1.)*fog;col=mix(col,fc,m)+fc*m*.12;}\n gl_FragColor=vec4(col,1.);}"));
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
   const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const lp=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,!1,0,0);
-  gl.uniform1i(gl.getUniformLocation(pr,"tx"),0);gl.uniform1i(gl.getUniformLocation(pr,"dp"),1);D3.gl={gl,cv,uo:gl.getUniformLocation(pr,"off"),uz:gl.getUniformLocation(pr,"zm"),tex:new Map()}}
+  const U=n=>gl.getUniformLocation(pr,n);gl.uniform1i(U("tx"),0);gl.uniform1i(U("dp"),1);D3.gl={gl,cv,uo:U("off"),uz:U("zm"),ud:U("dz"),ut:U("t"),uf:U("fog"),uc:U("fc"),tex:new Map()}}
  const G=D3.gl,gl=G.gl;let tt=G.tex.get(im.src);
  if(!tt){if(G.tex.size>24){for(const v of G.tex.values()){gl.deleteTexture(v[0]);gl.deleteTexture(v[1])}G.tex.clear()}
-  const mk=s0=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([a,b])=>gl.texParameteri(gl.TEXTURE_2D,a,b));gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s0);return t};
-  const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));tt=[mk(im),mk(dm),Math.round(im.naturalWidth*s),Math.round(im.naturalHeight*s)];G.tex.set(im.src,tt)}
+  const mk=s0=>{const t0=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t0);[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([a,b])=>gl.texParameteri(gl.TEXTURE_2D,a,b));gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s0);return t0};
+  let fc=[.7,.7,.72];try{const c1=document.createElement("canvas");c1.width=c1.height=1;const g1=c1.getContext("2d");g1.drawImage(im,0,0,1,1);const px=g1.getImageData(0,0,1,1).data;fc=[0,1,2].map(i=>px[i]/255*.5+.38)}catch(e){}
+  const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));tt=[mk(im),mk(dm),Math.round(im.naturalWidth*s),Math.round(im.naturalHeight*s),fc];G.tex.set(im.src,tt)}
  if(G.cv.width!==tt[2]||G.cv.height!==tt[3]){G.cv.width=tt[2];G.cv.height=tt[3]}gl.viewport(0,0,tt[2],tt[3]);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tt[0]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tt[1]);
- const a=.035,ang=k*2.1,e=Math.sin((p-.5)*Math.PI);gl.uniform2f(G.uo,Math.cos(ang)*a*e,Math.sin(ang)*a*.5*e);gl.uniform1f(G.uz,1+a*1.1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ const ug=D3.ugc?.5:1,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,mode=k%3,ang=k*2.1,a=.05*ug,dzm=.09*ug,lat=mode===1?(e*2-1):(e*2-1)*.45,dz=mode===2?dzm*(1-e):mode===0?dzm*e:dzm*.35*e;
+ gl.uniform2f(G.uo,Math.cos(ang)*a*lat,Math.sin(ang)*a*.45*lat);gl.uniform1f(G.uz,1+a*.75+dzm*.45);gl.uniform1f(G.ud,dz);gl.uniform1f(G.ut,t||0);gl.uniform1f(G.uf,D3.fog||0);gl.uniform3fv(G.uc,tt[4]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  G.cv.naturalWidth=im.naturalWidth;G.cv.naturalHeight=im.naturalHeight;return G.cv}catch(e){console.warn("[ArkLab] 3D render",e);D3.map.clear();D3.on=!1;return null}}
 window.ARK_V37={splitVo,f0med,nicheOf,varyTr,vbatch,d3Prep,d3Frame,D3};
 
@@ -2963,7 +2965,7 @@ async function loadAllSafe(srcs){let bad=0;const r=await Promise.all(srcs.map(as
  const ok=r.findIndex(Boolean);if(ok<0)throw new Error(T("Não foi possível abrir o vídeo."));bad&&typeof toast==="function"&&toast(T("Alguns clipes de B-roll não abriram; usei a cena vizinha no lugar."));
  return r.map((x,i)=>{if(x)return x;for(let d=1;d<r.length;d++){if(r[i-d])return r[i-d];if(r[i+d])return r[i+d]}return r[ok]})}
 window.ARK_V37&&(window.ARK_V37.loadAllSafe=loadAllSafe);
-async function render(o){const ims=await loadAllSafe(o.srcs);D3.on=!1;await d3Prep(ims,o);D3.on=o.d3!==!1&&!o.copy&&o.look!=="ugc"&&!window.ARK_NO3D&&D3.map.size>0;const f=o.fmt,W0=ims[0].naturalWidth,H0=ims[0].naturalHeight;
+async function render(o){const ims=await loadAllSafe(o.srcs);D3.on=!1;await d3Prep(ims,o);D3.on=o.d3!==!1&&!o.copy&&!window.ARK_NO3D&&D3.map.size>0;D3.ugc=o.look==="ugc";{const ks=String(SFXK||"").toLowerCase(),ni=nicheOf(ks);D3.fog=o.amb==="off"?0:D3.ugc?.06:/dark|terror|mistério|suspense/.test(ks)||/horror|crime|stoic|epic|faith/.test(ni)?.3:/doc|motiv/.test(ni)?.2:.12}const f=o.fmt,W0=ims[0].naturalWidth,H0=ims[0].naturalHeight;
  const [W,H]=f===FMTS5[1]?[1080,1920]:f===FMTS5[2]?[1080,1080]:f===FMTS5[3]?[1280,720]:(W0>=H0?[1280,Math.round(1280*H0/W0/2)*2]:[1080,Math.round(1080*H0/W0/2)*2]);
  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d"),off=document.createElement("canvas");off.width=W;off.height=H;const ox=off.getContext("2d");
  const fill=o.fit!==FITS[1],reel=H>W*1.3,P=o.plan,cap=o.cap,n=P.scenes.length,total=P.total+(o.cta?1.2:0),cl=v=>Math.max(0,Math.min(1,v));
@@ -2983,7 +2985,7 @@ async function render(o){const ims=await loadAllSafe(o.srcs);D3.on=!1;await d3Pr
   case"breath":return{z:1.12+.025*Math.sin(t*1.3+k),x:.008*Math.sin(t*.7+k),y:.006*Math.sin(t*.9),r:.002*Math.sin(t*.6)};case"diagonal":return{z:1.26,x:.06-.12*e,y:.05-.1*e,r:0};
   case"shake_hit":{const lt=(p*10)%1,hit=Math.exp(-lt*6);return{z:1.18+.04*hit,x:.012*hit*Math.sin(t*40),y:.01*hit*Math.cos(t*37),r:.006*hit*Math.sin(t*30)}}
   default:return{z:1.02+.26*e,x:.01*Math.sin(t*.4),y:-.012*e,r:0}}}
- function drawScene(k,t,c){const s=P.scenes[k];if(s.alts&&s.alts.length){s.img0==null&&(s.img0=s.img);const al=[s.img0,...s.alts],sg=Math.max(.6,(s.t1-s.t0)/al.length);s.img=al[Math.min(al.length-1,Math.floor(Math.max(0,t-s.t0)/sg))]}const p=cl((t-s.t0+.35)/(s.dur+.7)),im=(D3.on&&d3Frame(ims[s.img],p,k))||ims[s.img],m=focusCam(cam(s.motion||MK[k%MK.length],p,t,k),s,t,k);if(o.copy){m.z=1+Math.min(.07,Math.max(0,m.z-1)*.3);m.x*=.25;m.y*=.25;m.r=0}c.save();
+ function drawScene(k,t,c){const s=P.scenes[k];if(s.alts&&s.alts.length){s.img0==null&&(s.img0=s.img);const al=[s.img0,...s.alts],sg=Math.max(.6,(s.t1-s.t0)/al.length);s.img=al[Math.min(al.length-1,Math.floor(Math.max(0,t-s.t0)/sg))]}const p=cl((t-s.t0+.35)/(s.dur+.7)),im=(D3.on&&d3Frame(ims[s.img],p,k,t))||ims[s.img],m=focusCam(cam(s.motion||MK[k%MK.length],p,t,k),s,t,k);if(o.copy){m.z=1+Math.min(.07,Math.max(0,m.z-1)*.3);m.x*=.25;m.y*=.25;m.r=0}c.save();
   if(fill){const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*m.z,w=im.naturalWidth*sc,h=im.naturalHeight*sc;c.translate(W/2+m.x*W,H/2+m.y*H);c.rotate(m.r);c.drawImage(im,-w/2,-h/2,w,h)}
   else{c.drawImage(blurs[s.img],0,0,W,H);const fit=Math.min(W/im.naturalWidth,H/im.naturalHeight),bw=im.naturalWidth*fit,bh=im.naturalHeight*fit,bx=(W-bw)/2,by=(H-bh)*(reel?.42:.5);c.beginPath();c.rect(bx,by,bw,bh);c.clip();
    const sc=fit*m.z,w=im.naturalWidth*sc,h=im.naturalHeight*sc;c.translate(bx+bw/2+m.x*bw,by+bh/2+m.y*bh);c.rotate(m.r);c.drawImage(im,-w/2,-h/2,w,h)}
@@ -3441,7 +3443,7 @@ Match the mood, energy and genre that was requested; keep it suitable as backgro
   if(!plate){toast(T("Não foi possível limpar o texto da imagem; o vídeo sai com a arte original."));return}
   CA={plate,blocks};if(it&&!it.__tmp){it.copyAnim=CA;DB.put(it).catch(()=>{})}}
  let cast=((vplan.find(v=>v&&v.chars)||{}).chars||[]).slice(0,4).map(c=>({...c}));
- const isDlg=()=>{const m=$q("#v5-mode").value;return cast.length>0&&m!==MODES5[1]};
+ const isDlg=()=>{const m=$q("#v5-mode").value;return cast.length>0&&(m===MODES5[2]||(m!==MODES5[1]&&mode!=="broll"))};
  const isName=n=>cast.some(c=>c.name&&c.name.toLowerCase()===String(n).trim().toLowerCase());
  const stripSpk=t=>!cast.length?t:String(t).split(/\n+/).map(l=>{const m=l.match(SPK_RE);return m&&isName(m[1])?m[2]:l}).join("\n");
  function renderCast(){const el=$q("#v5-cast"),md=$q("#v5-mode").value;if(md===MODES5[1]||(!cast.length&&md!==MODES5[2])){el.innerHTML="";return}
