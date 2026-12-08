@@ -1793,7 +1793,7 @@ try{state&&state.f&&state.f.custom==="ebook"&&route===state.f.id&&go(route,!0)}c
 <script id="v21-version">
 /* ===================== v21: versão visível no menu e no Painel do Administrador ===================== */
 (function(){
-window.ARK_VERSION="v41.4";window.ARK_BUILD="29/11/2026";
+window.ARK_VERSION="v41.5";window.ARK_BUILD="29/11/2026";
 const RAW="https://raw.githubusercontent.com/Reuelima/arklab-studio/main/arklab_foto_studio.html";
 function badge(){try{const b=document.querySelector("#sb .px-brand small");if(b&&!b.querySelector(".ark-ver")){const s=document.createElement("span");s.className="ark-ver";s.style.cssText="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--soft);font-weight:700;font-size:10.5px";s.textContent=ARK_VERSION;s.title=ARK_BUILD;b.appendChild(s)}}catch(e){}}
 const _rs5=renderSidebar;renderSidebar=function(){const r=_rs5.apply(this,arguments);badge();return r};
@@ -5618,6 +5618,81 @@ function ARKQ(s){
 window.ARKQ=ARKQ;
 window.ARKQC=function(o){if(o&&typeof o==="object")["headline","sub","cta","title","body"].forEach(k=>{if(typeof o[k]==="string"&&o[k])o[k]=ARKQ(o[k])});return o};
 })();
+</script>
+<script id="v415-cloud">
+/* v41.5 — Minhas criações: conexão própria com a nuvem do Canvas (long polling), leitura em lotes pequenos, status real e diagnóstico */
+(function(){try{
+const CDB=CLOUD_DB,T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>{try{return esc(s)}catch(e){return String(s)}},wait=ms=>new Promise(r=>setTimeout(r,ms));
+const hasCfg=()=>{try{return typeof __firebase_config!=="undefined"&&!!__firebase_config&&typeof __initial_auth_token!=="undefined"&&!!__initial_auth_token}catch(e){return!1}};
+const tmo=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(what+": "+T("demorou demais"))),ms))]);
+const PARTS="arklab_parts",TOK="@@arkpart:",COL=s=>s==="models"?"arklab_models":s==="series"?"arklab_series":"arklab_results";
+CDB.state={st:"idle",err:"",n:0,uid:"",step:"",got:0,putErr:""};CDB._c=CDB._c||null;
+const set=o=>{CDB.state={...CDB.state,...o};paint()};
+
+/* conexão: app Firebase próprio, login com o token do Canvas, Firestore com long polling (funciona dentro do iframe do link compartilhado) */
+CDB.connect=function(){if(this._c)return Promise.resolve(this._c);if(this._cp)return this._cp;
+ this._cp=(async()=>{if(!hasCfg())throw new Error("no-config");
+  set({step:T("carregando o módulo da nuvem")});const V="https:/"+"/www.gstatic.com/firebasejs/11.6.1/";
+  const[A,U,F]=await tmo(Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]),25e3,T("módulo"));
+  const cfg=typeof __firebase_config=="string"?JSON.parse(__firebase_config):__firebase_config;
+  const app=A.getApps().find(x=>x.name==="arklab-cloud2")||A.initializeApp(cfg,"arklab-cloud2"),auth=U.getAuth(app);
+  set({step:T("entrando na sua conta da nuvem")});
+  if(!auth.currentUser)await tmo(U.signInWithCustomToken(auth,__initial_auth_token),25e3,T("login"));
+  let db;try{db=F.initializeFirestore(app,{experimentalForceLongPolling:!0})}catch(e){db=F.getFirestore(app)}
+  const uid=auth.currentUser.uid,appId=typeof __app_id!=="undefined"&&__app_id?String(__app_id):"default-app-id",legacy=["artifacts",appId,"users",uid];let base=["artifacts","arklab-foto-studio","users",uid];
+  set({step:T("abrindo o seu espaço")});
+  if(appId!=="arklab-foto-studio")try{await tmo(F.getDoc(F.doc(db,...base,"arklab","session")),20e3,"teste")}catch(e){if(!/demorou|teste/.test(String(e&&e.message)))base=legacy}
+  const c={F,db,base,legacy:base===legacy?null:legacy,uid};this._c=c;return c})().catch(e=>{this._cp=null;throw e});return this._cp};
+CDB.ctx=async function(){try{return await this.connect()}catch(e){return null}};
+
+async function restoreBig(c,it){if(!it||!it.__parts)return it;const col=c.F.collection(c.db,...c.base,PARTS),parts={};
+ await Promise.all(Array.from({length:it.__parts},async(_,k)=>{try{const s=await tmo(c.F.getDoc(c.F.doc(col,it.id+"__"+k)),30e3,"parte");s&&s.exists()&&(parts[k]=s.data().d)}catch(e){}}));
+ const walk=o=>{if(!o||typeof o!=="object")return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==="string"&&v.startsWith(TOK))o[k]=parts[+v.slice(TOK.length)]||"";else if(v&&typeof v==="object")walk(v)}};walk(it);delete it.__parts;return it}
+
+/* lê a coleção em lotes pequenos (imagens pesam até ~1 MB cada: ler tudo de uma vez estourava o tempo e aparecia "0 criações") */
+async function readAll(c,path,size,onDoc){const F=c.F,col=F.collection(c.db,...path);let last=null,n=0;
+ for(let g=0;g<400;g++){const parts=[col,F.orderBy(F.documentId())];last&&parts.push(F.startAfter(last));parts.push(F.limit(size));
+  const snap=await tmo(F.getDocs(F.query(...parts)),90e3,T("leitura"));const docs=snap.docs||[];for(const d of docs){n++;await onDoc(d.data())}
+  if(docs.length<size)break;last=docs[docs.length-1]}return n}
+
+CDB.sync=async function(){if(this._busy)return;this._busy=1;let changed=!1;try{
+ if(!hasCfg()){set({st:"none",err:"",n:0});return}
+ let c=null;for(let a=0;a<4&&!c;a++){set({st:"conn",err:""});try{c=await this.connect()}catch(e){set({st:"off",err:String(e&&e.message||e)});await wait(2500*(a+1))}}
+ if(!c)return;set({st:"load",uid:String(c.uid||"").slice(-4),got:0,step:""});
+ let total=0,errs=[];
+ for(const s of["results","models","series"]){const local=await DB.all(s),lid=new Set(local.map(x=>x.id)),cid=new Set;
+  for(const path of[c.base,c.legacy].filter(Boolean)){try{const n=await readAll(c,[...path,COL(s)],s==="results"?6:20,async it=>{if(!it||!it.id||cid.has(it.id))return;cid.add(it.id);s==="results"&&(total++,set({got:total}));
+     if(lid.has(it.id))return;try{const full=it.__parts?await restoreBig({...c,base:path},it):it;await DB.put(full,s,!0);lid.add(it.id);changed=!0;s==="results"&&total%6===0&&(route==="history"||route==="home")&&go(route)}catch(e){}});
+    }catch(e){path===c.base&&errs.push(String(e&&(e.code||e.message)||e))}}
+  if(!errs.length)for(const it of local)cid.has(it.id)||this.put(it,s)}
+ this.merged=!0;set(errs.length?{st:"err",err:errs[0],n:total}:{st:"ok",n:total,err:""});
+ }catch(e){set({st:"err",err:String(e&&e.message||e)})}finally{this._busy=0;changed&&(route==="history"||route==="home")&&go(route)}};
+
+/* gravação: guarda o erro para mostrar ao usuário */
+async function putBig(c,item,store2){const it=JSON.parse(JSON.stringify(item)),blobs=[];
+ const walk=o=>{if(!o||typeof o!=="object")return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==="string"&&v.length>2e4&&/^data:/.test(v)){o[k]=TOK+blobs.length;blobs.push(v)}else if(v&&typeof v==="object")walk(v)}};walk(it);
+ const col=c.F.collection(c.db,...c.base,PARTS);
+ for(let k=0;k<blobs.length;k++){let d=blobs[k];if(/^data:image/.test(d))d=await shrinkForCloud(d);if(!d||d.length>1e6)continue;await tmo(c.F.setDoc(c.F.doc(col,item.id+"__"+k),{id:item.id,k,d}),120e3,T("gravação"))}
+ it.__parts=blobs.length;if(JSON.stringify(it).length>1e6&&it.prompt)it.prompt=String(it.prompt).slice(0,2e4);if(JSON.stringify(it).length>1e6)throw new Error(T("arquivo grande demais"));
+ await tmo(c.F.setDoc(c.F.doc(CDB.col(c,store2),it.id),it),120e3,T("gravação"))}
+CDB.put=async function(item,store2="results"){if(!item||!item.id)return;const c=await this.ctx();if(!c){if(hasCfg()){this.state.putErr=T("sem conexão com a nuvem");paint()}return}
+ try{const size=JSON.stringify(item).length-String(item.src||"").length;
+  if(size>=8e5)await putBig(c,item,store2);
+  else{const it={...item};if(it.src){it.src=await shrinkForCloud(it.src);if(!it.src)throw new Error(T("imagem grande demais"))}if(it.prompt&&it.prompt.length>2e4)it.prompt=it.prompt.slice(0,2e4);if(JSON.stringify(it).length>1e6)await putBig(c,item,store2);else await tmo(c.F.setDoc(c.F.doc(this.col(c,store2),it.id),it),120e3,T("gravação"))}
+  this.state.putErr=""}catch(e){this.state.putErr=String(e&&(e.code||e.message)||e);console.warn("[ArkLab] Criação não foi para a nuvem:",e)}paint()};
+
+function paint(){const el=document.getElementById("ark-cloud");if(!el)return;const s=CDB.state,btn=`<button class="chip" data-arkcloud="1" style="margin-left:6px">🔄 ${E(T("Tentar de novo"))}</button>`;
+ let h=s.st==="ok"?`☁️ ${E(T("Nuvem conectada"))} · ${s.n} ${E(T("criações na sua nuvem"))}${s.uid?` · ${E(T("conta"))} …${E(s.uid)}`:""}`
+  :s.st==="load"?`⏳ ${E(T("Trazendo suas criações da nuvem…"))} ${s.got||0}`
+  :s.st==="conn"||s.st==="idle"?`⏳ ${E(T("Conectando à nuvem"))}${s.step?` — ${E(s.step)}`:""}…`
+  :s.st==="none"?`⚠️ ${E(T("Este link não tem nuvem: as criações ficam só enquanto a aba estiver aberta. Use “Exportar backup” para guardar."))}`
+  :`⚠️ ${E(T("Nuvem indisponível agora"))}${s.err?` (${E(s.err)})`:""}.${s.n?` ${s.n} ${E(T("criações trazidas"))}.`:""} ${btn}`;
+ s.putErr&&(h+=`<br>⚠️ ${E(T("A última criação não foi para a nuvem"))} (${E(s.putErr)}). ${E(T("Ela continua nesta aba; use “Exportar backup” para garantir."))}`);el.innerHTML=h}
+window.__arkCloudPaint=paint;
+const _rh=renderHistory;renderHistory=async function(){const r=await _rh.apply(this,arguments);try{paint()}catch(e){}return r};
+
+Object.assign(TR,{"demorou demais":["took too long","tardó demasiado"],"módulo":["module","módulo"],"login":["sign-in","inicio de sesión"],"leitura":["reading","lectura"],"gravação":["saving","guardado"],"arquivo grande demais":["file too large","archivo demasiado grande"],"imagem grande demais":["image too large","imagen demasiado grande"],"carregando o módulo da nuvem":["loading the cloud module","cargando el módulo de la nube"],"entrando na sua conta da nuvem":["signing in to your cloud account","entrando en tu cuenta de la nube"],"abrindo o seu espaço":["opening your space","abriendo tu espacio"],"Conectando à nuvem":["Connecting to the cloud","Conectando a la nube"],"Trazendo suas criações da nuvem…":["Bringing your creations from the cloud…","Trayendo tus creaciones de la nube…"],"criações trazidas":["creations loaded","creaciones traídas"],"sem conexão com a nuvem":["no cloud connection","sin conexión con la nube"],"A última criação não foi para a nuvem":["The last creation did not reach the cloud","La última creación no llegó a la nube"],"Ela continua nesta aba; use “Exportar backup” para garantir.":["It is still in this tab; use “Export backup” to keep it safe.","Sigue en esta pestaña; usa “Exportar copia” para asegurarla."]});
+}catch(e){console.warn("[ArkLab] v41.5 nuvem:",e)}})();
 </script>
 </body>
 </html>
