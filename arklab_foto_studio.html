@@ -1793,7 +1793,7 @@ try{state&&state.f&&state.f.custom==="ebook"&&route===state.f.id&&go(route,!0)}c
 <script id="v21-version">
 /* ===================== v21: versão visível no menu e no Painel do Administrador ===================== */
 (function(){
-window.ARK_VERSION="v41.5";window.ARK_BUILD="29/11/2026";
+window.ARK_VERSION="v41.6";window.ARK_BUILD="29/11/2026";
 const RAW="https://raw.githubusercontent.com/Reuelima/arklab-studio/main/arklab_foto_studio.html";
 function badge(){try{const b=document.querySelector("#sb .px-brand small");if(b&&!b.querySelector(".ark-ver")){const s=document.createElement("span");s.className="ark-ver";s.style.cssText="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--soft);font-weight:700;font-size:10.5px";s.textContent=ARK_VERSION;s.title=ARK_BUILD;b.appendChild(s)}}catch(e){}}
 const _rs5=renderSidebar;renderSidebar=function(){const r=_rs5.apply(this,arguments);badge();return r};
@@ -4861,14 +4861,14 @@ async function hsDraw(b,it){await ebFonts();try{await Promise.all(["700 40px Fre
  default:{y=header(x,D,b,p.title||"Draw",ins,col);const isz=Math.min(u*16,H*.12);pic(x,im,W/2-isz/2,y,isz,isz);y+=isz+u*2;const fh=(bottom-y)*.68;x.fillStyle="rgba(255,255,255,.6)";rr(x,X0,y,Wc,fh,u*3.5);x.fill();x.strokeStyle=rgba(col===PAL.yellow?PAL.olive:col,.9);x.lineWidth=u*.35;x.stroke();y+=fh+u*3;const Rh=Math.min(u*12,(bottom-y)/2);hwRow(x,D,X0,y,Wc,Rh,[]);hwRow(x,D,X0,y+Rh,Wc,Rh,[])}}
  footer(x,D,b,it.no);return out(b,it,c)}
 function findCells(b,i){const p=b.pages[i]||{},L=(p.word||"A").charAt(0).toUpperCase(),l=L.toLowerCase(),R=rng(seedOf(b.title+"|"+i+"|"+p.word)),pool=AZ.replace(L,"").replace(/[IL]/g,"").split(""),cells=[],N=36,nt=10;for(let k=0;k<N;k++){if(k<nt)cells.push(k%2?l:L);else{const d=pool[Math.floor(R()*pool.length)];cells.push(R()<.5?d:d.toLowerCase())}}for(let k=N-1;k>0;k--){const j=Math.floor(R()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]]}return cells}
-function out(b,it,c){const url=c.toDataURL("image/jpeg",.9);return b.cache[it.key]=url,url}
+function out(b,it,c){const url=c.toDataURL("image/jpeg",(b.hs&&b.hs.jq)||.9);return b.cache[it.key]=url,url}
 function hsKey(b){const r=[];b.pages.forEach((p,i)=>{let a="";const L=(p.word||"").charAt(0).toUpperCase();if(p.act==="count")a=p.items.map(n=>parseInt(n,10)||1).join(", ");else if(p.act==="sound")a=p.items.filter(w=>w[0]&&w[0].toUpperCase()===L).join(", ");else if(p.act==="review")a=p.words.filter((_,k)=>k%3===2).join(", ");else if(p.act==="match")a=p.words.map(s=>s+"–"+s.toLowerCase()).join(", ");else if(p.act==="find"){const c=findCells(b,i);a=`${c.filter(z=>z===L).length} × ${L} + ${c.filter(z=>z===L.toLowerCase()).length} × ${L.toLowerCase()}`}a&&r.push([`${S_(b).page} ${i+2} · ${p.title||p.act}:`,a])});return r}
 const _draw=ebDraw;ebDraw=function(b,it){return b&&b.kind==="hswork"&&["cover","page","hskey"].includes(it.k)?hsDraw(b,it):_draw.apply(this,arguments)};
 
 /* ---------- edição das páginas ---------- */
 const _ed=ebEdit;ebEdit=function(key){const b=EB.books[state.f.id];if(!b||b.kind!=="hswork"||key==="cover"||key[0]!=="p")return _ed.apply(this,arguments);const el=$("#ebe-"+key);if(!el)return;if(!el.hidden)return void(el.hidden=!0);const p=b.pages[+key.slice(1)],E=s=>esc(s||"");
  el.innerHTML=`<input data-ebf="title" value="${E(p.title)}" placeholder="${E(T("Título da página"))}"><input data-ebf="word" value="${E(p.word)}" placeholder="${E(T("Letra / palavra / referência"))}"><textarea data-ebf="text" rows="2" placeholder="${E(T("Instrução"))}">${E(p.text)}</textarea><textarea data-ebf="items" rows="3" placeholder="${E(T("Itens (1 por linha): palavras, quantidades, tipos de linha"))}">${E(p.items.join("\n"))}</textarea><textarea data-ebf="words" rows="3" placeholder="${E(T("Rótulos / letras (1 por linha)"))}">${E((p.words||[]).join("\n"))}</textarea>${p.act==="parents"?`<textarea data-ebf="steps" rows="5">${E(p.steps.join("\n"))}</textarea>`:""}<button class="eb-btn pri" data-ebsave="${key}">${E(T("Salvar alteração"))}</button>`;el.hidden=!1};
-const _sv=ebSave;ebSave=function(key){const b=EB.books[state.f.id];_sv.apply(this,arguments);if(b&&b.kind==="hswork"&&key[0]==="p"){const p=b.pages[+key.slice(1)];typeof p.words==="string"&&(p.words=p.words.split("\n").map(s=>s.trim()).filter(Boolean));b.hs.qcAuto=hsQC(b);delete b.cache.hskey;ebCard(b,"hskey")}};
+const _sv=ebSave;ebSave=function(key){const b=EB.books[state.f.id];_sv.apply(this,arguments);if(b&&b.kind==="hswork"&&key[0]==="p"){b.hs.agentOk=0;const p=b.pages[+key.slice(1)];typeof p.words==="string"&&(p.words=p.words.split("\n").map(s=>s.trim()).filter(Boolean));b.hs.qcAuto=hsQC(b);delete b.cache.hskey;ebCard(b,"hskey")}};
 
 /* ---------- relatório (proposta, sumário, direção de arte, QC, IA e transferência) ---------- */
 function hsReport(b){const P=(b.hs&&b.hs.plan)||{},pr=P.proposal||{},ar=P.art||{},h=P.handoff||{},li=a=>(Array.isArray(a)?a:[a]).filter(Boolean).map(s=>"- "+s).join("\n")||"- —",proto=b.hs.mode==="proto",d=new Date().toLocaleDateString("pt-BR");
@@ -4930,7 +4930,7 @@ Alterações realizadas: ${h.changes||"—"}
 Pendências:
 ${li(h.pending)}
 Pontos que precisam de revisão:
-${li([...(h.review||[]),...(b.hs.qcAuto||[])])}
+${li([...(h.review||[]),...(b.hs.qcAuto||[]),...(b.hs.agentLog||[])])}
 Sugestões de melhoria:
 ${li(h.suggestions)}
 ${proto?"\nPróximo passo: aprovar o protótipo e gerar de novo com a Etapa 3 · Produto completo (o app usa este sumário).":""}
@@ -5021,6 +5021,7 @@ function pts(st){const out=[];for(const p of st){if(p[0]==="L"){const n=24;for(l
 const width=t=>[...t].reduce((a,c)=>a+(c===" "?.4:(G[c]?G[c].w:.5)+.22),0)-.22;
 /* desenha: mode "model" (traço cheio + guias), "trace" (pontilhado central), "start" (só ponto de início), "road" (pista larga para o dedo) */
 function draw(x,txt,ox,base,S,o){o=o||{};let cx=ox;const lw=o.lw||Math.max(2,S*.07);for(const ch of txt){if(ch===" "){cx+=.4*S;continue}const g=G[ch];if(!g){cx+=.5*S;continue}
+ const AP=g.s.flatMap(st=>pts(st).map(([a,b])=>[cx+a*S,base-b*S])),SD=g.s.filter(st=>!(st.length===1&&st[0][0]==="D")).map(st=>{const q=pts(st)[0];return q?[cx+q[0]*S,base-q[1]*S]:null}).filter(Boolean),LB=[];
  g.s.forEach((st,k)=>{const P=pts(st).map(([a,b])=>[cx+a*S,base-b*S]);if(!P.length)return;const dot=st.length===1&&st[0][0]==="D";
   x.save();x.lineCap="round";x.lineJoin="round";
   if(o.mode==="road"){x.strokeStyle=o.road||"rgba(168,181,162,.55)";x.lineWidth=S*.2;x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));dot?x.arc(P[0][0],P[0][1],S*.1,0,7):0;dot?x.fill():x.stroke();x.setLineDash([S*.05,S*.05]);x.strokeStyle=o.color||"#695548";x.lineWidth=Math.max(2,S*.02);x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));dot||x.stroke();x.setLineDash([])}
@@ -5029,7 +5030,7 @@ function draw(x,txt,ox,base,S,o){o=o||{};let cx=ox;const lw=o.lw||Math.max(2,S*.
   x.restore();
   if(o.guides&&!dot){x.save();const st0=P[0];x.fillStyle=o.startColor||"#788468";x.beginPath();x.arc(st0[0],st0[1],o.dot||Math.max(4,S*.055),0,7);x.fill();
    if(P.length>4){const i=Math.min(P.length-2,Math.max(2,Math.round(P.length*(o.arrowAt||.45)))),[a1,b1]=P[i-1],[a2,b2]=P[i+1],ang=Math.atan2(b2-b1,a2-a1),ar=o.arrow||Math.max(6,S*.075),[mx,my]=P[i];x.save();x.translate(mx,my);x.rotate(ang);x.fillStyle=o.arrowColor||"#C78D73";x.beginPath();x.moveTo(ar,0);x.lineTo(-ar*.7,ar*.65);x.lineTo(-ar*.7,-ar*.65);x.closePath();x.fill();x.restore()}
-   if(g.s.length>1&&o.numbers!==!1){const fs=o.num||Math.max(10,S*.12);x.font=`700 ${fs}px Fredoka, sans-serif`;x.fillStyle=o.numColor||"#C78D73";x.textAlign="center";x.textBaseline="middle";const nb=P[1]||P[0],ang=Math.atan2(nb[1]-st0[1],nb[0]-st0[0])+Math.PI;x.fillText(String(k+1),st0[0]+Math.cos(ang)*fs*1.05,st0[1]+Math.sin(ang)*fs*1.05)}
+   if(g.s.length>1&&o.numbers!==!1){const fs=o.num||Math.max(10,S*.12);x.font=`700 ${fs}px Fredoka, sans-serif`;x.fillStyle=o.numColor||"#C78D73";x.textAlign="center";x.textBaseline="middle";const nb=P[Math.min(P.length-1,3)]||P[0],a0=Math.atan2(nb[1]-st0[1],nb[0]-st0[0])+Math.PI,d2=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);let best=null;for(const r of[1.05,1.45,1.85])for(const da of[0,-.6,.6,-1.2,1.2,-1.8,1.8,Math.PI]){const c=[st0[0]+Math.cos(a0+da)*fs*r,st0[1]+Math.sin(a0+da)*fs*r];if(AP.every(p=>d2(p,c)>fs*.62)&&LB.every(p=>d2(p,c)>fs*1.05)&&SD.every(p=>d2(p,c)>fs*.75)){best=c;break}if(best)break}best=best||[st0[0]+Math.cos(a0)*fs*1.05,st0[1]+Math.sin(a0)*fs*1.05];LB.push(best);x.fillText(String(k+1),best[0],best[1])}
    x.restore()}
   else if(o.mode==="start"&&!dot&&k===0){x.save();x.fillStyle=o.startColor||"#788468";x.beginPath();x.arc(P[0][0],P[0][1],o.dot||Math.max(4,S*.055),0,7);x.fill();x.restore()}});
  cx+=(g.w+.22)*S}return cx}
@@ -5177,7 +5178,7 @@ const H4FIX={en:"AEIOUCGQXY",pt:"CGHKQWXY",es:"CGHKQWX"};
 function hsTip(lc,L,kw){const l=L.toLowerCase();
  if(lc==="pt")return({C:"Antes de a, o e u, o C soa como no começo de cavalo.",G:"Antes de a, o e u, o G soa como no começo de gato.",H:"No começo da palavra, o H não tem som: hipopótamo.",Q:"O Q quase sempre vem acompanhado do U: queijo.",X:"O X tem vários sons; em xícara ele soa como ch.",K:"O K aparece em palavras de outras línguas, como kiwi.",W:"O W aparece em palavras de outras línguas, como waffle.",Y:"O Y aparece em palavras de outras línguas, como yakisoba."})[L]||`Diga ${kw} devagar e escute o primeiro som.`;
  if(lc==="es")return({C:"Antes de a, o y u, la C suena como al inicio de casa.",G:"Antes de a, o y u, la G suena como al inicio de gato.",H:"La H no suena: helado.",Q:"La Q va con U y esa u no suena: queso.",X:"En xilófono, la X suena como s.",K:"La K aparece en pocas palabras, como koala.",W:"La W aparece en pocas palabras, como wafle."})[L]||`Di ${kw} despacio y escucha el primer sonido.`;
- return({A:"Short a, as at the start of apple.",E:"Short e, as at the start of egg.",I:"Short i, as at the start of igloo.",O:"Short o, as at the start of octopus.",U:"Short u, as at the start of umbrella.",C:"At the start of cat, C makes its hard sound.",G:"At the start of goat, G makes its hard sound.",Q:"Q is almost always followed by u: qu sounds like kw, as in queen.",X:"X in x-ray says its name; at the end of fox and box, x sounds like ks.",Y:"Y at the start of a word sounds like the start of yarn."})[L]||`Say ${kw} slowly and listen to the first sound: ${l}… ${kw}.`}
+ return({A:"Short a, as at the start of apple.",E:"Short e, as at the start of egg.",I:"Short i, as at the start of igloo.",O:"Short o, as at the start of octopus.",U:"Short u, as at the start of umbrella.",C:"At the start of cat, C makes its hard sound.",G:"At the start of goat, G makes its hard sound.",Q:"Q is almost always followed by u: qu sounds like kw, as in queen.",X:"X in x-ray says its name. Listen for the /ks/ sound at the end of words like fox and box.",Y:"Y at the start of a word sounds like the start of yarn."})[L]||`Say ${kw} slowly and listen to the first sound: ${l}… ${kw}.`}
 const H4SND={B:["bee","bed","cup","fish"],C:["cat","cup","sun","pig"],D:["dog","duck","hat","bee"],F:["fish","fox","hat","sun"],G:["goat","gift","bee","cat"],H:["hat","hen","pig","sun"],J:["jar","jam","sun","cup"],K:["kite","key","dog","sun"],L:["leaf","lion","cup","bee"],M:["moon","mouse","dog","cat"],N:["nest","nut","sun","bee"],P:["pig","pan","dog","bee"],R:["rabbit","ring","sun","dog"],S:["sun","sock","dog","cat"],T:["turtle","tent","bee","pig"],V:["van","vase","bee","cup"],W:["worm","web","cat","sun"],Y:["yarn","yo-yo","cat","sun"],Z:["zebra","zipper","dog","bee"]};
 const H4ORD=[[0,2,1,3],[2,0,3,1],[0,3,2,1],[3,1,0,2],[2,1,3,0]];
 const H4LIC={en:(br,yr)=>["Thank you for choosing this printable! It is licensed for personal and family use in one household.","You may print as many copies as you need for the children in your home.","Please do not resell, share, upload or distribute these files, and do not claim them as your own.","Teachers, co-ops and classrooms: please contact the shop for a classroom license.",`The text, activities and page design are © ${yr}${br?" "+br:""}. All rights reserved.`],
@@ -5216,7 +5217,134 @@ function hsAlpha(b){const out=[],lc=LC(b),P=b.pages,first=p=>String(p.word||"").
  cover("match",["ABCDEFG","HIJKLMN","OPQRSTU","VWXYZ"],"Maiúsculas e minúsculas");
  cover("review",["ABCDEFGHIJKLM","NOPQRSTUVWXYZ"],"Sequência do alfabeto");
  b.n=P.length;return out}
-function hsQC(b){const out=hsAlpha(b),max=b.hs.maxN,seen={},rev=new Set;b.pages.forEach((p,i)=>{const n=i+2,L=(p.word||"").trim().charAt(0).toUpperCase();
+/* ---------- v41.6: padrão editorial (inglês americano), colorir em traço, agente de revisão, PDF 300 DPI ---------- */
+const H5US=[["colour","color"],["colours","colors"],["coloured","colored"],["colouring","coloring"],["favourite","favorite"],["favourites","favorites"],["centre","center"],["grey","gray"],["practise","practice"],["mum","mom"],["mummy","mommy"],["maths","math"],["neighbour","neighbor"],["behaviour","behavior"],["organise","organize"],["recognise","recognize"],["realise","realize"],["pyjamas","pajamas"],["aeroplane","airplane"],["tyre","tire"],["theatre","theater"],["metre","meter"],["programme","program"],["learnt","learned"],["spelt","spelled"],["full stop","period"],["jumper","sweater"],["rubbish","trash"],["nappy","diaper"],["biscuit","cookie"],["biscuits","cookies"],["lorry","truck"],["torch","flashlight"]];
+function hsUS(s){if(typeof s!=="string"||!s)return s;let o=s;for(const[a,z]of H5US)o=o.replace(new RegExp(`\\b${a}\\b`,"gi"),m=>m[0]===m[0].toUpperCase()?z[0].toUpperCase()+z.slice(1):z);return o}
+const H5FN=/\b(the|a|an|is|are|was|to|of|and|or|with|for|that|almost|like|your|each|every|in|on|at|from|by|as|but|so|then|this|these|its|it's|can|will|o|a|de|da|do|que|com|para|e|el|la|los|las|y|con|por)$/i;
+function hsStd(b){const out=[],lc=LC(b),P=b.pages,cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s,cnt={};let changed=0;
+ const set=(p,f,v,tag)=>{if(JSON.stringify(p[f])===JSON.stringify(v))return;p[f]=v;cnt[tag]=(cnt[tag]||0)+1;changed++};
+ const garden=/aquarela|cottage|natureza|nature|garden|jardim/i.test(String(b.style||"")+" "+String((b.hs&&b.hs.line)||""));
+ const has=(t,re)=>re.test(String(t||""));
+ P.forEach((p,i)=>{const L=String(p.word||"").trim().charAt(0),U=L.toUpperCase(),l=L.toLowerCase(),az=AZ.includes(U),en=lc==="en",pt=lc==="pt";
+  if(p.act==="letter"&&az){const kw=String(p.items[0]||"").trim();if(kw)set(p,"title",en?`Letter ${U} is for ${cap(kw)}`:`Letra ${U} de ${cap(kw)}`,"Títulos das páginas de letra");
+   const ok=en?has(p.text,/uppercase|capital/i)&&has(p.text,/lowercase/i):has(p.text,/mai[uú]scul|may[uú]scul/i)&&has(p.text,/min[uú]scul/i);
+   ok||set(p,"text",en?`Trace the uppercase ${U} and the lowercase ${l}. Start at the green dot and follow the arrows.`:pt?`Cubra o ${U} maiúsculo e o ${l} minúsculo. Comece no ponto verde e siga as setas.`:`Repasa la ${U} mayúscula y la ${l} minúscula. Empieza en el punto verde y sigue las flechas.`,"Instruções das letras (maiúscula e minúscula)")}
+  if(p.act==="bigletter"&&az){const up=L===U,ok=en?has(p.text,/uppercase|lowercase|capital/i):has(p.text,/mai[uú]scul|min[uú]scul|may[uú]scul/i);
+   ok||set(p,"text",en?`Trace the big ${up?"uppercase":"lowercase"} ${L} with your finger. Start at the green dot.`:pt?`Cubra o ${L} ${up?"maiúsculo":"minúsculo"} grande com o dedo. Comece no ponto verde.`:`Repasa la ${L} ${up?"mayúscula":"minúscula"} grande con el dedo. Empieza en el punto verde.`,"Instruções da letra grande")}
+  if(p.act==="find"&&az){const ok=en?has(p.text,/uppercase|capital/i)&&has(p.text,/lowercase/i):has(p.text,/mai[uú]scul|may[uú]scul/i);
+   ok||set(p,"text",en?`Circle every uppercase ${U} and every lowercase ${l}.`:pt?`Circule todos os ${U} maiúsculos e todos os ${l} minúsculos.`:`Encierra todas las ${U} mayúsculas y todas las ${l} minúsculas.`,"Instruções de encontrar a letra")}
+  if(p.act==="match"&&(p.words||[]).length){const a=p.words[0],z=p.words[p.words.length-1];set(p,"title",en?`Alphabet Match: ${a} to ${z}`:pt?`Ligue as letras: ${a} a ${z}`:`Une las letras: ${a} a la ${z}`,"Títulos de maiúsculas e minúsculas");
+   const ok=en?has(p.text,/uppercase|capital/i)&&has(p.text,/lowercase/i):has(p.text,/mai[uú]scul|may[uú]scul/i);ok||set(p,"text",en?"Draw a line to match each uppercase letter to its lowercase letter.":pt?"Ligue cada letra maiúscula à sua minúscula.":"Une cada letra mayúscula con su minúscula.","Instruções de maiúsculas e minúsculas")}
+  if(p.act==="review")set(p,"text",en?`Write the missing letters to complete the alphabet ${garden?"garden ":""}path.`:pt?"Escreva as letras que faltam para completar o caminho do alfabeto.":"Escribe las letras que faltan para completar el camino del abecedario.","Instruções da sequência do alfabeto");
+  if(p.act==="color"&&en&&!/color/i.test(p.text||""))set(p,"text",`Color the picture.`,"Instruções de colorir");
+  if(lc==="en")["title","text"].forEach(f=>{const v=hsUS(p[f]);v!==p[f]&&set(p,f,v,"Ortografia americana")}),["steps","items","words"].forEach(f=>{if(Array.isArray(p[f])){const v=p[f].map(hsUS);set(p,f,v,"Ortografia americana")}});
+  /* frase sem ponto final: completa quando dá, sinaliza quando ficou cortada */
+  const t=String(p.text||"").trim();if(t&&!/[.!?…”"')]$/.test(t)){if(H5FN.test(t))out.push(`Pág. ${i+2}: a instrução parece cortada (“${t}”) — o agente de revisão vai completar.`);else set(p,"text",t+".","Pontuação final")}
+ });
+ if(lc==="en"){const v=hsUS(b.title),s=hsUS(b.subtitle);v!==b.title&&(b.title=v,cnt["Ortografia americana"]=(cnt["Ortografia americana"]||0)+1);s!==b.subtitle&&(b.subtitle=s)}
+ Object.entries(cnt).forEach(([k,n])=>out.push(`${k}: ${n} ${n>1?"páginas ajustadas":"página ajustada"}.`));
+ if(!(b.hs&&String(b.hs.brand||"").trim()))out.push("Marca vazia: preencha “Marca/loja” (ex.: The Homeschool Corner) — ela aparece na capa, no rodapé e nos termos de uso.");
+ return out}
+
+/* páginas de colorir: o desenho sai sempre em traço preto sobre branco, sem cor pronta */
+const H5LA=new WeakMap;
+function hsLineArt(im){if(!im)return im;if(H5LA.has(im))return H5LA.get(im);try{const s=Math.min(1,1600/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s)),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+ const d=x.getImageData(0,0,w,h),a=d.data,N=w*h,Lm=new Float32Array(N);let col=0,ink=0;for(let k=0;k<N;k++){const r=a[k*4],g=a[k*4+1],bb=a[k*4+2],L=.299*r+.587*g+.114*bb;Lm[k]=L;if(L<235){ink++;Math.max(r,g,bb)-Math.min(r,g,bb)>45&&col++}}
+ const o=x.createImageData(w,h),q=o.data;
+ if(col<ink*.12){for(let k=0;k<N;k++){const L=Lm[k],v=L<110?35:L<215?Math.round(35+(L-110)/105*220):255;q[k*4]=q[k*4+1]=q[k*4+2]=v;q[k*4+3]=255}}
+ else{const E=new Uint8Array(N);for(let yy=1;yy<h-1;yy++)for(let xx=1;xx<w-1;xx++){const k=yy*w+xx,gx=-Lm[k-w-1]-2*Lm[k-1]-Lm[k+w-1]+Lm[k-w+1]+2*Lm[k+1]+Lm[k+w+1],gy=-Lm[k-w-1]-2*Lm[k-w]-Lm[k-w+1]+Lm[k+w-1]+2*Lm[k+w]+Lm[k+w+1];(Math.hypot(gx,gy)>90||Lm[k]<55)&&(E[k]=1)}
+  const r=Math.max(1,Math.round(w/500));for(let k=0;k<N;k++){let on=E[k];if(!on){const yy=(k/w)|0,xx=k%w;for(let dy=-r;dy<=r&&!on;dy++)for(let dx=-r;dx<=r&&!on;dx++){const y2=yy+dy,x2=xx+dx;y2>=0&&y2<h&&x2>=0&&x2<w&&E[y2*w+x2]&&(on=1)}}const v=on?35:255;q[k*4]=q[k*4+1]=q[k*4+2]=v;q[k*4+3]=255}}
+ x.putImageData(o,0,0);H5LA.set(im,c);return c}catch(e){return im}}
+
+/* ---------- agente de revisão (roda antes de exportar) ---------- */
+const H5J=t=>{try{const s=String(t||""),a=s.indexOf("{"),z=s.lastIndexOf("}");return a>=0&&z>a?JSON.parse(s.slice(a,z+1)):null}catch(e){return null}};
+async function H5small(src,max=640){return new Promise(res=>{if(!src)return res(null);const im=new Image;im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8).split(",")[1])};im.onerror=()=>res(null);im.src=src})}
+async function hsAgent(b,prog=()=>{}){const lc=LC(b),log=[],ages=(b.hs&&b.hs.ages)||"ages 3–5",P=b.pages,pn=i=>i+2;b.cache={};
+ prog(T("revisando estrutura e alfabeto"));log.push(...hsQC(b));
+ /* 1) revisão de texto por IA: inglês americano, frases completas, instrução coerente com a atividade e com a idade */
+ const rows=P.map((p,i)=>({page:pn(i),act:p.act,title:p.title||"",text:p.text||"",word:p.word||"",items:(p.items||[]).slice(0,6),words:(p.words||[]).slice(0,13),steps:p.steps||[]}));
+ const LANG=lc==="en"?"natural, correct AMERICAN English (US spelling, US vocabulary: color, favorite, mom, math)":lc==="pt"?"correct Brazilian Portuguese":"correct Latin American Spanish";
+ const sys=`You are the editor-in-chief, pedagogical reviewer and quality-control specialist of a printable homeschool brand. You review a finished ${ages} workbook page list and return ONLY minimal, surgical text corrections as JSON. Language: ${LANG}.`;
+ for(let k=0;k<rows.length;k+=24){prog(`${T("revisando textos")} ${Math.min(k+24,rows.length)}/${rows.length}`);const chunk=rows.slice(k,k+24);
+  const pr=`Workbook: "${b.title}"${b.subtitle?` — ${b.subtitle}`:""}. Brand: ${(b.hs&&b.hs.brand)||"(none)"}.
+Pages (JSON):\n${JSON.stringify(chunk)}
+Check every title, instruction ("text") and tip/notes ("steps"). Fix ONLY real problems:
+- spelling/grammar/vocabulary that is not ${LANG};
+- incomplete or cut-off sentences (complete them naturally and briefly);
+- an instruction that does not match the activity type ("act") or what the page shows (e.g. "color" on a tracing page; uppercase-only wording when the page has uppercase and lowercase);
+- wording that is too long or too hard for ${ages} (short, friendly, imperative sentences);
+- a title that does not match the page's letter/word.
+Keep these established title patterns exactly: "Letter G is for Goat", "Alphabet Match: A to G", "Beginning Sounds: B". Phonics: write sounds between slashes only when needed (/ks/), never IPA symbols.
+NEVER change: the letters taught, "word", "items", "words", the number of steps, the activity, the page order, the answers, or the brand name. Do not restyle pages that are already correct.
+Return ONLY JSON: {"fixes":[{"page":<number>,"field":"title"|"text"|"steps","value":<string, or array of strings for steps>,"why":"<short reason in Portuguese>"}],"issues":[{"page":<number>,"why":"<problem you cannot fix by text, in Portuguese>"}]}`;
+  let j=null;try{j=H5J(await genText([{role:"user",parts:[{text:pr}]}],sys))}catch(e){log.push(`Agente: a revisão de texto das págs. ${pn(k)}–${pn(k+chunk.length-1)} falhou (${e.message}).`)}
+  if(!j)continue;(j.fixes||[]).forEach(f=>{const i=+f.page-2,p=P[i];if(!p||!["title","text","steps"].includes(f.field))return;let v=f.value;
+    if(f.field==="steps"){if(!Array.isArray(v)||!v.length||v.some(s=>typeof s!=="string"||s.length>260))return;if(p.act==="license")return;v=v.map(s=>s.trim())}else{if(typeof v!=="string")return;v=v.trim();if(!v||v.length>(f.field==="title"?70:260))return}
+    if(JSON.stringify(p[f.field])===JSON.stringify(v))return;p[f.field]=v;log.push(`Pág. ${pn(i)}: ${f.field==="title"?"título corrigido":f.field==="text"?"instrução corrigida":"dicas/notas corrigidas"} — ${String(f.why||"").slice(0,140)}`)});
+  (j.issues||[]).forEach(s=>s&&s.page&&log.push(`Pág. ${s.page}: ${String(s.why||"").slice(0,160)}`))}
+ log.push(...hsStd(b));
+ /* 2) figuras: cada figura precisa mostrar a palavra da página */
+ const K=(typeof H4KW!=="undefined"&&(H4KW[lc]||H4KW.en))||{},chk=P.map((p,i)=>({p,i})).filter(({p})=>p.src&&["letter","bigletter","color","sound"].includes(p.act));let redo=0;
+ for(let n=0;n<chk.length;n++){const{p,i}=chk[n];prog(`${T("conferindo figuras")} ${n+1}/${chk.length}`);const data=await H5small(p.src);if(!data)continue;
+  const quad=p.act==="sound",exp=quad?(p.items||[]).slice(0,4):[p.act==="color"?(p.word||p.scene||""):(p.items[0]||p.scene||"")];if(!exp[0])continue;
+  const q=quad?`This picture is a 2×2 grid for a preschool worksheet. Expected: top-left "${exp[0]}", top-right "${exp[1]}", bottom-left "${exp[2]}", bottom-right "${exp[3]}". Would a 4-year-old instantly name each one correctly? Reply ONLY JSON {"ok":true|false,"wrong":["expected word that is missing or unclear"],"sees":"short description"}`
+   :`This illustration is for a preschool worksheet and must clearly show: "${exp[0]}"${p.scene?` (${p.scene})`:""}. Would a 4-year-old instantly name it as "${exp[0]}"? Is there any lettering in the picture? Reply ONLY JSON {"ok":true|false,"sees":"what it shows in 2–5 words","text":true|false}`;
+  let j=null;try{j=H5J(await genText([{role:"user",parts:[{inlineData:{mimeType:"image/jpeg",data}},{text:q}]}],"You are a strict visual quality checker. Answer only JSON."))}catch(e){}
+  if(!j||j.ok!==!1&&!j.text)continue;
+  const L=String(p.word||"").charAt(0).toUpperCase();if(p.act==="letter"||p.act==="bigletter"){const kw=String(p.items[0]||"").toLowerCase();p.scene=K[L]&&K[L][0]===kw?K[L][1]:`a ${kw}, simple and instantly recognizable`}
+  log.push(`Pág. ${pn(i)}: a figura ${j.text?"tinha letras/texto":`não mostrava claramente “${exp.join(", ")}” (a IA viu: ${String(j.sees||j.wrong||"?").slice(0,60)})`} — ilustração refeita.`);redo++;
+  try{prog(`${T("refazendo figura da pág.")} ${pn(i)}`);await ebRunJob(b,{key:"p"+i,i})}catch(e){log.push(`Pág. ${pn(i)}: não consegui refazer a figura (${e.message}) — use ↻ nessa página.`)}}
+ b.hs.qcAuto=hsQC(b);b.hs.agentLog=[`Agente de revisão (${new Date().toLocaleString()}): ${log.length} item(ns).`,...log];b.hs.agentOk=Date.now();b.cache={};
+ try{b.done&&DB.put({id:b.id,kind:"ebook",feature:"E-book · "+b.type,title:b.title,cover:b.cover.src||"",book:{...b,cache:{}},ts:b.ts},"results")}catch(e){}
+ return{log,redo}}
+function hsAgentPanel(b){const box=document.getElementById("hs-agent");if(!box)return;const L=(b.hs&&b.hs.agentLog)||[];box.innerHTML=L.length?`<b>🧑‍🏫 ${esc(T("Agente de revisão"))}</b><ul style="margin:6px 0 0 18px;padding:0">${L.slice(1).map(s=>`<li>${esc(s)}</li>`).join("")||`<li>${esc(T("Nenhuma correção necessária."))}</li>`}</ul>`:""}
+const _rb5=ebRenderBook;ebRenderBook=function(b){_rb5.apply(this,arguments);try{if(!b||b.kind!=="hswork"||!b.pages.length)return;const a=document.querySelector("#results .eb-actions");if(a&&!document.getElementById("hs-agent")){a.insertAdjacentHTML("afterend",'<div id="hs-agent" style="font-size:13px;line-height:1.45;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--panel,#f6f4ef)"></div>')}hsAgentPanel(b)}catch(e){}};
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-hsagent]");if(!t)return;e.preventDefault();const b=ebCur();if(!b||b.kind!=="hswork")return;const o=t.textContent;t.disabled=!0;
+ try{const r=await hsAgent(b,s=>t.textContent="⏳ "+s);ebRenderBook(b);toast(`${T("Revisão concluída")}: ${r.log.length} ${T("item(ns)")}${r.redo?` · ${r.redo} ${T("figura(s) refeita(s)")}`:""}.`)}catch(err){toast(T("O agente de revisão falhou")+": "+err.message)}finally{t.disabled=!1;t.textContent=o}});
+/* PDF (US Letter a 300 DPI já vem do v41.2): abaixo de ~18 MB, sempre depois do agente */
+const _pdf5=ebExportPDF;ebExportPDF=async function(btn,wm){const b=ebCur();if(!b||b.kind!=="hswork"||wm)return _pdf5.apply(this,arguments);const o=btn&&btn.textContent;
+ try{if(!b.hs.agentOk){btn&&(btn.disabled=!0);await hsAgent(b,s=>btn&&(btn.textContent="🧑‍🏫 "+s));try{ebRenderBook(b)}catch(e){}}
+  const seq=ebSeq(b);for(let a=0;a<5;a++){let tot=0;for(let k=0;k<seq.length;k++){btn&&(btn.textContent=`⏳ ${T("Preparando páginas")} ${k+1}/${seq.length}`);const u=await ebCompose(b,seq[k]);tot+=u?u.length*.75:0}
+   if(tot<17.5e6||(b.hs.jq||.88)<=.6)break;b.hs.jq=Math.max(.6,(b.hs.jq||.88)-.07);b.cache={}}}catch(e){console.warn("[ArkLab] agente/PDF:",e)}finally{btn&&(btn.disabled=!1,btn.textContent=o)}
+ return _pdf5.apply(this,arguments)};
+/* ---------- modelos prontos da coleção (mesma identidade visual em todos) ---------- */
+const H5SAME=`\nContinuidade da coleção: mesma identidade visual dos outros produtos da marca (aquarela cottagecore suave, paleta Sage Green / Warm Cream / Dusty Terracotta / Soft Yellow / Warm Brown, fontes Fredoka e Andika, mesmo cabeçalho, rodapé com a marca, níveis Beginner / Developing / Ready for More). Inglês americano natural. Páginas de colorir em traço preto sem cor. Licença com o nome da marca. Gabarito no final.`;
+const HSM=[
+ ["001 — My First Alphabet","3–5 anos",1,40,"My First Alphabet Workbook",PROD_DEFAULT],
+ ["002 — My First Numbers (1–10)","3–5 anos",1,40,"My First Numbers Workbook",`Projeto 002 — My First Numbers Workbook (1–10)
+Público: crianças de 3 a 5 anos. Idioma: inglês americano. Formato: US Letter.
+Objetivo: reconhecer os números de 1 a 10, contar com correspondência um a um, traçar os numerais e relacionar número e quantidade.
+Proposta de 35 a 40 páginas: orientações aos pais; uma página por número de 1 a 10 com traçado (ponto de partida, setas e numeração dos traços), palavra do número (one, two, three…) e contagem de objetos; contagem e circule o número certo; ligar número à quantidade; antes e depois; revisão de 1 a 10; certificado.
+Em toda página de contagem a quantidade desenhada tem que ser exata e igual à resposta do gabarito. Objetos familiares às crianças americanas (apples, ducks, acorns, buttons). Os números são diagramados pelo app, nunca desenhados pela IA.`],
+ ["003 — Shapes & Colors","3–5 anos",1,30,"Shapes & Colors Workbook",`Projeto 003 — Shapes & Colors Workbook
+Público: crianças de 3 a 5 anos. Idioma: inglês americano. Formato: US Letter.
+Objetivo: reconhecer e nomear 8 formas (circle, square, triangle, rectangle, oval, star, heart, diamond) e 8 cores (red, orange, yellow, green, blue, purple, brown, pink).
+Proposta de 30 páginas: orientações aos pais; uma página por forma (traçar a forma, achar a forma em objetos do dia a dia); páginas de cor (colorir objetos daquela cor, com o nome da cor escrito pelo app); ligar forma e nome; cartões para recortar e separar por forma e por cor; revisão; certificado.
+Nas páginas de colorir o desenho vem só em contorno preto, sem cor pronta; a criança pinta. Nunca deixe a figura contradizer a cor pedida.`],
+ ["004 — Little Hands (coordenação motora)","3–5 anos",1,30,"Little Hands Pre-Writing Workbook",`Projeto 004 — Little Hands Pre-Writing Workbook
+Público: crianças de 3 a 5 anos. Idioma: inglês americano. Formato: US Letter.
+Objetivo: coordenação motora fina e preparação para a escrita, com progressão de dificuldade.
+Proposta de 30 páginas: orientações aos pais (postura, pegada do lápis, sessões curtas); caminhos de traçado do início ao destino (linhas retas horizontais e verticais, diagonais, curvas, ondas, zigue-zague, laços e espirais), sempre da esquerda para a direita; páginas de desenhar e completar; páginas de colorir em contorno; revisão; certificado.
+Comece com linhas grossas e curtas e avance para traçados mais longos. Cada caminho mostra o ponto de partida e o destino (ex.: help the bee get to the flower).`],
+ ["005 — God Made the World (cristão)","3–5 anos",2,30,"God Made the World",`Projeto 005 — God Made the World: A Creation Story for Little Ones
+Público: crianças de 3 a 5 anos de famílias cristãs. Idioma: inglês americano. Formato: US Letter.
+Objetivo: apresentar os 7 dias da Criação (Gênesis 1–2) de forma simples, alegre e respeitosa, com atividades por dia.
+Proposta de 30 páginas: orientações aos pais; para cada dia, uma página com um versículo curto (King James Version, domínio público, sempre com a referência) e uma atividade (colorir em contorno, contar, desenhar, ligar); revisão dos 7 dias; página "I can thank God for…"; certificado.
+Linguagem acolhedora e não denominacional. Não represente Deus com rosto ou figura humana; use luz, natureza e animais. Versículos diagramados pelo app, nunca desenhados pela IA.`],
+ ["006 — Little Nature Explorers","4–6 anos",1,35,"Little Nature Explorers Journal",`Projeto 006 — Little Nature Explorers Journal
+Público: crianças de 4 a 6 anos. Idioma: inglês americano. Formato: US Letter.
+Objetivo: estudo da natureza no estilo Charlotte Mason — observar, desenhar, nomear e registrar.
+Proposta de 35 páginas: orientações aos pais (passeio na natureza, caderno de natureza); páginas de observar e desenhar; espécies comuns nos EUA, desenhadas com precisão (American robin, northern cardinal, monarch butterfly, ladybug, honeybee, oak leaf, maple leaf, acorn, sunflower, dandelion); estações do ano; clima do dia; lista de coisas para achar no passeio (cartões); contagem com elementos da natureza; colorir em contorno; certificado de pequeno explorador.
+Nomes e características das espécies têm que estar corretos; não invente fatos científicos.`],
+ ["✍️ Meu próprio briefing","",0,0,"",""]];
+try{if(!HSF.inputs.some(i=>i.key==="hsModel"))HSF.inputs.unshift(opt("hsModel","Modelo pronto (coleção da marca)",HSM.map(m=>m[0]),{hint:"Escolha um produto da coleção: o briefing, a idade, a linha e o nº de páginas são preenchidos. Você pode editar tudo antes de criar."}))}catch(e){}
+document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest('[data-chips="hsModel"] .chip');if(!c||!state||!state.f||state.f.id!=="hs-printables")return;setTimeout(()=>{const m=HSM.find(x=>x[0]===c.dataset.val);if(!m||!m[5])return;
+ const pick=(k,v)=>{const ch=[...document.querySelectorAll(`[data-chips="${k}"] .chip`)].find(z=>z.dataset.val===String(v));ch&&!ch.classList.contains("on")&&ch.click()};
+ const st=document.querySelector('[data-text="story"]');const txt=m[5]+(m[0].startsWith("001")?"":H5SAME);st&&(st.value=txt);state.values.story=txt;
+ const ti=document.querySelector('[data-text="title"]');ti&&(ti.value=m[4]);state.values.title=m[4];
+ pick("hsAge",m[1]);pick("hsLine",LINES[m[2]]);pick("__count",m[3]);toast(`${T("Modelo carregado")}: ${m[0]}`)},0)},!0);
+
+function hsQC(b){const out=hsAlpha(b).concat(hsStd(b)),max=b.hs.maxN,seen={},rev=new Set;b.pages.forEach((p,i)=>{const n=i+2,L=(p.word||"").trim().charAt(0).toUpperCase();
   if(p.act==="bigletter"){const c=(p.word||"").trim().charAt(0);if(!AZ.includes(c.toUpperCase())){out.push(`Pág. ${n}: letra grande inválida — trocada por desenho.`);p.act="draw";return}p.word=c}
   if(p.act!=="color"&&/\b(colou?r(ing)?|paint|pinte|pintar|colore|colorea|colorear)\b/i.test(p.text||"")){p.text=defIns(b,p)||p.text;out.push(`Pág. ${n}: a instrução pedia para pintar uma figura já colorida — trocada por "${p.text}".`)}
   if(p.act==="prewriting"){p.word=(p.word||"").trim()||"bee";p.words=[(p.words&&p.words[0]||"").trim()||"flower"];p.text=defIns(b,p);}
@@ -5325,7 +5453,7 @@ async function hsDraw(b,it){await ebFonts();try{await Promise.all(["700 40px Fre
   if(rows===4){const w2=kw.toLowerCase().replace(/[^a-z -]/g,"");sfFill(x,D,X0,Wc,sfRow(x,D,X0,y+Rh*3,Wc,Rh,St.ch),w2,"trace",!1)}break}
  case"bigletter":{y=header(x,D,b,p.title||p.word,ins,col,p.level||"Beginner");const ch=(p.word||"A").charAt(0),hh=bottom-y-u*2,S=Math.min(hh*.62,Wc*.6/((SF.G[ch]||{w:.8}).w)),gw=(SF.G[ch]||{w:.8}).w*S,base=y+hh*.08+S*(ch===ch.toLowerCase()&&ch!==ch.toUpperCase()?1.02:1);
   SF.draw(x,ch,X0+(Wc*.72-gw)/2,base,S,{mode:"road",guides:!0,road:rgba(PAL.sage,.5),color:PAL.brown,dot:S*.06,arrow:S*.07,num:S*.11});const isz=Math.min(Wc*.26,hh*.3);pic(x,im,X0+Wc-isz,bottom-isz-u*2,isz,isz);const kw=(p.items[0]||"").trim();if(kw){x.font=`500 ${u*3}px ${FK}`;x.fillStyle=PAL.brown;x.textAlign="center";x.textBaseline="top";x.fillText(kw,X0+Wc-isz/2,bottom-u*1.6)}break}
- case"color":{y=header(x,D,b,p.title||p.word,ins,col,p.level);const fh=bottom-y-u*8;x.fillStyle="#fff";rr(x,X0,y,Wc,fh,u*3);x.fill();x.strokeStyle=rgba(PAL.sage,.9);x.lineWidth=u*.3;x.stroke();pic(x,im,X0+u*3,y+u*3,Wc-u*6,fh-u*6);if(p.word){x.font=`500 ${u*4}px ${FK}`;x.fillStyle=PAL.brown;x.textAlign="center";x.textBaseline="top";x.fillText(p.word,W/2,y+fh+u*2)}break}
+ case"color":{y=header(x,D,b,p.title||p.word,ins,col,p.level);const fh=bottom-y-u*8;x.fillStyle="#fff";rr(x,X0,y,Wc,fh,u*3);x.fill();x.strokeStyle=rgba(PAL.sage,.9);x.lineWidth=u*.3;x.stroke();pic(x,typeof hsLineArt==="function"?hsLineArt(im):im,X0+u*3,y+u*3,Wc-u*6,fh-u*6);if(p.word){x.font=`500 ${u*4}px ${FK}`;x.fillStyle=PAL.brown;x.textAlign="center";x.textBaseline="top";x.fillText(p.word,W/2,y+fh+u*2)}break}
  case"find":{y=header(x,D,b,p.title||`Find ${L}`,ins,col,p.level);const isz=Math.min(u*15,H*.12);pic(x,im,W/2-isz/2,y,isz,isz);y+=isz+u*2;const cols=6,rows=6,N=cols*rows,cw=Wc/cols,ch=(bottom-y)/rows,r=Math.min(cw,ch)*.4;
   const cells=findCells(b,it.i);p.__ans=`${cells.filter(c=>c===L).length} × ${L} + ${cells.filter(c=>c===l).length} × ${l}`;
   cells.forEach((ch_,k)=>{const cx=X0+cw*(k%cols)+cw/2,cy=y+ch*Math.floor(k/cols)+ch/2;x.strokeStyle=rgba(SOFT[k%4]===PAL.yellow?PAL.terra:SOFT[k%4],.75);x.lineWidth=u*.25;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.fillStyle=PAL.brown;x.font=`700 ${r*1.15}px ${AN}`;x.textAlign="center";x.textBaseline="middle";x.fillText(ch_,cx,cy+r*.04)});break}
@@ -5360,14 +5488,14 @@ async function hsDraw(b,it){await ebFonts();try{await Promise.all(["700 40px Fre
  default:{y=header(x,D,b,p.title||"Draw",ins,col,p.level);const isz=Math.min(u*16,H*.12);pic(x,im,W/2-isz/2,y,isz,isz);y+=isz+u*2;const fh=(bottom-y)*.68;x.fillStyle="rgba(255,255,255,.6)";rr(x,X0,y,Wc,fh,u*3.5);x.fill();x.strokeStyle=rgba(col===PAL.yellow?PAL.olive:col,.9);x.lineWidth=u*.35;x.stroke();y+=fh+u*3;const Rh=Math.min(u*12,(bottom-y)/2);hwRow(x,D,X0,y,Wc,Rh,[]);hwRow(x,D,X0,y+Rh,Wc,Rh,[])}}
  footer(x,D,b,it.no);return out(b,it,c)}
 function findCells(b,i){const p=b.pages[i]||{},L=(p.word||"A").charAt(0).toUpperCase(),l=L.toLowerCase(),R=rng(seedOf(b.title+"|"+i+"|"+p.word)),pool=AZ.replace(L,"").replace(/[IL]/g,"").split(""),cells=[],N=36,nt=10;for(let k=0;k<N;k++){if(k<nt)cells.push(k%2?l:L);else{const d=pool[Math.floor(R()*pool.length)];cells.push(R()<.5?d:d.toLowerCase())}}for(let k=N-1;k>0;k--){const j=Math.floor(R()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]]}return cells}
-function out(b,it,c){const url=c.toDataURL("image/jpeg",.9);return b.cache[it.key]=url,url}
+function out(b,it,c){const url=c.toDataURL("image/jpeg",(b.hs&&b.hs.jq)||.9);return b.cache[it.key]=url,url}
 function hsKey(b){const r=[];b.pages.forEach((p,i)=>{let a="";const L=(p.word||"").charAt(0).toUpperCase();if(p.act==="count")a=p.items.map(n=>parseInt(n,10)||1).join(", ");else if(p.act==="sound")a=p.items.filter(w=>w[0]&&w[0].toUpperCase()===L).join(", ");else if(p.act==="review")a=p.words.filter((_,k)=>k%3===2).join(", ");else if(p.act==="match")a=p.words.map(s=>s+"–"+s.toLowerCase()).join(", ");else if(p.act==="find"){const c=findCells(b,i);a=`${c.filter(z=>z===L).length} × ${L} + ${c.filter(z=>z===L.toLowerCase()).length} × ${L.toLowerCase()}`}a&&r.push([`${S_(b).page} ${i+2} · ${p.title||p.act}:`,a])});return r}
 const _draw=ebDraw;ebDraw=function(b,it){return b&&b.kind==="hswork"&&["cover","page","hskey"].includes(it.k)?hsDraw(b,it):_draw.apply(this,arguments)};
 
 /* ---------- edição das páginas ---------- */
 const _ed=ebEdit;ebEdit=function(key){const b=EB.books[state.f.id];if(!b||b.kind!=="hswork"||key==="cover"||key[0]!=="p")return _ed.apply(this,arguments);const el=$("#ebe-"+key);if(!el)return;if(!el.hidden)return void(el.hidden=!0);const p=b.pages[+key.slice(1)],E=s=>esc(s||"");
  el.innerHTML=`<input data-ebf="title" value="${E(p.title)}" placeholder="${E(T("Título da página"))}"><input data-ebf="word" value="${E(p.word)}" placeholder="${E(T("Letra / palavra / referência"))}"><textarea data-ebf="text" rows="2" placeholder="${E(T("Instrução"))}">${E(p.text)}</textarea><textarea data-ebf="items" rows="3" placeholder="${E(T("Itens (1 por linha): palavras, quantidades, tipos de linha"))}">${E(p.items.join("\n"))}</textarea><textarea data-ebf="words" rows="3" placeholder="${E(T("Rótulos / letras (1 por linha)"))}">${E((p.words||[]).join("\n"))}</textarea>${p.act==="parents"?`<textarea data-ebf="steps" rows="5">${E(p.steps.join("\n"))}</textarea>`:""}<button class="eb-btn pri" data-ebsave="${key}">${E(T("Salvar alteração"))}</button>`;el.hidden=!1};
-const _sv=ebSave;ebSave=function(key){const b=EB.books[state.f.id];_sv.apply(this,arguments);if(b&&b.kind==="hswork"&&key[0]==="p"){const p=b.pages[+key.slice(1)];typeof p.words==="string"&&(p.words=p.words.split("\n").map(s=>s.trim()).filter(Boolean));b.hs.qcAuto=hsQC(b);delete b.cache.hskey;ebCard(b,"hskey")}};
+const _sv=ebSave;ebSave=function(key){const b=EB.books[state.f.id];_sv.apply(this,arguments);if(b&&b.kind==="hswork"&&key[0]==="p"){b.hs.agentOk=0;const p=b.pages[+key.slice(1)];typeof p.words==="string"&&(p.words=p.words.split("\n").map(s=>s.trim()).filter(Boolean));b.hs.qcAuto=hsQC(b);delete b.cache.hskey;ebCard(b,"hskey")}};
 
 /* ---------- relatório (proposta, sumário, direção de arte, QC, IA e transferência) ---------- */
 function hsReport(b){const P=(b.hs&&b.hs.plan)||{},pr=P.proposal||{},ar=P.art||{},h=P.handoff||{},li=a=>(Array.isArray(a)?a:[a]).filter(Boolean).map(s=>"- "+s).join("\n")||"- —",proto=b.hs.mode==="proto",d=new Date().toLocaleDateString("pt-BR");
@@ -5429,13 +5557,13 @@ Alterações realizadas: ${h.changes||"—"}
 Pendências:
 ${li(h.pending)}
 Pontos que precisam de revisão:
-${li([...(h.review||[]),...(b.hs.qcAuto||[])])}
+${li([...(h.review||[]),...(b.hs.qcAuto||[]),...(b.hs.agentLog||[])])}
 Sugestões de melhoria:
 ${li(h.suggestions)}
 ${proto?"\nPróximo passo: aprovar o protótipo e gerar de novo com a Etapa 3 · Produto completo (o app usa este sumário).":""}
 Edições: colorida (Full Color) e Ink-Friendly (fundo branco, figuras em cinza claro, mesmas páginas) — use o botão 🖨️ para alternar e baixar cada PDF.
 Nenhum material está aprovado para venda sem revisão humana.`}
-const _rb=ebRenderBook;ebRenderBook=function(b){_rb.apply(this,arguments);if(!b||b.kind!=="hswork"||!b.pages.length)return;document.querySelectorAll("#results .eb-series-save").forEach(e=>e.remove());const a=document.querySelector("#results .eb-actions");if(a&&!a.querySelector("[data-hsrep]")){const btn=document.createElement("button");btn.className="eb-btn";btn.dataset.hsrep="1";btn.textContent="📋 "+T("Relatório (proposta, QC e transferência)");a.prepend(btn)}if(a&&!a.querySelector("[data-hsink]")){a.insertAdjacentHTML("afterbegin",`<button class="eb-btn" data-hsink="1">🖨️ ${esc(T(b.hs&&b.hs.ink?"Voltar à edição colorida":"Ver edição Ink-Friendly (economia de tinta)"))}</button><button class="eb-btn" data-hsjson="1">🗂️ ${esc(T("Arquivo-fonte (.json)"))}</button>`)}};
+const _rb=ebRenderBook;ebRenderBook=function(b){_rb.apply(this,arguments);if(!b||b.kind!=="hswork"||!b.pages.length)return;document.querySelectorAll("#results .eb-series-save").forEach(e=>e.remove());const a=document.querySelector("#results .eb-actions");if(a&&!a.querySelector("[data-hsrep]")){const btn=document.createElement("button");btn.className="eb-btn";btn.dataset.hsrep="1";btn.textContent="📋 "+T("Relatório (proposta, QC e transferência)");a.prepend(btn)}if(a&&!a.querySelector("[data-hsink]")){a.insertAdjacentHTML("afterbegin",`<button class="eb-btn" data-hsink="1">🖨️ ${esc(T(b.hs&&b.hs.ink?"Voltar à edição colorida":"Ver edição Ink-Friendly (economia de tinta)"))}</button><button class="eb-btn" data-hsjson="1">🗂️ ${esc(T("Arquivo-fonte (.json)"))}</button><button class="eb-btn" data-hsagent="1">🧑‍🏫 ${esc(T("Agente de revisão"))}</button>`)}};
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-hsink],[data-hsjson]");if(!t)return;e.preventDefault();const b=ebCur();if(!b||b.kind!=="hswork")return;
  if(t.dataset.hsjson){const src={app:"ArkLab AI",version:window.ARK_VERSION,title:b.title,subtitle:b.subtitle,brand:b.hs.brand,ages:b.hs.ages,format:b.fmtId,style:b.style,palette:PAL,fonts:["Fredoka (SIL OFL)","Andika (SIL OFL)"],pages:b.pages.map((p,i)=>({page:i+2,act:p.act,level:p.level,title:p.title,word:p.word,text:p.text,items:p.items,words:p.words,steps:p.steps,scene:p.scene,illustration:"IA (Google Gemini)"})),plan:b.hs.plan};download(new Blob([JSON.stringify(src,null,2)],{type:"application/json"}),ebFile(b)+"_fonte.json");return}
  b.hs.ink=!b.hs.ink;b.cache={};ebRenderBook(b);toast(T(b.hs.ink?"Edição Ink-Friendly: fundo branco, figuras em cinza claro. Baixe o PDF agora para levar esta versão.":"Voltou para a edição colorida."))},!0);
@@ -5691,7 +5819,7 @@ function paint(){const el=document.getElementById("ark-cloud");if(!el)return;con
 window.__arkCloudPaint=paint;
 const _rh=renderHistory;renderHistory=async function(){const r=await _rh.apply(this,arguments);try{paint()}catch(e){}return r};
 
-Object.assign(TR,{"demorou demais":["took too long","tardó demasiado"],"módulo":["module","módulo"],"login":["sign-in","inicio de sesión"],"leitura":["reading","lectura"],"gravação":["saving","guardado"],"arquivo grande demais":["file too large","archivo demasiado grande"],"imagem grande demais":["image too large","imagen demasiado grande"],"carregando o módulo da nuvem":["loading the cloud module","cargando el módulo de la nube"],"entrando na sua conta da nuvem":["signing in to your cloud account","entrando en tu cuenta de la nube"],"abrindo o seu espaço":["opening your space","abriendo tu espacio"],"Conectando à nuvem":["Connecting to the cloud","Conectando a la nube"],"Trazendo suas criações da nuvem…":["Bringing your creations from the cloud…","Trayendo tus creaciones de la nube…"],"criações trazidas":["creations loaded","creaciones traídas"],"sem conexão com a nuvem":["no cloud connection","sin conexión con la nube"],"A última criação não foi para a nuvem":["The last creation did not reach the cloud","La última creación no llegó a la nube"],"Ela continua nesta aba; use “Exportar backup” para garantir.":["It is still in this tab; use “Export backup” to keep it safe.","Sigue en esta pestaña; usa “Exportar copia” para asegurarla."]});
+Object.assign(TR,{"Agente de revisão":["Review agent","Agente de revisión"],"revisando estrutura e alfabeto":["checking structure and alphabet","revisando estructura y alfabeto"],"revisando textos":["checking texts","revisando textos"],"conferindo figuras":["checking pictures","revisando imágenes"],"refazendo figura da pág.":["redoing picture on page","rehaciendo imagen de la pág."],"Revisão concluída":["Review finished","Revisión terminada"],"item(ns)":["item(s)","elemento(s)"],"figura(s) refeita(s)":["picture(s) redone","imagen(es) rehecha(s)"],"O agente de revisão falhou":["The review agent failed","El agente de revisión falló"],"Nenhuma correção necessária.":["No corrections needed.","No hace falta ninguna corrección."],"Preparando páginas":["Preparing pages","Preparando páginas"]});Object.assign(TR,{"demorou demais":["took too long","tardó demasiado"],"módulo":["module","módulo"],"login":["sign-in","inicio de sesión"],"leitura":["reading","lectura"],"gravação":["saving","guardado"],"arquivo grande demais":["file too large","archivo demasiado grande"],"imagem grande demais":["image too large","imagen demasiado grande"],"carregando o módulo da nuvem":["loading the cloud module","cargando el módulo de la nube"],"entrando na sua conta da nuvem":["signing in to your cloud account","entrando en tu cuenta de la nube"],"abrindo o seu espaço":["opening your space","abriendo tu espacio"],"Conectando à nuvem":["Connecting to the cloud","Conectando a la nube"],"Trazendo suas criações da nuvem…":["Bringing your creations from the cloud…","Trayendo tus creaciones de la nube…"],"criações trazidas":["creations loaded","creaciones traídas"],"sem conexão com a nuvem":["no cloud connection","sin conexión con la nube"],"A última criação não foi para a nuvem":["The last creation did not reach the cloud","La última creación no llegó a la nube"],"Ela continua nesta aba; use “Exportar backup” para garantir.":["It is still in this tab; use “Export backup” to keep it safe.","Sigue en esta pestaña; usa “Exportar copia” para asegurarla."]});
 }catch(e){console.warn("[ArkLab] v41.5 nuvem:",e)}})();
 </script>
 </body>
