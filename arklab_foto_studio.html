@@ -1793,7 +1793,7 @@ try{state&&state.f&&state.f.custom==="ebook"&&route===state.f.id&&go(route,!0)}c
 <script id="v21-version">
 /* ===================== v21: versão visível no menu e no Painel do Administrador ===================== */
 (function(){
-window.ARK_VERSION="v41.8";window.ARK_BUILD="29/11/2026";
+window.ARK_VERSION="v41.9";window.ARK_BUILD="29/11/2026";
 const RAW="https://raw.githubusercontent.com/Reuelima/arklab-studio/main/arklab_foto_studio.html";
 function badge(){try{const b=document.querySelector("#sb .px-brand small");if(b&&!b.querySelector(".ark-ver")){const s=document.createElement("span");s.className="ark-ver";s.style.cssText="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--soft);font-weight:700;font-size:10.5px";s.textContent=ARK_VERSION;s.title=ARK_BUILD;b.appendChild(s)}}catch(e){}}
 const _rs5=renderSidebar;renderSidebar=function(){const r=_rs5.apply(this,arguments);badge();return r};
@@ -5137,6 +5137,7 @@ const ACT_DOC=`PAGE TYPES — field "act" must be one of these. The app typesets
 - "match": uppercase–lowercase matching. "words": 4 to 7 different uppercase letters (across the book, match pages must cover the WHOLE alphabet A–Z); "text": instruction; "scene": one small object.
 - "count": counting. "word": the singular noun of the object to count; "items": 4 to 6 numbers as strings, each between 1 and {MAX}, not all the same; "text": instruction; "scene": that object.
 - "cards": picture cards to cut out (vocabulary or sequencing). "words": EXACTLY 4 short labels; "items": EXACTLY 4 English visual descriptions, same order as the labels; "text": instruction.
+- VARIETY RULES: never put the same activity type on two pages in a row (letter pages excepted); alternate find, sound, bigletter, color, cards and draw so the book never feels repetitive. After every 3 letters the app adds a cumulative "Review Time" page for those 3 letters (picture sort, letter hunt, letter-to-picture matching, tracing or upper/lowercase matching) — do not write single-letter extra pages for every letter.
 - "review": alphabet sequence / missing letters. "words": 6 to 13 CONSECUTIVE uppercase letters in alphabetical order (the app hides some for the child to write); "text": instruction; "scene": one small object. Across the book, review pages must cover the WHOLE alphabet, not only the last letters.
 - "color": the ONLY page that may ask the child to color: the app prints the picture as black outline line art. "title"; "word": the picture's short name; "text": instruction; "scene": the object to color.
 - "draw": creative / nature study (draw and observe). "title"; "text": prompt for the child; "scene": the subject to observe.
@@ -5203,6 +5204,7 @@ function hsAlpha(b){const out=[],lc=LC(b),P=b.pages,first=p=>String(p.word||"").
  /* 2) palavra-chave e dica de som certas em todas as letras */
  const dg=/^(sh|ch|th|wh|ph|kn|wr|gn)/i;
  lp().forEach(i=>{const p=P[i],L=first(p);p.word=L;let kw=(p.items[0]||"").trim();if(!kw||kw.charAt(0).toUpperCase()!==L||(H4FIX[lc]||"").includes(L)||(lc==="en"&&dg.test(kw))){if(kw.toLowerCase()!==K[L][0])p.scene=K[L][1];kw=K[L][0];p.items=[kw,...p.items.slice(1)]}p.steps=[hsTip(lc,L,kw)]});
+ out.push(...h9Review(b));
  /* 3) sons iniciais espalhados pelo alfabeto (inglês: figuras conferidas) */
  if(lc==="en"){const POOL="BCDFGHJKLMNPRSTVWYZ",used=new Set,taught=i=>{let c="";for(let k=0;k<i;k++)if(P[k].act==="letter")c=first(P[k]);return c};
   const fill=(p,L)=>{const s=H4SND[L],o=H4ORD[AZ.indexOf(L)%H4ORD.length];p.word=L;p.items=o.map(k=>s[k]);p.text=defIns(b,p);p.title=p.title&&/\b[A-Z]\b/.test(p.title)?p.title.replace(/\b[A-Z]\b/,L):`${p.title||"Beginning Sounds"}: ${L}`};
@@ -5211,10 +5213,10 @@ function hsAlpha(b){const out=[],lc=LC(b),P=b.pages,first=p=>String(p.word||"").
   for(const Tg of "DLSZ"){if(used.size>=4)break;if([...used].some(c=>Math.abs(AZ.indexOf(c)-AZ.indexOf(Tg))<=3))continue;const li=lp().find(i=>first(P[i])===Tg);if(li==null)continue;const pg=mk({act:"sound",title:""});fill(pg,Tg);P.splice(li+1,0,pg);used.add(Tg);out.push(`Sons iniciais: nova página do som de ${Tg} (posição ${li+3}).`)}
   const after=P.filter(p=>p.act==="sound").map(first).join(", ");before.join(", ")!==after&&out.push(`Sons iniciais: letras distribuídas pelo alfabeto (${before.join(", ")||"nenhuma"} → ${after}), com figuras conferidas (2 começam com o som, 2 não).`)}
  /* 4) maiúscula–minúscula e 5) sequência: o conjunto das páginas cobre A–Z */
- const cover=(act,groups,name)=>{const ix=P.map((p,i)=>p.act===act?i:-1).filter(i=>i>=0);if(!ix.length)return;const bef=ix.map(i=>(P[i].words||[]).join("")).join(" | ");
+ const cover=(act,groups,name)=>{const ix=P.map((p,i)=>p.act===act&&p.meta!=="review3"?i:-1).filter(i=>i>=0);if(!ix.length)return;const bef=ix.map(i=>(P[i].words||[]).join("")).join(" | ");
   ix.forEach((i,k)=>{P[i].words=groups[k%groups.length].split("")});let last=ix[ix.length-1],add=0;
   for(let k=ix.length;k<groups.length;k++){const tp=P[ix[0]],pg=mk({act,level:tp.level||"Developing",title:tp.title||"",scene:tp.scene||"",words:groups[k].split("")});pg.text=defIns(b,pg);P.splice(++last,0,pg);add++}
-  const aft=P.filter(p=>p.act===act).map(p=>p.words.join("")).join(" | ");bef!==aft&&out.push(`${name}: agora cobre de A a Z (${aft.replace(/(\w)\w*(\w)/g,"$1–$2")})${add?` — ${add} página(s) nova(s)`:""}.`)};
+  const aft=P.filter(p=>p.act===act&&p.meta!=="review3").map(p=>p.words.join("")).join(" | ");bef!==aft&&out.push(`${name}: agora cobre de A a Z (${aft.replace(/(\w)\w*(\w)/g,"$1–$2")})${add?` — ${add} página(s) nova(s)`:""}.`)};
  cover("match",["ABCDEFG","HIJKLMN","OPQRSTU","VWXYZ"],"Maiúsculas e minúsculas");
  cover("review",["ABCDEFGHIJKLM","NOPQRSTUVWXYZ"],"Sequência do alfabeto");
  b.n=P.length;return out}
@@ -5234,7 +5236,7 @@ function hsStd(b){const out=[],lc=LC(b),P=b.pages,cap=s=>s?s.charAt(0).toUpperCa
    ok||set(p,"text",en?`Trace the big ${up?"uppercase":"lowercase"} ${L} with your finger. Start at the green dot.`:pt?`Cubra o ${L} ${up?"maiúsculo":"minúsculo"} grande com o dedo. Comece no ponto verde.`:`Repasa la ${L} ${up?"mayúscula":"minúscula"} grande con el dedo. Empieza en el punto verde.`,"Instruções da letra grande")}
   if(p.act==="find"&&az){const ok=en?has(p.text,/uppercase|capital/i)&&has(p.text,/lowercase/i):has(p.text,/mai[uú]scul|may[uú]scul/i);
    ok||set(p,"text",en?`Circle every uppercase ${U} and every lowercase ${l}.`:pt?`Circule todos os ${U} maiúsculos e todos os ${l} minúsculos.`:`Encierra todas las ${U} mayúsculas y todas las ${l} minúsculas.`,"Instruções de encontrar a letra")}
-  if(p.act==="match"&&(p.words||[]).length){const a=p.words[0],z=p.words[p.words.length-1];set(p,"title",en?`Alphabet Match: ${a} to ${z}`:pt?`Ligue as letras: ${a} a ${z}`:`Une las letras: ${a} a la ${z}`,"Títulos de maiúsculas e minúsculas");
+  if(p.act==="match"&&p.meta!=="review3"&&(p.words||[]).length){const a=p.words[0],z=p.words[p.words.length-1];set(p,"title",en?`Alphabet Match: ${a} to ${z}`:pt?`Ligue as letras: ${a} a ${z}`:`Une las letras: ${a} a la ${z}`,"Títulos de maiúsculas e minúsculas");
    const ok=en?has(p.text,/uppercase|capital/i)&&has(p.text,/lowercase/i):has(p.text,/mai[uú]scul|may[uú]scul/i);ok||set(p,"text",en?"Draw a line to match each uppercase letter to its lowercase letter.":pt?"Ligue cada letra maiúscula à sua minúscula.":"Une cada letra mayúscula con su minúscula.","Instruções de maiúsculas e minúsculas")}
   if(p.act==="review")set(p,"text",en?`Write the missing letters to complete the alphabet ${garden?"garden ":""}path.`:pt?"Escreva as letras que faltam para completar o caminho do alfabeto.":"Escribe las letras que faltan para completar el camino del abecedario.","Instruções da sequência do alfabeto");
   if(p.act==="color"&&en&&!/color/i.test(p.text||""))set(p,"text",`Color the picture.`,"Instruções de colorir");
@@ -5285,10 +5287,10 @@ Return ONLY JSON: {"fixes":[{"page":<number>,"field":"title"|"text"|"steps","val
   (j.issues||[]).forEach(s=>s&&s.page&&log.push(`Pág. ${s.page}: ${String(s.why||"").slice(0,160)}`))}
  log.push(...hsStd(b));
  /* 2) figuras: cada figura precisa mostrar a palavra da página */
- const K=(typeof H4KW!=="undefined"&&(H4KW[lc]||H4KW.en))||{},chk=P.map((p,i)=>({p,i})).filter(({p})=>p.src&&(["letter","bigletter","color","sound"].includes(p.act)||typeof NUMACTS!=="undefined"&&NUMACTS.includes(p.act)&&p.act!=="numhunt"));let redo=0;
+ const K=(typeof H4KW!=="undefined"&&(H4KW[lc]||H4KW.en))||{},chk=P.map((p,i)=>({p,i})).filter(({p})=>p.src&&(["letter","bigletter","color","sound","soundmix","picmatch"].includes(p.act)||typeof NUMACTS!=="undefined"&&NUMACTS.includes(p.act)&&p.act!=="numhunt"));let redo=0;
  for(let n=0;n<chk.length;n++){const{p,i}=chk[n];prog(`${T("conferindo figuras")} ${n+1}/${chk.length}`);const data=await H5small(p.src);if(!data)continue;
-  const quad=p.act==="sound",isN=typeof NUMACTS!=="undefined"&&NUMACTS.includes(p.act),nn=isN?((["number","quantity"].includes(p.act)&&p.items[0])||((String(p.scene).match(/one single ([a-z -]+?)(,|$)/i)||[])[1])||p.scene):"",exp=quad?(p.items||[]).slice(0,4):[isN?nn:p.act==="color"?(p.word||p.scene||""):(p.items[0]||p.scene||"")];if(!exp[0])continue;
-  const q=quad?`This picture is a 2×2 grid for a preschool worksheet. Expected: top-left "${exp[0]}", top-right "${exp[1]}", bottom-left "${exp[2]}", bottom-right "${exp[3]}". Would a 4-year-old instantly name each one correctly? Reply ONLY JSON {"ok":true|false,"wrong":["expected word that is missing or unclear"],"sees":"short description"}`
+  const quad=["sound","soundmix","picmatch"].includes(p.act),isN=typeof NUMACTS!=="undefined"&&NUMACTS.includes(p.act),nn=isN?((["number","quantity"].includes(p.act)&&p.items[0])||((String(p.scene).match(/one single ([a-z -]+?)(,|$)/i)||[])[1])||p.scene):"",exp=quad?(p.items||[]).slice(0,4):[isN?nn:p.act==="color"?(p.word||p.scene||""):(p.items[0]||p.scene||"")];if(!exp[0])continue;
+  const q=quad?`This picture is a 2×2 grid for a preschool worksheet. Expected: top-left "${exp[0]}", top-right "${exp[1]}", bottom-left "${exp[2]}", bottom-right "${exp[3]||exp[2]}". Would a 4-year-old instantly name each one correctly? Reply ONLY JSON {"ok":true|false,"wrong":["expected word that is missing or unclear"],"sees":"short description"}`
    :`This illustration is for a preschool worksheet and must clearly show: "${exp[0]}"${p.scene?` (${p.scene})`:""}. Would a 4-year-old instantly name it as "${exp[0]}"? Is there any lettering in the picture?${isN?` The app copies this picture to show quantities, so it must contain EXACTLY ONE ${exp[0]} — not two or more, no extra objects.`:""} Reply ONLY JSON {"ok":true|false,"sees":"what it shows in 2–5 words","text":true|false${isN?',"one":true|false':""}}`;
   let j=null;try{j=H5J(await genText([{role:"user",parts:[{inlineData:{mimeType:"image/jpeg",data}},{text:q}]}],"You are a strict visual quality checker. Answer only JSON."))}catch(e){}
   if(!j||j.ok!==!1&&!j.text&&j.one!==!1)continue;
@@ -5701,6 +5703,56 @@ document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest
  const ti=document.querySelector('[data-text="title"]');ti&&(ti.value=m[4]);state.values.title=m[4];
  pick("hsAge",m[1]);pick("hsLine",LINES[m[2]]);pick("__count",m[3]);HSMS[m[0].slice(0,3)]&&pick("style",HSMS[m[0].slice(0,3)]);toast(`${T("Modelo carregado")}: ${m[0]}`)},0)},!0);
 
+/* ---------- v41.9: revisão acumulada a cada 3 letras + variedade de atividades ---------- */
+const REVACTS=["soundmix","findmix","picmatch","tracemix"];REVACTS.forEach(a=>ACTS.includes(a)||ACTS.push(a));
+const H9ALT={A:"ant",B:"bed",C:"cup",D:"dog",E:"elephant",F:"fish",G:"gift",H:"hen",I:"insect",J:"jam",K:"key",L:"lion",M:"mouse",N:"nut",O:"otter",P:"pan",Q:"quilt",R:"ring",S:"sock",T:"tent",V:"vase",W:"web",Y:"yo-yo",Z:"zipper"};
+const H9TYPES=["soundmix","findmix","picmatch","tracemix","match"];
+function h9shuf(a,seed){const R=rng(seedOf(String(seed))),o=a.slice();for(let k=o.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[o[k],o[j]]=[o[j],o[k]]}return o}
+function h9Fill(b,p,type,Ls,lc){const K=(typeof H4KW!=="undefined"&&(H4KW[lc]||H4KW.en))||{},kw=L=>(K[L]||[L.toLowerCase()])[0],en=lc==="en",list=Ls.join(", "),title=en?`Review Time: ${list}`:lc==="pt"?`Hora de revisar: ${list}`:`Hora de repasar: ${list}`;
+ Object.assign(p,{act:type,meta:"review3",title,word:Ls[0],words:Ls.slice(),items:[],steps:[],level:"Ready for More"});
+ if(type==="soundmix"||type==="picmatch"){let its=Ls.map(kw);if(type==="soundmix"&&en){const ex=Ls.find(L=>H9ALT[L]&&H9ALT[L]!==kw(L));ex&&its.push(H9ALT[ex])}p.items=h9shuf(its,b.title+"|"+Ls.join(""));p.scene=""}
+ else p.scene="a small watercolor sprig of leaves";
+ p.text=en?{soundmix:"Say the name of each picture. Circle the letter it begins with.",picmatch:"Draw a line from each letter to the picture that begins with its sound.",findmix:`Find and circle every ${Ls.slice(0,-1).join(", ")} and ${Ls[Ls.length-1]} — uppercase and lowercase.`,tracemix:"Trace the uppercase and lowercase letters. Then write them on your own.",match:"Draw a line to match each uppercase letter to its lowercase letter."}[type]
+  :lc==="pt"?{soundmix:"Diga o nome de cada figura. Circule a letra com que ela começa.",picmatch:"Ligue cada letra à figura que começa com o seu som.",findmix:`Encontre e circule todas as letras ${list}, maiúsculas e minúsculas.`,tracemix:"Cubra as letras maiúsculas e minúsculas. Depois escreva sozinho.",match:"Ligue cada letra maiúscula à sua minúscula."}[type]
+  :{soundmix:"Di el nombre de cada imagen. Encierra la letra con la que empieza.",picmatch:"Une cada letra con la imagen que empieza con su sonido.",findmix:`Encuentra y encierra todas las letras ${list}, mayúsculas y minúsculas.`,tracemix:"Repasa las letras mayúsculas y minúsculas. Luego escríbelas tú solo.",match:"Une cada letra mayúscula con su minúscula."}[type];return p}
+/* uma revisão das 3 letras anteriores depois de cada grupo de 3, e atividades que não se repetem em sequência */
+function h9Review(b){const out=[],lc=LC(b),P=b.pages,first=p=>String(p.word||"").trim().charAt(0).toUpperCase(),isL=p=>p.act==="letter"&&AZ.includes(first(p));
+ const lp=()=>P.map((p,i)=>isL(p)?i:-1).filter(i=>i>=0);if(lp().length<6)return out;
+ let made=0,conv=0;const L0=lp(),groups=[];for(let k=0;k<L0.length;k+=3){const g=L0.slice(k,k+3);groups.push(g.length===3?g:L0.slice(Math.max(0,L0.length-3)))}
+ groups.forEach((g,gi)=>{const ix=lp(),gl=g.map(i=>first(P[i])),lastL=gl[gl.length-1],li=ix.find(i=>first(P[i])===lastL),nextLetter=ix.find(i=>i>li),end=nextLetter==null?(()=>{let e=li+1;while(e<P.length&&["find","sound","bigletter","color","draw","cards","soundmix","findmix","picmatch","tracemix"].includes(P[e].act))e++;return e})():nextLetter;
+  const region=[];for(let i=li+1;i<end;i++)region.push(i);if(region.some(i=>P[i].meta==="review3"))return;
+  const type=H9TYPES[gi%H9TYPES.length],letters=gl.slice().sort();
+  const cand=region.filter(i=>["find","sound","bigletter"].includes(P[i].act)&&!P[i].meta).pop();
+  const multi=region.filter(i=>P[i].act==="sound"&&new Set((String(P[i].title).match(/\b[A-Z]\b/g)||[])).size>1).pop();
+  const at=multi!=null?multi:cand;
+  if(at!=null){h9Fill(b,P[at],type,letters,lc);conv++}else{const pg={level:"",act:"",title:"",word:"",text:"",items:[],words:[],steps:[],meta:"",dialogue:[],scene:"",location:"",shot:""};h9Fill(b,pg,type,letters,lc);P.splice(end,0,pg);made++}});
+ /* variedade: a mesma atividade de letra não aparece duas vezes seguidas */
+ const rot=lc==="en"?["find","sound","bigletter"]:["find","bigletter"],K=(typeof H4KW!=="undefined"&&(H4KW[lc]||H4KW.en))||{};let prev="",sw=0;
+ P.forEach((p,i)=>{if(isL(p)||p.meta==="review3"){prev=p.meta==="review3"?p.act:prev;return}if(!["find","sound","bigletter"].includes(p.act)){prev=p.act;return}
+  if(p.act===prev){const L=first(p)||"A",nx=rot.filter(a=>a!==prev&&(a!=="sound"||typeof H4SND!=="undefined"&&H4SND[L]))[0]||"find";p.act=nx;p.word=L;
+   if(nx==="bigletter"){p.items=[(K[L]||[L.toLowerCase()])[0]];p.scene=(K[L]||[0,""])[1]||p.items[0]}if(nx==="sound"){const s=H4SND[L],o=H4ORD[AZ.indexOf(L)%H4ORD.length];p.items=o.map(k=>s[k])}if(nx==="find")p.scene=(K[L]||[0,""])[1]||p.scene;p.title=lc==="en"?{find:`Find the Letter ${L}`,sound:`Beginning Sounds: ${L}`,bigletter:`Big Letter ${L}`}[nx]:lc==="pt"?{find:`Encontre a letra ${L}`,sound:`Sons iniciais: ${L}`,bigletter:`Letra grande ${L}`}[nx]:{find:`Encuentra la letra ${L}`,sound:`Sonidos iniciales: ${L}`,bigletter:`Letra grande ${L}`}[nx];p.text=defIns(b,p);sw++}prev=p.act});
+ b.n=P.length;made&&out.push(`Revisão acumulada: ${made} página(s) nova(s) “Review Time” (as 3 letras anteriores).`);conv&&out.push(`Revisão acumulada: ${conv} atividade(s) de uma letra só viraram revisão das 3 letras anteriores.`);sw&&out.push(`Variedade: ${sw} atividade(s) repetidas em sequência foram trocadas por outro tipo.`);
+ const seqA=P.filter(p=>!isL(p)).map(p=>p.act);let run=1,maxRun=1;for(let k=1;k<seqA.length;k++){run=seqA[k]===seqA[k-1]?run+1:1;maxRun=Math.max(maxRun,run)}maxRun>2&&out.push(`Variedade: ainda há ${maxRun} atividades iguais seguidas — confira a sequência.`);return out}
+function h9Draw(x,D,b,p,it,im0,G){const{u,W,H}=D,{X0,Wc,bottom}=G;let y=G.y;const Ls=(p.words.length?p.words:["A","B","C"]).slice(0,4),R=rng(seedOf(b.title+"|rv|"+it.i));
+ switch(p.act){
+ case"soundmix":{const its=p.items.slice(0,4),n=its.length,cols=2,rows=Math.ceil(n/2),gw=(Wc-u*3)/2,gh=(bottom-y-u*3*(rows-1))/rows;
+  its.forEach((w,k)=>{const bx=X0+(k%2)*(gw+u*3)+(n===3&&k===2?gw/2+u*1.5:0),by=y+Math.floor(k/2)*(gh+u*3);x.fillStyle="rgba(255,255,255,.6)";rr(x,bx,by,gw,gh,u*3);x.fill();x.strokeStyle=rgba(SOFT[k%4],.9);x.lineWidth=u*.3;x.stroke();
+   pic(x,quad(im0,k),bx+u*3,by+u*2.5,gw-u*6,gh-u*17);x.font=`700 ${u*3.6}px ${AN}`;x.fillStyle=PAL.brown;x.textAlign="center";x.textBaseline="alphabetic";x.fillText(w.toLowerCase(),bx+gw/2,by+gh-u*9.6);
+   const r=u*3.2,sp=(gw-u*4)/Ls.length;Ls.forEach((L,q)=>{const cx=bx+u*2+sp*(q+.5),cy=by+gh-u*4.6;x.strokeStyle=rgba(PAL.terra,.75);x.lineWidth=u*.2;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.fillStyle=PAL.brown;x.font=`700 ${r*1.05}px ${AN}`;x.textBaseline="middle";x.fillText(L+L.toLowerCase(),cx,cy+r*.05)})});break}
+ case"picmatch":{const its=p.items.slice(0,3),n=its.length,order=h9shuf(its.map((_,k)=>k),b.title+"|pm|"+it.i),rh=(bottom-y)/n,ts=Math.min(rh*.62,u*13),ps=Math.min(rh*.86,Wc*.32);
+  Ls.slice(0,n).forEach((L,k)=>{const cy=y+rh*k+rh/2;x.fillStyle=rgba(SOFT[k%4],.32);rr(x,X0+u*2,cy-ts/2,ts*1.6,ts,ts*.22);x.fill();x.fillStyle=PAL.brown;x.font=`700 ${ts*.6}px ${AN}`;x.textAlign="center";x.textBaseline="middle";x.fillText(L+L.toLowerCase(),X0+u*2+ts*.8,cy+ts*.03);x.beginPath();x.arc(X0+u*2+ts*1.6+u*3,cy,u*1.1,0,7);x.fill();
+   const q=order[k],px=X0+Wc-ps-u*2;x.fillStyle="rgba(255,255,255,.6)";rr(x,px,cy-ps/2,ps,ps,u*2.4);x.fill();x.strokeStyle=rgba(PAL.sage,.8);x.lineWidth=u*.24;x.stroke();pic(x,quad(im0,q),px+u*1.5,cy-ps/2+u*1.5,ps-u*3,ps-u*3);x.fillStyle=PAL.brown;x.beginPath();x.arc(px-u*3,cy,u*1.1,0,7);x.fill()});p.__ord=order;break}
+ case"findmix":{let lx=X0;const ps=u*7;Ls.forEach((L,k)=>{x.fillStyle=rgba(SOFT[k%4],.35);rr(x,lx,y,ps*1.7,ps,ps*.25);x.fill();x.fillStyle=PAL.brown;x.font=`700 ${ps*.55}px ${AN}`;x.textAlign="center";x.textBaseline="middle";x.fillText(L+L.toLowerCase(),lx+ps*.85,y+ps/2);lx+=ps*1.7+u*1.6});y+=ps+u*3;
+  const cells=h9Cells(b,it.i,Ls),cols=6,rows=6,cw=Wc/cols,ch=(bottom-y)/rows,r=Math.min(cw,ch)*.4;cells.forEach((c_,k)=>{const cx=X0+cw*(k%cols)+cw/2,cy=y+ch*Math.floor(k/cols)+ch/2;x.strokeStyle=rgba(SOFT[k%4]===PAL.yellow?PAL.terra:SOFT[k%4],.6);x.lineWidth=u*.22;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.fillStyle=PAL.brown;x.font=`700 ${r*1.15}px ${AN}`;x.textAlign="center";x.textBaseline="middle";x.fillText(c_,cx,cy+r*.04)});break}
+ case"tracemix":{const St=S_(b),n=Ls.length,Rh=Math.min(u*20,(bottom-y)/(n+1));Ls.forEach((L,k)=>sfFill(x,D,X0,Wc,sfRow(x,D,X0,y+Rh*k,Wc,Rh,k?"":St.tr),L+" "+L.toLowerCase(),"trace",!0));sfFill(x,D,X0,Wc,sfRow(x,D,X0,y+Rh*n,Wc,Rh,St.turn),Ls.join(" "),"start",!1);break}
+ }}
+function h9Cells(b,i,Ls){const R=rng(seedOf(b.title+"|fm|"+i)),T=Ls.flatMap(L=>[L,L.toLowerCase()]),pool=AZ.split("").filter(c=>!Ls.includes(c)),cells=[];T.forEach(t=>{const n=2+Math.floor(R()*2);for(let k=0;k<n;k++)cells.push(t)});while(cells.length<36){const d=pool[Math.floor(R()*pool.length)];cells.push(R()<.5?d:d.toLowerCase())}for(let k=cells.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]]}return cells}
+const _hk9=hsKey;hsKey=function(b){const r=_hk9(b),pg=S_(b).page;b.pages.forEach((p,i)=>{if(!REVACTS.includes(p.act)||p.meta!=="review3")return;let a="";const Ls=(p.words.length?p.words:["A","B","C"]).slice(0,4);
+  if(p.act==="soundmix")a=p.items.slice(0,4).map(w=>`${w} → ${String(w).charAt(0).toUpperCase()}`).join(", ");
+  else if(p.act==="picmatch"){const its=p.items.slice(0,3),o=h9shuf(its.map((_,k)=>k),b.title+"|pm|"+i);a=Ls.slice(0,its.length).map((L,k)=>`${L} → ${its.find(w=>String(w).charAt(0).toUpperCase()===L)||its[k]}`).join(", ")}
+  else if(p.act==="findmix"){const c=h9Cells(b,i,Ls);a=Ls.map(L=>`${L}: ${c.filter(z=>z===L).length} + ${L.toLowerCase()}: ${c.filter(z=>z===L.toLowerCase()).length}`).join(", ")}
+  a&&r.push([`${pg} ${i+2} · ${p.title||p.act}:`,a])});return r};
+
 /* ---------- v41.7: matemática (números 1–10) com quantidades exatas, novos estilos e modelos com roteiro fixo ---------- */
 const NUMACTS=["number","quantity","countmatch","sequence","compare","numhunt","tally","numreview"];NUMACTS.forEach(a=>ACTS.includes(a)||ACTS.push(a));
 const NW={en:["zero","one","two","three","four","five","six","seven","eight","nine","ten"],pt:["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez"],es:["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez"]};
@@ -5846,7 +5898,7 @@ const _pf=ebPromptFor;ebPromptFor=function(b,job){if(b.kind!=="hswork"){const r=
  if(job.key==="cover")p=`Cover illustration (picture only: the app adds the title, the age badge and every word later, so the picture must contain no lettering at all) for a children's printable educational workbook. Show: ${(pl.plan&&pl.plan.cover&&pl.plan.cover.scene)||b.synopsis||b.title}. Compose it as a soft, airy centered vignette (a small, balanced arrangement of a few objects with plants and leaves), isolated on a pure white background with wide empty white margins on every side, no frame, no border, no background scene. Gentle, warm, timeless and high quality. Style: ${st}.${NO_TXT}`;
  else{const pg=b.pages[job.i]||{};if(pg.act==="prewriting")p=`Two separate clip-art illustrations side by side on one pure white background for a preschool worksheet, each centered in its own half with generous white space, no lines, no path, no frame: LEFT half: a ${pg.word||"bee"} (the start); RIGHT half: a ${(pg.words||[])[0]||"flower"} (the destination). Same size, same style, simple and instantly recognizable. Style: ${st}.${NO_TXT}`;
   else if(pg.act==="color")p=`Coloring page line art of ${pg.scene||pg.word||"an apple"} for a 3–5-year-old: ONE simple subject, thick smooth closed black outlines, large simple shapes, NO color, NO fill, NO shading, NO grey, pure white background, no frame.${NO_TXT}`;
-  else if(["sound","cards"].includes(pg.act)){const it=(pg.act==="sound"?pg.items:pg.items.length?pg.items:pg.words).slice(0,4);while(it.length<4)it.push(it[it.length-1]||"a leaf");
+  else if(["sound","cards","soundmix","picmatch"].includes(pg.act)){const it=(["sound","soundmix","picmatch"].includes(pg.act)?pg.items:pg.items.length?pg.items:pg.words).slice(0,4);while(it.length<4)it.push(it[it.length-1]||"a leaf");
    p=`A clip-art sheet: a 2×2 grid of FOUR separate illustrations for a preschool worksheet, each one centered in its own quarter of the square image with generous white space around it, all on one pure white background, no lines, no boxes, no borders between them. Top-left: ${it[0]}. Top-right: ${it[1]}. Bottom-left: ${it[2]}. Bottom-right: ${it[3]}. Each object alone, fully visible, simple and instantly recognizable for a 3-year-old, true-to-life proportions, same size and same style. Style: ${st}.${NO_TXT}`}
   else p=`Single clip-art illustration for a printable ${pl.ages||"preschool"} worksheet: ${pg.scene||pg.title||"a leaf"}. Exactly one subject, centered and fully visible, isolated on a pure white background with generous white margins, no shadow, no ground, no frame, no background scenery. Clear, simple, instantly recognizable shape a young child can name; true-to-life proportions and colors. Style: ${st}.${NO_TXT}`}
  const rt=ebRatioFor(b,job);return{prompt:p+` Output one finished image, aspect ratio ${rt}, high detail.`,ratio:rt,useChar:!1}};
@@ -5902,6 +5954,7 @@ async function hsDraw(b,it){await ebFonts();try{await Promise.all(["700 40px Fre
  const p=b.pages[it.i]||{},im0=await ebImg(p.src),im=trimmed(im0),col=SOFT[it.i%SOFT.length],R=rng(seedOf(b.title+"|"+it.i+"|"+p.word)),L=(p.word||"A").charAt(0).toUpperCase(),l=L.toLowerCase(),ins=p.text;
  border(x,D);let y;const bottom=H-m-u*5,X0=m,Wc=W-2*m;
  switch(p.act){
+ case"soundmix":case"findmix":case"picmatch":case"tracemix":{y=header(x,D,b,p.title,ins,col,p.level);h9Draw(x,D,b,p,it,im0,{y,X0,Wc,bottom});break}
  case"number":case"quantity":case"countmatch":case"sequence":case"compare":case"numhunt":case"tally":case"numreview":{y=header(x,D,b,p.title||p.act,ins,col,p.level);hsNumDraw(x,D,b,p,it,im,{y,X0,Wc,bottom});break}
  case"license":case"parents":{y=header(x,D,b,p.title||(p.act==="license"?"Terms of Use":"Notes for Parents"),"",col);const steps=p.steps.length?p.steps:[p.text];const avail=bottom-y-H*.17;let fs=u*3.7,blocks;for(;;){x.font=`400 ${fs}px ${AN}`;blocks=steps.map(s=>ebWrap(x,s,Wc-u*8));const hh=blocks.reduce((a,L)=>a+L.length*fs*1.42+fs*.9,0);if(hh<=avail||fs<u*2)break;fs*=.94}
   x.textAlign="left";x.textBaseline="top";blocks.forEach(Lb=>{x.fillStyle=col;x.beginPath();x.arc(X0+u*2.6,y+fs*.62,u*.9,0,7);x.fill();x.fillStyle="#3f3a35";x.font=`400 ${fs}px ${AN}`;Lb.forEach((ln,k)=>x.fillText(ln,X0+u*6,y+k*fs*1.42));y+=Lb.length*fs*1.42+fs*.9});
