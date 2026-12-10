@@ -1793,7 +1793,7 @@ try{state&&state.f&&state.f.custom==="ebook"&&route===state.f.id&&go(route,!0)}c
 <script id="v21-version">
 /* ===================== v21: versão visível no menu e no Painel do Administrador ===================== */
 (function(){
-window.ARK_VERSION="v42.5";window.ARK_BUILD="09/12/2026";
+window.ARK_VERSION="v42.6";window.ARK_BUILD="09/12/2026";
 const RAW="https://raw.githubusercontent.com/Reuelima/arklab-studio/main/arklab_foto_studio.html";
 function badge(){try{const b=document.querySelector("#sb .px-brand small");if(b&&!b.querySelector(".ark-ver")){const s=document.createElement("span");s.className="ark-ver";s.style.cssText="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--soft);font-weight:700;font-size:10.5px";s.textContent=ARK_VERSION;s.title=ARK_BUILD;b.appendChild(s)}}catch(e){}}
 const _rs5=renderSidebar;renderSidebar=function(){const r=_rs5.apply(this,arguments);badge();return r};
@@ -4946,7 +4946,7 @@ async function hsDraw(b,it){await ebFonts();try{await Promise.all(["700 40px Fre
  footer(x,D,b,it.no);return out(b,it,c)}
 function findCells(b,i){const p=b.pages[i]||{},L=(p.word||"A").charAt(0).toUpperCase(),l=L.toLowerCase(),R=rng(seedOf(b.title+"|"+i+"|"+p.word)),pool=AZ.replace(L,"").replace(/[IL]/g,"").split(""),cells=[],N=36,nt=10;for(let k=0;k<N;k++){if(k<nt)cells.push(k%2?l:L);else{const d=pool[Math.floor(R()*pool.length)];cells.push(R()<.5?d:d.toLowerCase())}}for(let k=N-1;k>0;k--){const j=Math.floor(R()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]]}return cells}
 function out(b,it,c){const url=c.toDataURL("image/jpeg",(b.hs&&b.hs.jq)||.9);return b.cache[it.key]=url,url}
-function hsKey(b){const r=[];b.pages.forEach((p,i)=>{let a="";const L=(p.word||"").charAt(0).toUpperCase();if(p.act==="count")a=p.items.map(n=>parseInt(n,10)||1).join(", ");else if(p.act==="sound")a=p.items.filter(w=>w[0]&&w[0].toUpperCase()===L).join(", ");else if(p.act==="review")a=p.words.filter((_,k)=>k%3===2).join(", ");else if(p.act==="match")a=p.words.map(s=>s+"–"+s.toLowerCase()).join(", ");else if(p.act==="find"){const c=findCells(b,i);a=`${c.filter(z=>z===L).length} × ${L} + ${c.filter(z=>z===L.toLowerCase()).length} × ${L.toLowerCase()}`}a&&r.push([`${S_(b).page} ${i+2} · ${p.title||p.act}:`,a])});return r}
+function hsKey(b){const r=[];b.pages.forEach((p,i)=>{let a="";const L=(p.word||"").charAt(0).toUpperCase();if(p.act==="count")a=p.items.map(n=>parseInt(n,10)||1).join(", ")+" (box by box: left to right, top to bottom)";else if(p.act==="sound")a=p.items.filter(w=>w[0]&&w[0].toUpperCase()===L).join(", ");else if(p.act==="review")a=p.words.filter((_,k)=>k%3===2).join(", ");else if(p.act==="match")a=p.words.map(s=>s+"–"+s.toLowerCase()).join(", ");else if(p.act==="find"){const c=findCells(b,i);a=`${c.filter(z=>z===L).length} × ${L} + ${c.filter(z=>z===L.toLowerCase()).length} × ${L.toLowerCase()}`}a&&r.push([`${S_(b).page} ${i+2} · ${p.title||p.act}:`,a])});return r}
 const _draw=ebDraw;ebDraw=function(b,it){return b&&b.kind==="hswork"&&["cover","page","hskey"].includes(it.k)?hsDraw(b,it):_draw.apply(this,arguments)};
 
 /* ---------- edição das páginas ---------- */
@@ -5212,7 +5212,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const ACT_DOC=`PAGE TYPES — field "act" must be one of these. The app typesets every letter, number, word, tracing guide and exercise itself (vector, exact fonts, start dots, direction arrows and stroke numbers); the AI only draws simple pictures. Fill only the fields listed:
 - "parents": guide for parents. "title"; "steps": 4 to 6 short paragraphs for the parent (max 35 words each). Explain the Beginner / Developing / Ready for More levels and to respect each child's pace; for alphabet books also explain letter NAME vs letter SOUND, that Q is almost always followed by U, and that X is shown with x-ray for recognition while fox/box practice the final /ks/ sound. "scene": a small decorative nature motif.
 - "license": terms of use page in the book language. "title" (e.g. Terms of Use); "steps": 4 to 6 short paragraphs (personal and family use, one household, no resale or sharing of the files, no claims of authorship, contact the shop for classroom licenses — never invent laws, certifications or prices). "scene": a small decorative motif.
-- "prewriting": pre-writing tracing paths (fine motor). "title"; "word": the START object, short noun (e.g. bee); "words": [the DESTINATION object, short noun (e.g. flower)]; "text": instruction that mentions only that start and destination; "items": 4 to 6 path types chosen from [straight, wavy, zigzag, bumps, loops, diagonal, curves, square].
+- "prewriting": pre-writing tracing paths (fine motor). "title"; "word": the START object, short noun that fits THIS book's theme (e.g. turtle); "words": [the DESTINATION object, short noun (e.g. rock)] — use a different start/destination pair on every prewriting page; "text": instruction that mentions only that start and destination; "items": 4 to 6 path types chosen from [straight, wavy, zigzag, bumps, loops, diagonal, curves, square].
 - "bigletter": Beginner finger-tracing of ONE big letter. "word": the letter exactly as it must appear (one character, uppercase OR lowercase); "items": [a keyword that begins with that letter's sound]; "text": instruction; "scene": the keyword object.
 - "letter": letter page (print manuscript, never cursive): models with start dot, arrows and stroke numbers, guided tracing, independent practice and an optional word challenge. "word": ONE uppercase letter A–Z; "items": [one familiar keyword that clearly begins with that letter's most common sound, e.g. "apple" — for X use "x-ray"]; "steps": [one short sound tip read by the parent, e.g. "A says /ă/ as in apple." — for X: "X in x-ray says its name; at the end of fox and box, x says /ks/."]; "text": instruction; "scene": the keyword object.
 - "find": visual letter identification. "word": ONE uppercase letter; "text": instruction; "scene": the keyword object for that letter.
@@ -5538,9 +5538,9 @@ Páginas 4 a 6 — Pencil Control
 
 Desenvolva três atividades preparatórias:
 
-- The Little Bee's Journey.
-- The Snail's Garden Trail.
-- The Butterfly's Flight.
+- The Bunny's Journey (bunny → carrot).
+- The Duck's Trail (duck → pond).
+- Help the Mouse Find the Strawberry (mouse → strawberry).
 
 Utilize linhas retas, curvas, diagonais, ondas e movimentos circulares, preparando a criança para a formação dos numerais.
 
@@ -5725,7 +5725,7 @@ Nas páginas de colorir o desenho vem só em contorno preto, sem cor pronta; a c
 Público: crianças de 3 a 5 anos. Idioma: inglês americano. Formato: US Letter.
 Objetivo: coordenação motora fina e preparação para a escrita, com progressão de dificuldade.
 Proposta de 30 páginas: orientações aos pais (postura, pegada do lápis, sessões curtas); caminhos de traçado do início ao destino (linhas retas horizontais e verticais, diagonais, curvas, ondas, zigue-zague, laços e espirais), sempre da esquerda para a direita; páginas de desenhar e completar; páginas de colorir em contorno; revisão; certificado.
-Comece com linhas grossas e curtas e avance para traçados mais longos. Cada caminho mostra o ponto de partida e o destino (ex.: help the bee get to the flower).`],
+Comece com linhas grossas e curtas e avance para traçados mais longos. Cada caminho mostra o ponto de partida e o destino (ex.: help the turtle get to the rock); use bichinhos e objetos próprios deste livro, diferentes dos outros livros da coleção.`],
  ["005 — God Made the World (cristão)","3–5 anos",2,30,"God Made the World",`Projeto 005 — God Made the World: A Creation Story for Little Ones
 Público: crianças de 3 a 5 anos de famílias cristãs. Idioma: inglês americano. Formato: US Letter.
 Objetivo: apresentar os 7 dias da Criação (Gênesis 1–2) de forma simples, alegre e respeitosa, com atividades por dia.
@@ -6034,7 +6034,7 @@ function hsPed(b){const out=[];try{const P=b.pages;if(!P||P.length<5)return out;
  if(nNum>=8){const R={parents:0,prewriting:1,countmat:2,number:3,quantity:3,zero:4,numflash:5,countmatch:6,numhunt:7,sequence:8,compare:9,cutpaste:10,tally:11,numreview:12,certificate:13,license:14},rk=p=>R[p.act]??11.5;
   const nw=P.map((p,i)=>({p,i})).sort((a,c)=>rk(a.p)-rk(c.p)||a.i-c.i).map(x=>x.p);
   if(nw.some((p,i)=>p!==P[i])){P.splice(0,P.length,...nw);out.push("Sequência pedagógica (Common Core K.CC): tapetes de contagem → números 1 a 10 → zero → cartões → associar número e quantidade → encontrar o número → sequência → comparar → recortar e colar → contagem na natureza → revisão → certificado.")}return out}
- if(nLet>=6)return out;
+ if(nLet>=6||P.some(p=>S3ACTS.includes(p.act)))return out;
  const front=P.filter(p=>H0FRONT.includes(p.act)),back=[...P.filter(p=>p.act==="certificate"),...P.filter(p=>p.act==="license")];
  let body=P.filter(p=>!front.includes(p)&&!back.includes(p));
  /* prontidão: traçados de pré-escrita em ordem de dificuldade (retas → curvas → diagonais → zigue-zague → quadrado → laços) */
@@ -6058,7 +6058,36 @@ function hsPed(b){const out=[];try{const P=b.pages;if(!P||P.length<5)return out;
    mid=mid.filter(p=>p.act==="prewriting").concat(lv)}}
  const nw=[...front,...mid,...rev.sort((a,c)=>(PED_LV[a.level]??1)-(PED_LV[c.level]??1)),...back];if(nw.length!==P.length||new Set(nw).size!==P.length)return out;P.splice(0,P.length,...nw);
  if(before!==P.map(p=>p.act+":"+p.title).join("|")){const w=["pais"+(pw.length?" → prontidão (traçados do mais fácil ao mais difícil)":"")+" → conteúdo"+(used.length?` em ordem (${used.join("; ")})`:" do nível Beginner ao Ready for More")+(rev.length?" → revisão":"")+" → certificado → termos de uso"];out.push("Sequência pedagógica: páginas reorganizadas na ordem de aprendizado — "+w[0]+".")}}catch(e){console.warn("[ArkLab] hsPed",e)}return out}
-{const _qp=hsQC;hsQC=function(b){const r=_qp(b);return r.concat(hsPed(b))}}
+/* ---------- v42.6: traçados de preparação diferentes em cada livro da coleção ---------- */
+const PW_BANK={"001":[["ladybug","leaf"],["bird","nest"],["squirrel","acorn"],["frog","lily pad"],["hedgehog","apple"]],
+ "002":[["bunny","carrot"],["duck","pond"],["mouse","strawberry"],["hen","egg"],["pig","apple"]],
+ "003":[["kite","cloud"],["balloon","sun"],["sailboat","lighthouse"],["paper plane","rainbow"],["red crayon","paper"]],
+ "004":[["turtle","rock"],["caterpillar","apple"],["owl","tree"],["puppy","bone"],["kitten","ball of yarn"],["bear","honey pot"],["fish","shell"],["chick","hen"],["ant","picnic basket"],["deer","mushroom"],["frog","pond"],["fox","log"]],
+ "005":[["dove","olive tree"],["lamb","daisy"],["sparrow","nest"],["whale","wave"],["star","moon"]],
+ "006":[["bee","sunflower"],["snail","leaf"],["butterfly","dandelion"],["raccoon","log"],["dragonfly","pond"]],
+ "007":[["rooster","barn"],["sun","house"],["goose","pond"],["cow","barn"]],
+ "008":[["car","garage"],["rocket","moon"],["train","tunnel"],["airplane","cloud"],["tractor","barn"],["boat","island"],["bus","school"],["bike","tree"]],
+ "009":[["sheep","gate"],["dove","rainbow"],["donkey","stable"],["lion","tree"]],
+ "010":[["raindrop","puddle"],["snowflake","mitten"],["leaf","basket"],["seed","flower pot"]],
+ "011":[["monkey","banana"],["penguin","igloo"],["seal","ball"],["goat","grass"]],
+ "012":[["horse","barn"],["panda","bamboo"],["otter","river"],["robin","birdhouse"]],
+ "x1":[["koala","tree"],["camel","palm tree"],["parrot","nest"],["zebra","pond"]],
+ "x2":[["beetle","leaf"],["swan","lake"],["badger","log"],["mole","flower"]],
+ "x3":[["lion cub","rock"],["elephant","pond"],["giraffe","tree"],["hippo","river"]]};
+const PW_RX=[["009",/bible|verse/i],["003",/shape|colou?r/i],["001",/alphabet|abc\b/i],["002",/number|counting|1[–-]10/i],["004",/little hands|pre-?writing|fine motor|pencil control/i],["005",/god made|creation/i],["006",/nature explorer|nature journal/i],["007",/morning basket|circle time/i],["008",/scissor|cutting/i],["010",/season|weather/i],["011",/beginning sound/i],["012",/handwriting/i]];
+const pwCap=s=>String(s).replace(/\b\w/g,c=>c.toUpperCase());
+const PW_TT=["The {S}'s Journey","The {S}'s Trail","Help the {S} Find the {D}","The {S}'s Way Home","The {S}'s Big Adventure","The {S}'s Path"];
+function pwModel(b){if(b.hs&&b.hs.model)return b.hs.model;const t=`${b.title||""} ${b.subtitle||""}`;for(const [id,rx] of PW_RX)if(rx.test(t))return id;let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return["x1","x2","x3"][h%3]}
+function hsPw(b){const out=[];try{if(LC(b)!=="en")return out;const P=b.pages||[],pw=P.filter(p=>p.act==="prewriting");if(!pw.length)return out;const id=pwModel(b);b.hs&&(b.hs.model=id);
+ const bank=PW_BANK[id].concat(...Object.keys(PW_BANK).filter(k=>/^x/.test(k)&&k!==id).map(k=>PW_BANK[k]));let n=0;
+ pw.forEach((p,k)=>{if(p.__pwv===id+k)return;const [S,D]=bank[k%bank.length],old=String(p.word||"").toLowerCase();
+  if(old!==S||String((p.words||[])[0]||"").toLowerCase()!==D){
+   const tl=String(p.title||"");if(!tl||(old&&new RegExp("\\b"+old.replace(/[^a-z ]/g,"")+"\\b","i").test(tl))||/journey|trail|flight|path|way|adventure|help the/i.test(tl))p.title=PW_TT[k%PW_TT.length].replace("{S}",pwCap(S)).replace("{D}",pwCap(D));
+   p.word=S;p.words=[D];p.text=defIns(b,p);p.src="";p.status="";p.__iv=0;n++}
+  p.__pwv=id+k});
+ n&&out.push(`Traçados de preparação: ${n} página(s) com personagens próprios deste livro (${bank.slice(0,Math.min(pw.length,bank.length)).map(x=>x[0]+" → "+x[1]).join("; ")}), diferentes dos outros livros da coleção.`)}catch(e){console.warn("[ArkLab] hsPw",e)}return out}
+try{window.__hs&&(window.__hs.pw=hsPw)}catch(e){}
+{const _qp=hsQC;hsQC=function(b){const r=_qp(b);return r.concat(hsPw(b),hsPed(b))}}
 try{window.__hs&&(window.__hs.ped=hsPed)}catch(e){}
 
 function n2Draw(x,D,b,p,it,im0,im,G){const{u,W,H}=D,{X0,Wc,bottom}=G;let y=G.y;const t=N2(b),nw=(NW[LC(b)]||NW.en);
@@ -6228,6 +6257,83 @@ BP["002"]=()=>{const P=[],pg=(o)=>P.push({level:"",act:"",title:"",word:"",text:
  pg({act:"certificate",title:"Number Explorer Certificate",text:"For learning to count from 1 to 10!",scene:"a small wreath of leaves and acorns"});
  pg({act:"license",title:"Terms of Use",scene:"a small sprig of leaves"});
  return{pages:P,demo:[0,2,5,14,23,30,28],title:"My First Numbers Workbook",subtitle:"A Nature-Inspired Counting Adventure",cover:"a soft watercolor vignette of apples, acorns, leaves and a ladybug"}};
+/* ---------- v42.6: Projeto 003 — Shapes & Colors com roteiro fixo e atividades desenhadas pelo app (sem letras no lugar das formas) ---------- */
+const S3SH=["circle","square","triangle","rectangle","oval","star","heart","diamond"],S3CO=["red","orange","yellow","green","blue","purple","brown","pink"];
+const S3HEX={red:"#D9534F",orange:"#EE8C35",yellow:"#F2C94C",green:"#6FA663",blue:"#4F86C6",purple:"#8E6BB8",brown:"#8B5E3C",pink:"#EE8FB4"};
+const S3OBJ={circle:["cookie","a plain round cookie seen from straight above, flat, perfectly round"],square:["cracker","a plain square cracker seen from straight above, flat, perfectly square"],triangle:["sandwich","half a sandwich cut into a triangle, seen from straight above, flat"],rectangle:["door","a simple wooden door seen straight from the front, flat, clearly rectangular"],oval:["mirror","a simple oval wall mirror seen straight from the front, flat"],star:["starfish","an orange starfish with five arms seen from straight above, flat"],heart:["cookie","a heart-shaped cookie seen from straight above, flat"],diamond:["kite","a diamond-shaped kite seen straight from the front, flat"]};
+const S3CL={red:"strawberry",orange:"pumpkin",yellow:"lemon",green:"leaf",blue:"bird",purple:"grapes",brown:"acorn",pink:"pig"};
+const S3ACTS=["shape","shapehunt","shapematch","shapecards","colorword","colormatch","colorcards","colorbyshape"];
+const s3Cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
+function s3Path(x,k,cx,cy,r){x.beginPath();
+ if(k==="circle")x.arc(cx,cy,r,-Math.PI/2,Math.PI*1.5);
+ else if(k==="square"){const s=r*.9;x.moveTo(cx-s,cy-s);x.lineTo(cx+s,cy-s);x.lineTo(cx+s,cy+s);x.lineTo(cx-s,cy+s);x.closePath()}
+ else if(k==="triangle"){x.moveTo(cx,cy-r);x.lineTo(cx+r*.98,cy+r*.72);x.lineTo(cx-r*.98,cy+r*.72);x.closePath()}
+ else if(k==="rectangle"){const w=r*1.15,h=r*.68;x.moveTo(cx-w,cy-h);x.lineTo(cx+w,cy-h);x.lineTo(cx+w,cy+h);x.lineTo(cx-w,cy+h);x.closePath()}
+ else if(k==="oval")x.ellipse(cx,cy,r*1.12,r*.7,0,-Math.PI/2,Math.PI*1.5);
+ else if(k==="star"){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr_=i%2?r*.44:r;i?x.lineTo(cx+Math.cos(a)*rr_,cy+Math.sin(a)*rr_):x.moveTo(cx+Math.cos(a)*rr_,cy+Math.sin(a)*rr_)}x.closePath()}
+ else if(k==="heart"){const s=r*1.02;x.moveTo(cx,cy-s*.42);x.bezierCurveTo(cx,cy-s*.95,cx+s*1.05,cy-s*.95,cx+s*1.02,cy-s*.28);x.bezierCurveTo(cx+s,cy+s*.25,cx+s*.35,cy+s*.6,cx,cy+s*.95);x.bezierCurveTo(cx-s*.35,cy+s*.6,cx-s,cy+s*.25,cx-s*1.02,cy-s*.28);x.bezierCurveTo(cx-s*1.05,cy-s*.95,cx,cy-s*.95,cx,cy-s*.42);x.closePath()}
+ else {x.moveTo(cx,cy-r);x.lineTo(cx+r*.72,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r*.72,cy);x.closePath()}}
+function s3Start(k,cx,cy,r){return k==="circle"||k==="oval"||k==="triangle"||k==="star"||k==="diamond"?[cx,cy-(k==="oval"?r*.7:r)]:k==="square"?[cx-r*.9,cy-r*.9]:k==="rectangle"?[cx-r*1.15,cy-r*.68]:[cx,cy-r*1.02*.42]}
+function s3Shape(x,D,k,cx,cy,r,mode,fill){const{u}=D;x.save();x.lineJoin="round";x.lineCap="round";s3Path(x,k,cx,cy,r);
+ if(mode==="model"){x.fillStyle=rgba(fill||PAL.sage,.38);x.fill();x.strokeStyle=PAL.brown;x.lineWidth=Math.max(u*.45,r*.05);x.stroke()}
+ else if(mode==="trace"){x.setLineDash([Math.max(u*1,r*.12),Math.max(u*.8,r*.09)]);x.strokeStyle=rgba(PAL.brown,.55);x.lineWidth=Math.max(u*.4,r*.045);x.stroke();x.setLineDash([]);const[sx,sy]=s3Start(k,cx,cy,r);x.fillStyle=PAL.olive;x.beginPath();x.arc(sx,sy,Math.max(u*.8,r*.08),0,7);x.fill()}
+ else if(mode==="fill"){x.fillStyle=fill;x.fill();x.strokeStyle=rgba(PAL.brown,.8);x.lineWidth=u*.25;x.stroke()}
+ else {x.strokeStyle=PAL.brown;x.lineWidth=Math.max(u*.3,r*.05);x.stroke()}x.restore()}
+function s3Blob(x,D,cx,cy,r,hex){const{u}=D;x.save();x.beginPath();for(let i=0;i<=24;i++){const a=i/24*Math.PI*2,rr_=r*(1+.07*Math.sin(a*3)+.04*Math.cos(a*5));i?x.lineTo(cx+Math.cos(a)*rr_,cy+Math.sin(a)*rr_):x.moveTo(cx+Math.cos(a)*rr_,cy+Math.sin(a)*rr_)}x.closePath();x.fillStyle=rgba(hex,1);x.fill();x.strokeStyle=rgba(PAL.brown,.6);x.lineWidth=u*.2;x.stroke();x.restore()}
+function s3Label(x,D,t,X,Y,sz,al){const{u}=D;x.fillStyle=PAL.olive;x.font=`600 ${sz||u*2.3}px ${AN}`;x.textAlign=al||"left";x.textBaseline="top";x.fillText(t,X,Y)}
+function s3Match(x,D,X0,y,Wc,bottom,L,R,drawL,drawR){const{u}=D,n=L.length,rh=(bottom-y)/n;L.forEach((k,i)=>{const cy=y+rh*(i+.5);drawL(k,X0+Wc*.17,cy,Math.min(rh*.34,Wc*.12));x.fillStyle=PAL.brown;x.beginPath();x.arc(X0+Wc*.36,cy,u*.9,0,7);x.fill()});
+ R.forEach((k,i)=>{const cy=y+rh*(i+.5);x.fillStyle=PAL.brown;x.beginPath();x.arc(X0+Wc*.6,cy,u*.9,0,7);x.fill();drawR(k,X0+Wc*.8,cy,rh)})}
+function s3Draw(x,D,b,p,it,im0,im,G){const{u,W}=D,{X0,Wc,bottom}=G;let y=G.y;
+ switch(p.act){
+ case"shape":{const k=p.word,Hh=(bottom-y)*.4,r=Math.min(Wc*.15,Hh*.3)*(k==="rectangle"||k==="oval"?.82:1);hsBox(x,D,X0,y,Wc*.48,Hh,PAL.sage);s3Shape(x,D,k,X0+Wc*.24,y+(Hh-u*7.5)/2+u*.5,r,"model",SOFT[S3SH.indexOf(k)%4]);
+  x.fillStyle=PAL.brown;x.font=`700 ${u*5.2}px ${FK}`;x.textAlign="center";x.textBaseline="top";x.fillText(k,X0+Wc*.24,y+Hh-u*7.2);
+  hsBox(x,D,X0+Wc*.52,y,Wc*.48,Hh,PAL.terra);const isz=Math.min(Wc*.4,Hh-u*9);pic(x,im,X0+Wc*.76-isz/2,y+u*2,isz,isz);s3Label(x,D,p.items[1]||"",X0+Wc*.76,y+Hh-u*5.6,u*2.4,"center");
+  y+=Hh+u*3;s3Label(x,D,p.words[0]||"Trace:",X0,y);y+=u*3.6;const rh=(bottom-y)*.52,r2=Math.min(Wc/8*.78,rh*.4)*(k==="rectangle"||k==="oval"?.78:1);for(let i=0;i<4;i++)s3Shape(x,D,k,X0+Wc*(i+.5)/4,y+rh/2,r2,"trace");
+  y+=rh+u*2;s3Label(x,D,p.words[1]||"Draw your own:",X0,y);y+=u*3.6;x.save();x.setLineDash([u*1,u*.8]);x.strokeStyle=rgba(PAL.sage,.9);x.lineWidth=u*.25;rr(x,X0,y,Wc,bottom-y,u*2.4);x.stroke();x.restore();break}
+ case"shapehunt":{const cells=p.words,cols=5,rows=Math.ceil(cells.length/cols),cw=Wc/cols,ch=(bottom-y)/rows;cells.forEach((k,i)=>{const sc=[.78,1,.88,.95][(i*7)%4],r=Math.min(cw,ch)*.34*sc;s3Shape(x,D,k,X0+cw*(i%cols+.5),y+ch*(Math.floor(i/cols)+.5),r,"line")});break}
+ case"shapematch":s3Match(x,D,X0,y,Wc,bottom,p.items,p.words,(k,cx,cy,r)=>s3Shape(x,D,k,cx,cy,r*(k==="rectangle"||k==="oval"?.8:1),"model",SOFT[S3SH.indexOf(k)%4]),(k,cx,cy)=>{x.fillStyle=PAL.brown;x.font=`700 ${u*4.4}px ${FK}`;x.textAlign="center";x.textBaseline="middle";x.fillText(k,cx,cy)});break;
+ case"colormatch":s3Match(x,D,X0,y,Wc,bottom,p.items,p.words,(k,cx,cy,r)=>s3Blob(x,D,cx,cy,r*.9,S3HEX[k]),(k,cx,cy)=>{x.fillStyle=PAL.brown;x.font=`700 ${u*4.4}px ${FK}`;x.textAlign="center";x.textBaseline="middle";x.fillText(k,cx,cy)});break;
+ case"shapecards":case"colorcards":{const ks=p.words,cols=2,rows=Math.ceil(ks.length/cols),cw=Wc/cols,ch=(bottom-y)/rows;ks.forEach((k,i)=>{const bx=X0+cw*(i%cols),by=y+ch*Math.floor(i/cols);x.save();x.setLineDash([u*1.1,u*.9]);x.strokeStyle=rgba(PAL.brown,.45);x.lineWidth=u*.16;x.strokeRect(bx,by,cw,ch);x.restore();
+   const r=Math.min(cw*.15,ch*.3)*(k==="rectangle"||k==="oval"?.8:1);p.act==="shapecards"?s3Shape(x,D,k,bx+cw*.26,by+ch/2,r,"model",SOFT[i%4]):s3Blob(x,D,bx+cw*.3,by+ch/2,r,S3HEX[k]);x.fillStyle=PAL.brown;x.font=`700 ${Math.min(u*4.6,ch*.22)}px ${FK}`;x.textAlign="center";x.textBaseline="middle";x.fillText(k,bx+cw*.7,by+ch/2)});break}
+ case"colorword":{const k=p.word,hex=S3HEX[k]||PAL.terra,nh=u*11;s3Blob(x,D,X0+u*6,y+nh/2,u*4.2,hex);s3Blob(x,D,X0+Wc-u*6,y+nh/2,u*4.2,hex);x.fillStyle=rgba(hex,1);x.font=`700 ${u*9}px ${FK}`;x.textAlign="center";x.textBaseline="middle";x.fillText(k,W/2,y+nh/2);
+  y+=nh+u*2;x.fillStyle="#fff";rr(x,X0,y,Wc,bottom-y,u*3);x.fill();x.strokeStyle=rgba(hex,.7);x.lineWidth=u*.3;x.stroke();const isz=Math.min(Wc-u*8,bottom-y-u*6);pic(x,im,W/2-isz/2,y+(bottom-y-isz)/2,isz,isz);break}
+ case"colorbyshape":{const L=p.items,C=p.words,lh=u*9;L.forEach((k,i)=>{const cx=X0+Wc*(i+.5)/L.length;s3Shape(x,D,k,cx-u*5,y+lh/2,u*3.2,"line");s3Blob(x,D,cx+u*1.2,y+lh/2,u*2.2,S3HEX[C[i]]);x.fillStyle=PAL.brown;x.font=`600 ${u*2.4}px ${AN}`;x.textAlign="left";x.textBaseline="middle";x.fillText(C[i],cx+u*4.2,y+lh/2)});
+  y+=lh+u*2;x.fillStyle="#fff";rr(x,X0,y,Wc,bottom-y,u*3);x.fill();x.strokeStyle=rgba(PAL.sage,.9);x.lineWidth=u*.25;x.stroke();const cells=p.steps,cols=4,rows=Math.ceil(cells.length/cols),cw=Wc/cols,ch=(bottom-y)/rows;
+  cells.forEach((k,i)=>{const sc=[.85,1,.75,.95][(i*5)%4],r=Math.min(cw,ch)*.34*sc,jx=((i*37)%9-4)/9*cw*.12,jy=((i*53)%9-4)/9*ch*.12;s3Shape(x,D,k,X0+cw*(i%cols+.5)+jx,y+ch*(Math.floor(i/cols)+.5)+jy,r,"line")});break}}}
+function s3Shuffle(a,seed){const r=a.slice();let s=seed;for(let i=r.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[r[i],r[j]]=[r[j],r[i]]}if(r.length>1&&r.every((v,i)=>v===a[i]))r.push(r.shift());return r}
+BP["003"]=()=>{const P=[],pg=(o)=>P.push({level:"",act:"",title:"",word:"",text:"",items:[],words:[],steps:[],meta:"",dialogue:[],scene:"",location:"",shot:"",...o});
+ pg({act:"parents",title:"Welcome to Shapes & Colors",scene:"a few watercolor crayons and leaves",steps:["Welcome! This workbook gently introduces 8 shapes and 8 colors through tracing, finding, matching and coloring. Short, happy sessions work best.","Shapes come first: each shape has its own page to see it, say its name, trace it and draw it. Then your child finds and matches shapes. Colors follow the same path: see, say, color and match.","Activities are marked Beginner, Developing and Ready for More. Let your child move at their own pace and repeat favorite pages as often as they like.","Name shapes and colors during everyday life: a round plate, a square napkin, a red apple, a green leaf. Real objects make the words stick.","Praise effort, not speed. If a page feels hard, set it aside and come back another day."]});
+ pg({act:"parents",title:"Learning Through Play",scene:"a small basket with colorful blocks",steps:["Go on a shape walk: look for circles, squares and triangles in windows, signs, plates and toys.","Play I Spy with colors: “I spy something yellow.” Take turns giving the clues.","Sort blocks, buttons or crayons by color, then by shape. Ask, “Why do these go together?”","Trace shapes in sand, flour or the air with a finger before using a crayon.","Use thick crayons and keep sessions to 5–10 minutes."]});
+ pg({act:"prewriting",level:"Beginner",title:"Pencil Control: Lines",word:"kite",words:["cloud"],items:["straight","straight","diagonal","square"]});
+ pg({act:"prewriting",level:"Beginner",title:"Pencil Control: Curves",word:"balloon",words:["sun"],items:["curves","wavy","bumps","loops"]});
+ S3SH.forEach((k,i)=>{const o=S3OBJ[k],an=/^[aeiou]/.test(o[0])?"An":"A";pg({act:"shape",level:i<3?"Beginner":"Developing",title:`The ${s3Cap(k)}`,word:k,items:[o[0],`${an} ${o[0]} can be ${/^[aeiou]/.test(k)?"an":"a"} ${k}.`],words:[`Trace the ${k}s. Start at the green dot.`,`Draw your own ${k}:`],text:`Say “${k}.” Trace each ${k} with your finger, then with a crayon.`,scene:o[1]})});
+ const hunt=(k,lv,seed)=>{const others=S3SH.filter(s=>s!==k),cells=[];for(let i=0;i<20;i++)cells.push(i%4===(seed%4)||i%7===3?k:others[(i*3+seed)%others.length]);pg({act:"shapehunt",level:lv,noimg:1,title:`Shape Hunt: ${s3Cap(k)}s`,word:k,words:cells,text:`Find and circle every ${k}.`})};
+ hunt("circle","Developing",1);hunt("triangle","Developing",2);hunt("star","Ready for More",3);
+ pg({act:"shapematch",level:"Developing",noimg:1,title:"Match the Shapes 1",items:S3SH.slice(0,4),words:s3Shuffle(S3SH.slice(0,4),7),text:"Draw a line from each shape to its name."});
+ pg({act:"shapematch",level:"Ready for More",noimg:1,title:"Match the Shapes 2",items:S3SH.slice(4),words:s3Shuffle(S3SH.slice(4),11),text:"Draw a line from each shape to its name."});
+ pg({act:"shapecards",level:"Developing",noimg:1,title:"Shape Cards",words:S3SH.slice(),text:"Cut out the cards with a grown-up. Say each name, then sort and match them."});
+ S3CO.forEach((k,i)=>{const o=S3CL[k];pg({act:"colorword",level:i<4?"Beginner":"Developing",title:`The Color ${s3Cap(k)}`,word:k,items:[o],text:`Say “${k}.” Color the ${o} ${k}.`,scene:`a simple ${o}`})});
+ pg({act:"colormatch",level:"Developing",noimg:1,title:"Match the Colors 1",items:S3CO.slice(0,4),words:s3Shuffle(S3CO.slice(0,4),5),text:"Draw a line from each color to its name."});
+ pg({act:"colormatch",level:"Ready for More",noimg:1,title:"Match the Colors 2",items:S3CO.slice(4),words:s3Shuffle(S3CO.slice(4),9),text:"Draw a line from each color to its name."});
+ pg({act:"colorcards",level:"Developing",noimg:1,title:"Color Cards",words:S3CO.slice(),text:"Cut out the cards with a grown-up. Say each color, then find something that color at home."});
+ {const L=["circle","square","triangle","star"],C=["red","blue","yellow","green"],cells=[];for(let i=0;i<16;i++)cells.push(L[(i*3+Math.floor(i/4))%4]);pg({act:"colorbyshape",level:"Ready for More",noimg:1,title:"Color by Shape",items:L,words:C,steps:cells,text:"Color each shape: circles red, squares blue, triangles yellow, stars green."})}
+ pg({act:"planner",level:"",title:"My Shapes & Colors Checklist",words:["Circle and square","Triangle and rectangle","Oval and star","Heart and diamond","Red, orange, yellow","Green, blue, purple","Brown and pink"],text:"Check each row when your child can name it.",scene:"a small sprig of leaves"});
+ pg({act:"certificate",title:"Shapes & Colors Explorer Certificate",text:"For learning 8 shapes and 8 colors!",scene:"a small wreath of leaves and berries"});
+ pg({act:"license",title:"Terms of Use",scene:"a small sprig of leaves"});
+ return{pages:P,demo:[0,4,5,13,19,27],title:"Shapes & Colors Workbook",subtitle:"A Nature-Inspired Learning Adventure",cover:"a soft watercolor vignette of a red apple, a yellow star, a green leaf and a blue bird arranged around simple shapes"}};
+{const _k3=hsKey;hsKey=function(b){const r=_k3(b),pg=S_(b).page,lc=LC(b),wd=lc==="pt"?"palavra":lc==="es"?"palabra":"word";b.pages.forEach((p,i)=>{let a="";if(p.act==="shapehunt")a=`${p.words.filter(c=>c===p.word).length} × ${p.word}`;else if(p.act==="shapematch"||p.act==="colormatch")a=p.items.map((k,j)=>`${k} → ${wd} ${p.words.indexOf(k)+1}`).join(", ");a&&r.push([`${pg} ${i+2} · ${p.title||p.act}:`,a])});return r}}
+try{H1KEY.push("shapehunt","shapematch","colormatch")}catch(e){}S3ACTS.forEach(a=>ACTS.includes(a)||ACTS.push(a));
+/* livros que não ensinam letras: atividades de letra criadas pela IA não viram "letra C" no lugar do círculo */
+function hsNoAlpha(b){const out=[];try{const P=b.pages,t=`${b.title||""} ${b.subtitle||""}`;if(/alphabet|\babc\b|letter|phonics|beginning sound|handwriting|a\s*[–-]\s*z|alfabeto|abecedario/i.test(t)||P.filter(p=>p.act==="letter").length>=3)return out;let n=0;
+ P.forEach(p=>{if(!["find","bigletter","sound","match","review","letter","soundmix","findmix","picmatch","tracemix"].includes(p.act))return;const w=String(p.word||"").trim();if(w.length===1&&!p.meta)return;let noun=(w.length>1?w:"")||String(p.items[0]||"").trim();if(!p.scene){noun=noun||"leaf";p.scene=`a simple ${noun}`;p.src=""}const inS=noun&&new RegExp("\\b"+noun.replace(/[^a-z ]/gi,""),"i").test(p.scene);Object.assign(p,{act:"draw",meta:"",word:inS?noun:"",words:[],items:[],title:inS?`Look and Draw: ${s3Cap(noun)}`:"Look and Draw",text:inS?`Look at the ${noun}. Draw it in the box.`:"Look at the picture. Draw it in the box."});n++});
+ n&&out.push(`Atividades sem letras: ${n} página(s) que a IA montou como atividade de letra (ex.: “C” no lugar do círculo) viraram “olhe e desenhe”, porque este livro não ensina o alfabeto.`)}catch(e){}return out}
+{const _hi=hsInfer;hsInfer=function(b){return hsNoAlpha(b).concat(_hi(b))}}
+/* contagem: um objeto por figura, instrução clara e gabarito caixa por caixa */
+function hsCount(b){const out=[];let n=0;if((b.pages||[]).filter(p=>p.act==="letter").length>=6)return out;(b.pages||[]).forEach(p=>{if(p.act!=="count"||LC(b)!=="en")return;const noun=String(p.word||"").trim()||"apple",pl=hsPl(noun),t=`Count the ${pl} in each box. Circle the number.`,ti=`Count the ${s3Cap(pl)}`;
+ if(!/^one single /i.test(p.scene||"")){p.scene=`one single ${noun}, alone, simple and instantly recognizable, no other objects`;p.src="";p.status="";n++}if(p.text!==t||p.title!==ti){p.text=t;p.title=ti;n++}});
+ n&&out.push("Contagem: cada figura mostra 1 objeto só (sem grupos dentro da figura), a instrução pede para contar em cada caixa e o gabarito segue caixa por caixa.");return out}
+{const _qc=hsQC;hsQC=function(b){return hsCount(b).concat(_qc(b))}}
+
 const _ms7=ebManuscript;ebManuscript=async function(b,v,ser){const id=b&&b.kind==="hswork"&&state&&state.values&&String(state.values.hsModel||"").slice(0,3),bp=id&&BP[id]&&BP[id]();if(!bp){b&&(b.__target=b.n);return _ms7.apply(this,arguments)}b&&(b.__target=0);
  const n0=b.n;b.n=1;let r;try{r=await _ms7.apply(this,arguments)}finally{b.n=n0}
  const proto=b.hs&&b.hs.mode==="proto",pages=JSON.parse(JSON.stringify(proto?bp.demo.map(k=>bp.pages[k]):bp.pages));b.pages=pages;b.n=pages.length;
@@ -6236,7 +6342,7 @@ const _ms7=ebManuscript;ebManuscript=async function(b,v,ser){const id=b&&b.kind=
 
 function hsQC(b){const out=hsAlpha(b).concat(hsStd(b)).concat(hsNumStd(b)),max=b.hs.maxN,seen={},rev=new Set;b.pages.forEach((p,i)=>{const n=i+2,L=(p.word||"").trim().charAt(0).toUpperCase();
   if(p.act==="bigletter"){const c=(p.word||"").trim().charAt(0);if(!AZ.includes(c.toUpperCase())){out.push(`Pág. ${n}: letra grande inválida — trocada por desenho.`);p.act="draw";return}p.word=c}
-  if(p.act!=="color"&&/\b(colou?r(ing)?|paint|pinte|pintar|colore|colorea|colorear)\b/i.test(p.text||"")){p.text=defIns(b,p)||p.text;out.push(`Pág. ${n}: a instrução pedia para pintar uma figura já colorida — trocada por "${p.text}".`)}
+  if(!["color","colorword","colorbyshape","colormatch","colorcards"].includes(p.act)&&/\b(colou?r(ing)?|paint|pinte|pintar|colore|colorea|colorear)\b/i.test(p.text||"")){p.text=defIns(b,p)||p.text;out.push(`Pág. ${n}: a instrução pedia para pintar uma figura já colorida — trocada por "${p.text}".`)}
   if(p.act==="prewriting"){p.word=(p.word||"").trim()||"bee";p.words=[(p.words&&p.words[0]||"").trim()||"flower"];p.text=defIns(b,p);}
   if(["letter","bigletter","find","sound","prewriting"].includes(p.act)&&!p.text)p.text=defIns(b,p);
   if(["letter","find","sound"].includes(p.act)){if(!AZ.includes(L)){out.push(`Pág. ${n}: letra inválida ("${p.word}") — trocada por uma atividade de desenho.`);p.act="draw";return}p.word=L}
@@ -6264,7 +6370,7 @@ const _pf=ebPromptFor;ebPromptFor=function(b,job){if(b.kind!=="hswork"){const r=
  const st=b.styleDesc,pl=b.hs||{};let p;
  if(job.key==="cover")p=`Cover illustration (picture only: the app adds the title, the age badge and every word later, so the picture must contain no lettering at all) for a children's printable educational workbook. Show: ${(pl.plan&&pl.plan.cover&&pl.plan.cover.scene)||b.synopsis||b.title}. Compose it as a soft, airy centered vignette (a small, balanced arrangement of a few objects with plants and leaves), isolated on a pure white background with wide empty white margins on every side, no frame, no border, no background scene. Gentle, warm, timeless and high quality. Style: ${st}.${NO_TXT}`;
  else{const pg=b.pages[job.i]||{};if(pg.act==="prewriting")p=`Two separate clip-art illustrations side by side on one pure white background for a preschool worksheet, each centered in its own half with generous white space, no lines, no path, no frame: LEFT half: a ${pg.word||"bee"} (the start); RIGHT half: a ${(pg.words||[])[0]||"flower"} (the destination). Same size, same style, simple and instantly recognizable. Style: ${st}.${NO_TXT}`;
-  else if(pg.act==="color")p=`Coloring page line art of ${pg.scene||pg.word||"an apple"} for a 3–5-year-old: ONE simple subject, thick smooth closed black outlines, large simple shapes, NO color, NO fill, NO shading, NO grey, pure white background, no frame.${NO_TXT}`;
+  else if(pg.act==="color"||pg.act==="colorword")p=`Coloring page line art of ${pg.scene||pg.word||"an apple"} for a 3–5-year-old: ONE simple subject, thick smooth closed black outlines, large simple shapes, NO color, NO fill, NO shading, NO grey, pure white background, no frame.${NO_TXT}`;
   else if(["sound","cards","soundmix","picmatch","soundclip","flash","numflash"].includes(pg.act)){const it=(["sound","soundmix","picmatch"].includes(pg.act)?pg.items:pg.items.length?pg.items:pg.words).slice(0,4);while(it.length<4)it.push(it[it.length-1]||"a leaf");
    p=`A clip-art sheet: a 2×2 grid of FOUR separate illustrations for a preschool worksheet, each one centered in its own quarter of the square image with generous white space around it, all on one pure white background, no lines, no boxes, no borders between them. Top-left: ${it[0]}. Top-right: ${it[1]}. Bottom-left: ${it[2]}. Bottom-right: ${it[3]}. Each object alone and complete (the whole animal or object, never a footprint, paw print, track, symbol or a part), fully visible, simple and instantly recognizable for a 3-year-old, true-to-life proportions, same size and same style. Style: ${st}.${NO_TXT}`}
   else p=`Single clip-art illustration for a printable ${pl.ages||"preschool"} worksheet: ${pg.scene||pg.title||"a leaf"}. Exactly one subject: the complete object or animal itself (the whole animal, never only a footprint, paw print, track, shadow, symbol or a cropped part), with nothing else around it (no nest, basket, plate, hand or other objects), centered and fully visible, isolated on a pure white background with generous white margins, no shadow, no ground, no frame, no background scenery. Clear, simple, instantly recognizable shape a young child can name; true-to-life proportions and colors. Style: ${st}.${NO_TXT}`}
@@ -6321,6 +6427,7 @@ async function hsDraw(b,it){await ebFonts();try{await Promise.all(["700 40px Fre
  switch(p.act){
  case"soundclip":case"flash":case"abccolor":case"missing":case"drawdisc":case"naturehunt":case"abcpairs":{y=header(x,D,b,p.title,ins,col,p.level);v7Draw(x,D,b,p,it,im0,im,{y,X0,Wc,bottom});break}
  case"numflash":case"cutpaste":case"countmat":case"zero":{y=header(x,D,b,p.title,ins,col,p.level);n2Draw(x,D,b,p,it,im0,im,{y,X0,Wc,bottom});break}
+ case"shape":case"shapehunt":case"shapematch":case"shapecards":case"colorword":case"colormatch":case"colorcards":case"colorbyshape":{y=header(x,D,b,p.title,ins,col,p.level);s3Draw(x,D,b,p,it,im0,im,{y,X0,Wc,bottom});break}
  case"soundmix":case"findmix":case"picmatch":case"tracemix":{y=header(x,D,b,p.title,ins,col,p.level);h9Draw(x,D,b,p,it,im0,{y,X0,Wc,bottom});break}
  case"number":case"quantity":case"countmatch":case"sequence":case"compare":case"numhunt":case"tally":case"numreview":{y=header(x,D,b,p.title||p.act,ins,col,p.level);hsNumDraw(x,D,b,p,it,im,{y,X0,Wc,bottom});break}
  case"license":case"parents":{y=header(x,D,b,p.title||(p.act==="license"?"Terms of Use":"Notes for Parents"),"",col);const steps=(p.steps&&p.steps.length?p.steps:[p.text]).filter(Boolean),isz=H*.12,cy=y+u*1.5,ch=bottom-cy-isz-u*3,pad=u*5,tw=Wc-pad*2-u*8;let fs=u*4.8,blocks,hh;for(;;){x.font=`400 ${fs}px ${AN}`;blocks=steps.map(s=>ebWrap(x,s,tw));hh=blocks.reduce((a,L)=>a+L.length*fs*1.5,0)+fs*1.2*Math.max(0,blocks.length-1);if(hh<=ch-pad*2||fs<u*2)break;fs*=.95}
@@ -6382,7 +6489,7 @@ async function hsDraw(b,it){await ebFonts();try{await Promise.all(["700 40px Fre
  footer(x,D,b,it.no);return out(b,it,c)}
 function findCells(b,i){const p=b.pages[i]||{},L=(p.word||"A").charAt(0).toUpperCase(),l=L.toLowerCase(),R=rng(seedOf(b.title+"|"+i+"|"+p.word)),pool=AZ.replace(L,"").replace(/[IL]/g,"").split(""),cells=[],N=36,nt=10;for(let k=0;k<N;k++){if(k<nt)cells.push(k%2?l:L);else{const d=pool[Math.floor(R()*pool.length)];cells.push(R()<.5?d:d.toLowerCase())}}for(let k=N-1;k>0;k--){const j=Math.floor(R()*(k+1));[cells[k],cells[j]]=[cells[j],cells[k]]}return cells}
 function out(b,it,c){const url=c.toDataURL("image/jpeg",(b.hs&&b.hs.jq)||.9);return b.cache[it.key]=url,url}
-function hsKey(b){const r=[];b.pages.forEach((p,i)=>{let a="";const L=(p.word||"").charAt(0).toUpperCase();if(p.act==="count")a=p.items.map(n=>parseInt(n,10)||1).join(", ");else if(p.act==="sound")a=p.items.filter(w=>w[0]&&w[0].toUpperCase()===L).join(", ");else if(p.act==="review")a=p.words.filter((_,k)=>k%3===2).join(", ");else if(p.act==="match")a=p.words.map(s=>s+"–"+s.toLowerCase()).join(", ");else if(p.act==="find"){const c=findCells(b,i);a=`${c.filter(z=>z===L).length} × ${L} + ${c.filter(z=>z===L.toLowerCase()).length} × ${L.toLowerCase()}`}a&&r.push([`${S_(b).page} ${i+2} · ${p.title||p.act}:`,a])});return r}
+function hsKey(b){const r=[];b.pages.forEach((p,i)=>{let a="";const L=(p.word||"").charAt(0).toUpperCase();if(p.act==="count")a=p.items.map(n=>parseInt(n,10)||1).join(", ")+" (box by box: left to right, top to bottom)";else if(p.act==="sound")a=p.items.filter(w=>w[0]&&w[0].toUpperCase()===L).join(", ");else if(p.act==="review")a=p.words.filter((_,k)=>k%3===2).join(", ");else if(p.act==="match")a=p.words.map(s=>s+"–"+s.toLowerCase()).join(", ");else if(p.act==="find"){const c=findCells(b,i);a=`${c.filter(z=>z===L).length} × ${L} + ${c.filter(z=>z===L.toLowerCase()).length} × ${L.toLowerCase()}`}a&&r.push([`${S_(b).page} ${i+2} · ${p.title||p.act}:`,a])});return r}
 const _draw=ebDraw;ebDraw=function(b,it){return b&&b.kind==="hswork"&&["cover","page","hskey"].includes(it.k)?hsDraw(b,it):_draw.apply(this,arguments)};
 
 /* ---------- edição das páginas ---------- */
