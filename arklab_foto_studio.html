@@ -1793,7 +1793,7 @@ try{state&&state.f&&state.f.custom==="ebook"&&route===state.f.id&&go(route,!0)}c
 <script id="v21-version">
 /* ===================== v21: versão visível no menu e no Painel do Administrador ===================== */
 (function(){
-window.ARK_VERSION="v42.4";window.ARK_BUILD="09/12/2026";
+window.ARK_VERSION="v42.5";window.ARK_BUILD="09/12/2026";
 const RAW="https://raw.githubusercontent.com/Reuelima/arklab-studio/main/arklab_foto_studio.html";
 function badge(){try{const b=document.querySelector("#sb .px-brand small");if(b&&!b.querySelector(".ark-ver")){const s=document.createElement("span");s.className="ark-ver";s.style.cssText="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--soft);font-weight:700;font-size:10.5px";s.textContent=ARK_VERSION;s.title=ARK_BUILD;b.appendChild(s)}}catch(e){}}
 const _rs5=renderSidebar;renderSidebar=function(){const r=_rs5.apply(this,arguments);badge();return r};
@@ -4764,10 +4764,9 @@ const EBS0=EBS();Object.assign(EBS0,STY);const STYK=Object.keys(STY),isPrintStyl
 const cat=CATEGORIES.find(c=>c.id==="ebooks");
 const AGES={"3–5 anos":["Pré-escolar (3–5 anos)","Ages 3–5",5],"2–3 anos":["Pré-escolar (3–5 anos)","Ages 2–3",5],"4–6 anos":["Pré-escolar (3–5 anos)","Ages 4–6",10],"5–7 anos":["Alfabetização (5–7 anos)","Ages 5–7",10]};
 const MODES=["Etapa 1+2 · Proposta + capa + 3 páginas de amostra","Etapa 3 · Produto completo (após aprovação)"],LINES=["Automático (pelo prompt)","Everyday Learning (educação geral)","Faith-Based Learning (cristã)"],PAPERS=["Creme suave (Warm Cream)","Branco (economia de tinta)"];
-const HSF={id:"hs-printables",name:"Printables Homeschool (Etsy)",icon:"🌿",badge:"NOVO",desc:"Workbooks e atividades imprimíveis no padrão Etsy/Pinterest (aquarela, natureza, cottagecore): proposta, capa, 3 páginas de amostra e depois o produto completo em US Letter, com gabarito e relatório de qualidade.",custom:"ebook",counts:[10,15,20,25,30,35,40,45,50,60],defCount:35,
+const HSF={id:"hs-printables",name:"Printables Homeschool (Etsy)",icon:"🌿",badge:"NOVO",desc:"Workbooks e atividades imprimíveis no padrão Etsy/Pinterest (aquarela, natureza, cottagecore): sempre o produto completo (capa + todas as páginas) na sequência de aprendizado americana, em US Letter, com gabarito e relatório de qualidade.",custom:"ebook",counts:[10,15,20,25,30,35,40,45,50,60],defCount:35,
  preset:{type:HS_TYPE,__ebfmt:"letter",style:STYK[0],lang:"Inglês",pageFrame:"Sem Moldura (Limpo)",pageBg:"Branco Puro",story:PROD_DEFAULT,hsRef:refText(),brand:LS.get("ark_hs_brand")||""},
  inputs:[txt("story","Prompt de produção (o produto a criar agora)","Cole aqui o briefing do produto: nome, idade, objetivo, conteúdo e o que entregar.",{area:!0,hint:"Já vem com um exemplo (Projeto 001 — My First Alphabet Workbook). Troque pelo produto que você quer criar."}),
-  opt("hsMode","Etapa",MODES),
   txt("brand","Nome da marca","Ex.: The Homeschool Corner",{required:!1}),
   opt("hsAge","Faixa etária",Object.keys(AGES)),
   opt("hsLine","Linha de produto",LINES),
@@ -4784,7 +4783,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  const dv=k=>{const el=document.querySelector(`[data-text="${k}"]`);return el?el.value:state.values[k]};const ref=(dv("hsRef")||"").trim()||REF_DEFAULT,brand=(dv("brand")||"").trim();
  LS.set("ark_hs_ref",ref);LS.set("ark_hs_brand",brand);HSF.preset.hsRef=ref;HSF.preset.brand=brand;
  const age=AGES[state.values.hsAge]||AGES["3–5 anos"];state.values.type=HS_TYPE;state.values.age=age[0];state.values.pageFrame="Sem Moldura (Limpo)";state.values.pageBg="Branco Puro";state.values.imgPos="Automático (Pelo Tipo)";isPrintStyle(state.values.style)||(state.values.style=STYK[0]);
- HSCTX={ref,brand,ages:age[1],maxN:age[2],mode:state.values.hsMode===MODES[1]?"full":"proto",line:state.values.hsLine||LINES[0],paper:state.values.hsPaper===PAPERS[1]?"white":"cream",ts:Date.now()}},!0);
+ HSCTX={ref,brand,ages:age[1],maxN:age[2],mode:"full",line:state.values.hsLine||LINES[0],paper:state.values.hsPaper===PAPERS[1]?"white":"cream",ts:Date.now()}},!0);
 
 /* ---------- roteiro (manuscrito) ---------- */
 const ACT_DOC=`PAGE TYPES — field "act" must be one of these. The app typesets every letter, number, word and exercise itself with exact fonts; the AI only draws simple pictures. Fill only the fields listed:
@@ -4819,7 +4818,7 @@ Return ONLY this JSON: {"title":"commercial name","subtitle":"short subtitle","p
  b.hs.plan={proposal:j.proposal||{},toc,art:j.art||{},cover:j.cover||{},qc:S(j.qc),handoff:j.handoff||{}};b.hs.qcAuto=hsQC(b);
  if(proto)LS.set("ark_hs_last",JSON.stringify({title:b.title,toc:toc.map(o=>`${o.page}. ${o.title} (${o.act})`).join(" | "),art:j.art||{},ts:Date.now()}))}
 const _ms=ebManuscript;ebManuscript=async function(b,v,ser){if(b.kind!=="hswork")return _ms.apply(this,arguments);
- if(b.kind==="hswork"&&state&&state.f&&state.f.id==="hs-printables"&&state.values.hsMode===MODES[1]){try{const L=JSON.parse(LS.get("ark_hs_last")||"null");L&&Date.now()-L.ts<30*864e5&&(v={...v,__approved:`"${L.title}" — ${L.toc}`},v.title||(v.title=L.title))}catch(e){}}
+ if(b.kind==="hswork"&&state&&state.f&&state.f.id==="hs-printables"&&!1){try{const L=JSON.parse(LS.get("ark_hs_last")||"null");L&&Date.now()-L.ts<30*864e5&&(v={...v,__approved:`"${L.title}" — ${L.toc}`},v.title||(v.title=L.title))}catch(e){}}
  return hsManuscript(b,v)};
 
 /* ---------- controle de qualidade automático ---------- */
@@ -5026,7 +5025,7 @@ window.ARK_HS={hsReport,hsQC,REF_DEFAULT,PROD_DEFAULT};
 
 /* ---------- traduções ---------- */
 Object.assign(TR,{"Printables Homeschool (Etsy)":["Homeschool Printables (Etsy)","Imprimibles Homeschool (Etsy)"],
- "Workbooks e atividades imprimíveis no padrão Etsy/Pinterest (aquarela, natureza, cottagecore): proposta, capa, 3 páginas de amostra e depois o produto completo em US Letter, com gabarito e relatório de qualidade.":["Etsy/Pinterest-style printable workbooks and activities (watercolor, nature, cottagecore): proposal, cover, 3 sample pages and then the full product in US Letter, with answer key and quality report.","Cuadernos y actividades imprimibles al estilo Etsy/Pinterest (acuarela, naturaleza, cottagecore): propuesta, portada, 3 páginas de muestra y luego el producto completo en US Letter, con respuestas e informe de calidad."],
+ "Workbooks e atividades imprimíveis no padrão Etsy/Pinterest (aquarela, natureza, cottagecore): sempre o produto completo (capa + todas as páginas) na sequência de aprendizado americana, em US Letter, com gabarito e relatório de qualidade.":["Etsy/Pinterest-style printable workbooks and activities (watercolor, nature, cottagecore): always the full product (cover + every page) in the American learning sequence, in US Letter, with answer key and quality report.","Cuadernos y actividades imprimibles al estilo Etsy/Pinterest (acuarela, naturaleza, cottagecore): siempre el producto completo (portada + todas las páginas) en la secuencia de aprendizaje estadounidense, en US Letter, con respuestas e informe de calidad."],
  "Prompt de produção (o produto a criar agora)":["Production prompt (the product to create now)","Prompt de producción (el producto a crear ahora)"],
  "Cole aqui o briefing do produto: nome, idade, objetivo, conteúdo e o que entregar.":["Paste the product brief: name, age, goal, content and what to deliver.","Pega el briefing del producto: nombre, edad, objetivo, contenido y qué entregar."],
  "Já vem com um exemplo (Projeto 001 — My First Alphabet Workbook). Troque pelo produto que você quer criar.":["Comes with an example (Project 001 — My First Alphabet Workbook). Replace it with the product you want.","Viene con un ejemplo (Proyecto 001 — My First Alphabet Workbook). Cámbialo por el producto que quieres."],
@@ -5188,10 +5187,9 @@ const EBS0=EBS();Object.assign(EBS0,STY);const STYK=Object.keys(STY),isPrintStyl
 const cat=CATEGORIES.find(c=>c.id==="ebooks");
 const AGES={"3–5 anos":["Pré-escolar (3–5 anos)","Ages 3–5",5],"2–3 anos":["Pré-escolar (3–5 anos)","Ages 2–3",5],"4–6 anos":["Pré-escolar (3–5 anos)","Ages 4–6",10],"5–7 anos":["Alfabetização (5–7 anos)","Ages 5–7",10]};
 const MODES=["Etapa 1+2 · Proposta + capa + páginas de demonstração","Etapa 3 · Produto completo (após aprovação)"],LINES=["Automático (pelo prompt)","Everyday Learning (educação geral)","Faith-Based Learning (cristã)"],PAPERS=["Creme suave (Warm Cream)","Branco (economia de tinta)"];
-const HSF={id:"hs-printables",name:"Printables Homeschool (Etsy)",icon:"🌿",badge:"NOVO",desc:"Workbooks e atividades imprimíveis no padrão Etsy/Pinterest (aquarela, natureza, cottagecore): proposta, capa, 3 páginas de amostra e depois o produto completo em US Letter, com gabarito e relatório de qualidade.",custom:"ebook",counts:[10,15,20,25,30,35,40,45,50,60],defCount:35,
+const HSF={id:"hs-printables",name:"Printables Homeschool (Etsy)",icon:"🌿",badge:"NOVO",desc:"Workbooks e atividades imprimíveis no padrão Etsy/Pinterest (aquarela, natureza, cottagecore): sempre o produto completo (capa + todas as páginas) na sequência de aprendizado americana, em US Letter, com gabarito e relatório de qualidade.",custom:"ebook",counts:[10,15,20,25,30,35,40,45,50,60],defCount:35,
  preset:{type:HS_TYPE,__ebfmt:"letter",style:STYK[0],lang:"Inglês",pageFrame:"Sem Moldura (Limpo)",pageBg:"Branco Puro",story:PROD_DEFAULT,hsRef:refText(),brand:LS.get("ark_hs_brand")||""},
  inputs:[txt("story","Prompt de produção (o produto a criar agora)","Cole aqui o briefing do produto: nome, idade, objetivo, conteúdo e o que entregar.",{area:!0,hint:"Já vem com um exemplo (Projeto 001 — My First Alphabet Workbook). Troque pelo produto que você quer criar."}),
-  opt("hsMode","Etapa",MODES),
   txt("brand","Nome da marca","Ex.: The Homeschool Corner",{required:!1}),
   opt("hsAge","Faixa etária",Object.keys(AGES)),
   opt("hsLine","Linha de produto",LINES),
@@ -5208,7 +5206,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  const dv=k=>{const el=document.querySelector(`[data-text="${k}"]`);return el?el.value:state.values[k]};const ref=(dv("hsRef")||"").trim()||REF_DEFAULT,brand=(dv("brand")||"").trim();
  LS.set("ark_hs_ref",ref);LS.set("ark_hs_brand",brand);HSF.preset.hsRef=ref;HSF.preset.brand=brand;
  const age=AGES[state.values.hsAge]||AGES["3–5 anos"];state.values.type=HS_TYPE;state.values.age=age[0];state.values.pageFrame="Sem Moldura (Limpo)";state.values.pageBg="Branco Puro";state.values.imgPos="Automático (Pelo Tipo)";isPrintStyle(state.values.style)||(state.values.style=STYK[0]);
- HSCTX={ref,brand,ages:age[1],maxN:age[2],mode:state.values.hsMode===MODES[1]?"full":"proto",line:state.values.hsLine||LINES[0],paper:state.values.hsPaper===PAPERS[1]?"white":"cream",ts:Date.now()}},!0);
+ HSCTX={ref,brand,ages:age[1],maxN:age[2],mode:"full",line:state.values.hsLine||LINES[0],paper:state.values.hsPaper===PAPERS[1]?"white":"cream",ts:Date.now()}},!0);
 
 /* ---------- roteiro (manuscrito) ---------- */
 const ACT_DOC=`PAGE TYPES — field "act" must be one of these. The app typesets every letter, number, word, tracing guide and exercise itself (vector, exact fonts, start dots, direction arrows and stroke numbers); the AI only draws simple pictures. Fill only the fields listed:
@@ -5230,6 +5228,7 @@ const ACT_DOC=`PAGE TYPES — field "act" must be one of these. The app typesets
 - "scripture": ONLY for the Faith-Based line. "word": the verse reference; "text": the verse in King James Version wording exactly (max 20 words); "scene": a simple object or nature scene related to the verse.
 - "certificate": certificate of completion. "title"; "text": short celebration line; "scene": a small laurel wreath or nature motif.
 Every page also has "title": a short page heading (max 5 words, book language) and "level": "Beginner", "Developing" or "Ready for More" (Beginner = visual recognition, saying it aloud, big strokes and finger work; Developing = guided letter tracing, picture matching, sound identification; Ready for More = independent writing and optional word tracing). Never require a child who is still developing basic motor skills to write whole words. "scene" is ALWAYS in English and describes ONE simple, instantly recognizable picture — no text, no commercial characters, no brand names.
+LEARNING SEQUENCE (American early-learning practice — readiness first, explicit teaching, then practice and review): order the pages as parents → readiness / pre-skills (easy strokes before hard ones) → each topic in its natural order (A–Z, 1–10, Day 1 to Day 7, spring → summer → fall → winter, simple shapes before complex ones) following "I do" (introduce and model) → "we do" (guided practice) → "you do" (independent practice) → cumulative review → games and extension → certificate → terms of use. Inside each topic, Beginner pages come before Developing pages, and Developing before Ready for More. Never practice or review something before the page that introduces it. For reading skills, phonological awareness (hearing sounds) comes with or before letter-sound practice; teach letter names and letter sounds together with one clear keyword picture per letter.
 STRICT CONSISTENCY: every instruction may mention ONLY elements that really appear on that page (its picture(s), letters, numbers, start and destination). Never ask the child to color or paint a picture except on "color" pages. Distinguish letter names from letter sounds. Use frequent American English sounds first; check vowels and letters with more than one sound carefully.`;
 const PAGE_SHAPE='{"act":"","level":"","title":"","word":"","text":"","items":[],"words":[],"steps":[],"scene":""}';
 function ctxFor(b,v){const fresh=HSCTX&&Date.now()-HSCTX.ts<10*60e3&&state&&state.f&&state.f.id==="hs-printables";const c=fresh?HSCTX:{ref:refText(),brand:LS.get("ark_hs_brand")||"",ages:/Alfabeti/.test(b.age||"")?"Ages 5–7":"Ages 3–5",maxN:/Alfabeti/.test(b.age||"")?10:5,mode:"full",line:LINES[0],paper:"cream"};HSCTX=null;
@@ -5248,7 +5247,7 @@ Return ONLY this JSON: {"title":"commercial name","subtitle":"short subtitle","p
  b.hs.plan={proposal:j.proposal||{},toc,art:j.art||{},cover:j.cover||{},qc:S(j.qc),handoff:j.handoff||{}};b.hs.qcAuto=hsQC(b);
  if(proto)LS.set("ark_hs_last",JSON.stringify({title:b.title,toc:toc.map(o=>`${o.page}. ${o.title} (${o.act})`).join(" | "),art:j.art||{},ts:Date.now()}))}
 const _ms=ebManuscript;ebManuscript=async function(b,v,ser){if(b.kind!=="hswork")return _ms.apply(this,arguments);
- if(b.kind==="hswork"&&state&&state.f&&state.f.id==="hs-printables"&&state.values.hsMode===MODES[1]){try{const L=JSON.parse(LS.get("ark_hs_last")||"null");L&&Date.now()-L.ts<30*864e5&&(v={...v,__approved:`"${L.title}" — ${L.toc}`},v.title||(v.title=L.title))}catch(e){}}
+ if(b.kind==="hswork"&&state&&state.f&&state.f.id==="hs-printables"&&!1){try{const L=JSON.parse(LS.get("ark_hs_last")||"null");L&&Date.now()-L.ts<30*864e5&&(v={...v,__approved:`"${L.title}" — ${L.toc}`},v.title||(v.title=L.title))}catch(e){}}
  return hsManuscript(b,v)};
 
 /* ---------- controle de qualidade automático ---------- */
@@ -5703,28 +5702,9 @@ A precisão matemática é obrigatória e tem prioridade sobre a estética.
 
 Informe previamente qualquer limitação técnica do Studio.
 
-10. Primeira entrega para aprovação
+10. Relatório de transferência
 
-Não produza as 40 páginas imediatamente.
-
-Entregue inicialmente oito páginas de demonstração:
-
-1. Capa.
-2. Orientações aos pais.
-3. Atividade preparatória de coordenação motora.
-4. Formação do número 1.
-5. Atividade de quantidade do número 5.
-6. Formação do número 10.
-7. Atividade de comparação de quantidades.
-8. Atividade de sequência numérica.
-
-Apresente também exemplos da versão econômica em tinta.
-
-Aguarde a aprovação da equipe antes de desenvolver o material completo.
-
-11. Relatório de transferência
-
-Ao concluir a primeira entrega, apresente:
+Ao concluir a entrega, apresente:
 
 - Decisões pedagógicas.
 - Decisões visuais.
@@ -6033,6 +6013,54 @@ function hsN2(b){const P=b.pages,out=[],t=N2(b),add=[];
   P.splice(tail(),0,v7mk({act:"zero",meta:"n2",level:"Ready for More",title:t.z[0],text:t.z[1],word:"0",words:cells,scene:"an empty woven basket with nothing inside, seen slightly from above so it is clearly empty"}));add.push(t.z[0])}
  if(add.length){b.n=P.length;out.push(`V002 — páginas adicionadas (${add.length}): ${add.join("; ")}.`);b.hs.v7add=[...new Set([...(b.hs.v7add||[]),...add])]}return out}
 {const _v7=hsV7;hsV7=function(b){return _v7(b).concat(hsN2(b))}}
+/* ---------- v42.5: agente pedagógico — sequência de aprendizado (padrão americano de educação infantil) ---------- */
+const PED_LV={"Beginner":0,"Developing":1,"Ready for More":2};
+const PED_PATH={straight:0,curves:1,wavy:1,bumps:2,diagonal:3,zigzag:4,square:5,loops:6};
+const PED_SEQ=[
+ {n:"dia",u:"Day 1 → Day 7",m:t=>{const r=/\bday\s*(one|two|three|four|five|six|seven|[1-7])\b/i.exec(t)||/\b(first|second|third|fourth|fifth|sixth|seventh)\s+day\b/i.exec(t);if(!r)return-1;const w=r[1].toLowerCase(),A=["one","two","three","four","five","six","seven"],B=["first","second","third","fourth","fifth","sixth","seventh"];return /^\d$/.test(w)?+w-1:A.includes(w)?A.indexOf(w):B.indexOf(w)}},
+ {n:"estação",u:"spring → summer → fall → winter",m:t=>{const L=[/\bspring\b/i,/\bsummer\b/i,/\b(fall|autumn)\b/i,/\bwinter\b/i],k=L.map(r=>r.test(t));return k.filter(Boolean).length===1?k.indexOf(!0):-1}},
+ {n:"forma",u:"círculo → quadrado → triângulo → retângulo → oval → estrela → coração → losango",m:t=>{const L=["circle","square","triangle","rectangle","oval","star","heart","diamond"],k=L.map(w=>new RegExp("\\b"+w+"s?\\b","i").test(t));return k.filter(Boolean).length===1?k.indexOf(!0):-1}},
+ {n:"cor",u:"red → orange → yellow → green → blue → purple → brown → pink",m:t=>{const L=["red","orange","yellow","green","blue","purple","brown","pink"],k=L.map(w=>new RegExp("\\b"+w+"\\b","i").test(t));return k.filter(Boolean).length===1?k.indexOf(!0):-1}}];
+const pedTitle=p=>`${p.title||""} ${p.act==="color"||p.act==="sound"||p.act==="find"?"":p.word||""}`;
+const pedRev=p=>["review","match"].includes(p.act)&&p.meta!=="review3"||/\b(review|let'?s remember|all (the )?\w+ (days|shapes|colors|seasons))\b/i.test(p.title||"");
+function pedPathRank(p){const it=(p.items||[]).map(s=>PED_PATH[String(s).toLowerCase()]).filter(x=>x!==undefined);return it.length?Math.max(...it)+it.reduce((a,c)=>a+c,0)/100:0}
+function hsPed(b){const out=[];try{const P=b.pages;if(!P||P.length<5)return out;const before=P.map(p=>p.act+":"+p.title).join("|");
+ const first=p=>String(p.word||"").trim().charAt(0).toUpperCase(),nLet=P.filter(p=>p.act==="letter"&&AZ.includes(first(p))).length,nNum=P.filter(p=>p.act==="number").length;
+ /* níveis padronizados: ligar maiúscula/minúscula = Developing; ordem alfabética = Ready for More; zero vem logo depois do 10 = Developing */
+ {let nz=0;const setL=(p,l)=>{if(p.level!==l){p.level=l;nz++}};if(nLet>=6)P.forEach(p=>{if(p.act==="match"&&p.meta!=="review3")setL(p,"Developing");else if(p.act==="review"&&p.meta!=="review3")setL(p,"Ready for More")});if(nNum>=8)P.forEach(p=>{if(p.act==="zero")setL(p,"Developing")});nz&&out.push(`Níveis: ${nz} página(s) padronizadas (mesma atividade, mesmo nível).`)}
+ /* níveis: toda página de atividade tem Beginner, Developing ou Ready for More */
+ {let nf=0;P.forEach(p=>{if(["parents","certificate","license","planner"].includes(p.act)||PED_LV[p.level]!==undefined)return;p.level=p.act==="prewriting"?"Beginner":["match","review","soundmix","findmix","picmatch","tracemix","numreview","compare","sequence"].includes(p.act)?"Ready for More":"Developing";nf++});nf&&out.push(`Níveis: ${nf} página(s) sem nível receberam Beginner, Developing ou Ready for More.`)}
+ /* livro de números (Common Core K.CC): ferramenta concreta → 1 a 10 → zero → reconhecer → associar → sequência → comparar → aplicar → revisão */
+ if(nNum>=8){const R={parents:0,prewriting:1,countmat:2,number:3,quantity:3,zero:4,numflash:5,countmatch:6,numhunt:7,sequence:8,compare:9,cutpaste:10,tally:11,numreview:12,certificate:13,license:14},rk=p=>R[p.act]??11.5;
+  const nw=P.map((p,i)=>({p,i})).sort((a,c)=>rk(a.p)-rk(c.p)||a.i-c.i).map(x=>x.p);
+  if(nw.some((p,i)=>p!==P[i])){P.splice(0,P.length,...nw);out.push("Sequência pedagógica (Common Core K.CC): tapetes de contagem → números 1 a 10 → zero → cartões → associar número e quantidade → encontrar o número → sequência → comparar → recortar e colar → contagem na natureza → revisão → certificado.")}return out}
+ if(nLet>=6)return out;
+ const front=P.filter(p=>H0FRONT.includes(p.act)),back=[...P.filter(p=>p.act==="certificate"),...P.filter(p=>p.act==="license")];
+ let body=P.filter(p=>!front.includes(p)&&!back.includes(p));
+ /* prontidão: traçados de pré-escrita em ordem de dificuldade (retas → curvas → diagonais → zigue-zague → quadrado → laços) */
+ const pw=body.filter(p=>p.act==="prewriting");
+ if(pw.length){const srt=pw.slice().sort((a,c)=>pedPathRank(a)-pedPathRank(c)||(PED_LV[a.level]??1)-(PED_LV[c.level]??1));
+  if(pw.length*2<body.length){body=srt.concat(body.filter(p=>p.act!=="prewriting"));}
+  else{let k=0;body=body.map(p=>p.act==="prewriting"?srt[k++]:p)}
+  srt.forEach((p,k)=>{if(pw.length>=3)p.level=k<pw.length/3?"Beginner":k<2*pw.length/3?"Developing":"Ready for More"})}
+ /* revisão sempre depois do conteúdo */
+ const rev=body.filter(p=>p.act!=="prewriting"&&pedRev(p));body=body.filter(p=>!rev.includes(p));
+ /* unidades na ordem natural (dias, estações, formas, cores; sons iniciais A–Z) */
+ const keyOf=p=>{const t=pedTitle(p);for(let s=0;s<PED_SEQ.length;s++){const i=PED_SEQ[s].m(t);if(i>=0)return{s,i}}if(["sound","find","bigletter"].includes(p.act)&&AZ.includes(first(p)))return{s:9,i:AZ.indexOf(first(p))};return null};
+ const lead=[],blocks=[];let cur=null;body.forEach(p=>{if(p.act==="prewriting"&&pw.length*2<body.length+rev.length){lead.push(p);return}const k=keyOf(p);if(k&&(!cur||cur.s!==k.s||cur.i!==k.i)){cur={...k,pages:[p]};blocks.push(cur)}else if(cur)cur.pages.push(p);else lead.push(p)});
+ const used=[],big=new Set([...new Set(blocks.map(x=>x.s))].filter(s=>new Set(blocks.filter(x=>x.s===s).map(x=>x.i)).size>=3)),done=new Set,nb=[];
+ blocks.forEach(x=>{if(!big.has(x.s)){nb.push(x);return}if(done.has(x.s))return;done.add(x.s);nb.push(...blocks.filter(y=>y.s===x.s).sort((a,c)=>a.i-c.i));used.push(x.s===9?"sons iniciais A → Z":PED_SEQ[x.s].n+": "+PED_SEQ[x.s].u)});blocks.splice(0,blocks.length,...nb);
+ for(let k=blocks.length-1;k>0;k--)if(blocks[k].s===blocks[k-1].s&&blocks[k].i===blocks[k-1].i){blocks[k-1].pages.push(...blocks[k].pages);blocks.splice(k,1)}
+ blocks.forEach(x=>{x.pages=x.pages.slice().sort((a,c)=>(PED_LV[a.level]??1)-(PED_LV[c.level]??1))});
+ let mid=lead.concat(...blocks.map(x=>x.pages));
+ if(!blocks.length){const nonpw=mid.filter(p=>p.act!=="prewriting"||pw.length*2>=body.length+rev.length);if(pw.length*2<body.length+rev.length){const lv=nonpw.slice().sort((a,c)=>(PED_LV[a.level]??1)-(PED_LV[c.level]??1));
+   for(let i=1;i<lv.length;i++)if(lv[i].act===lv[i-1].act){const j=lv.findIndex((q,k)=>k>i&&q.act!==lv[i].act&&(PED_LV[q.level]??1)===(PED_LV[lv[i].level]??1));if(j>0){const t=lv[i];lv[i]=lv[j];lv[j]=t}}
+   mid=mid.filter(p=>p.act==="prewriting").concat(lv)}}
+ const nw=[...front,...mid,...rev.sort((a,c)=>(PED_LV[a.level]??1)-(PED_LV[c.level]??1)),...back];if(nw.length!==P.length||new Set(nw).size!==P.length)return out;P.splice(0,P.length,...nw);
+ if(before!==P.map(p=>p.act+":"+p.title).join("|")){const w=["pais"+(pw.length?" → prontidão (traçados do mais fácil ao mais difícil)":"")+" → conteúdo"+(used.length?` em ordem (${used.join("; ")})`:" do nível Beginner ao Ready for More")+(rev.length?" → revisão":"")+" → certificado → termos de uso"];out.push("Sequência pedagógica: páginas reorganizadas na ordem de aprendizado — "+w[0]+".")}}catch(e){console.warn("[ArkLab] hsPed",e)}return out}
+{const _qp=hsQC;hsQC=function(b){const r=_qp(b);return r.concat(hsPed(b))}}
+try{window.__hs&&(window.__hs.ped=hsPed)}catch(e){}
+
 function n2Draw(x,D,b,p,it,im0,im,G){const{u,W,H}=D,{X0,Wc,bottom}=G;let y=G.y;const t=N2(b),nw=(NW[LC(b)]||NW.en);
  switch(p.act){
  case"numflash":{const gap=u*1.2,cw=(Wc-gap)/2,ch=(bottom-y-gap)/2;p.words.slice(0,4).forEach((n,k)=>{const N=+n,bx=X0+(k%2)*(cw+gap),by=y+Math.floor(k/2)*(ch+gap);x.save();x.setLineDash([u*1.1,u*.9]);x.strokeStyle=rgba(PAL.brown,.45);x.lineWidth=u*.16;x.strokeRect(bx,by,cw,ch);x.restore();
@@ -6437,7 +6465,7 @@ window.ARK_HS={hsReport,hsQC,REF_DEFAULT,PROD_DEFAULT};
 
 /* ---------- traduções ---------- */
 Object.assign(TR,{"Printables Homeschool (Etsy)":["Homeschool Printables (Etsy)","Imprimibles Homeschool (Etsy)"],
- "Workbooks e atividades imprimíveis no padrão Etsy/Pinterest (aquarela, natureza, cottagecore): proposta, capa, 3 páginas de amostra e depois o produto completo em US Letter, com gabarito e relatório de qualidade.":["Etsy/Pinterest-style printable workbooks and activities (watercolor, nature, cottagecore): proposal, cover, 3 sample pages and then the full product in US Letter, with answer key and quality report.","Cuadernos y actividades imprimibles al estilo Etsy/Pinterest (acuarela, naturaleza, cottagecore): propuesta, portada, 3 páginas de muestra y luego el producto completo en US Letter, con respuestas e informe de calidad."],
+ "Workbooks e atividades imprimíveis no padrão Etsy/Pinterest (aquarela, natureza, cottagecore): sempre o produto completo (capa + todas as páginas) na sequência de aprendizado americana, em US Letter, com gabarito e relatório de qualidade.":["Etsy/Pinterest-style printable workbooks and activities (watercolor, nature, cottagecore): always the full product (cover + every page) in the American learning sequence, in US Letter, with answer key and quality report.","Cuadernos y actividades imprimibles al estilo Etsy/Pinterest (acuarela, naturaleza, cottagecore): siempre el producto completo (portada + todas las páginas) en la secuencia de aprendizaje estadounidense, en US Letter, con respuestas e informe de calidad."],
  "Prompt de produção (o produto a criar agora)":["Production prompt (the product to create now)","Prompt de producción (el producto a crear ahora)"],
  "Cole aqui o briefing do produto: nome, idade, objetivo, conteúdo e o que entregar.":["Paste the product brief: name, age, goal, content and what to deliver.","Pega el briefing del producto: nombre, edad, objetivo, contenido y qué entregar."],
  "Já vem com um exemplo (Projeto 001 — My First Alphabet Workbook). Troque pelo produto que você quer criar.":["Comes with an example (Project 001 — My First Alphabet Workbook). Replace it with the product you want.","Viene con un ejemplo (Proyecto 001 — My First Alphabet Workbook). Cámbialo por el producto que quieres."],
