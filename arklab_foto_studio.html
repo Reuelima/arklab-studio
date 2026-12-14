@@ -2796,15 +2796,15 @@ const D3={p:null,fail:0,on:!1,map:new Map(),gl:null},d3TO=(p,ms)=>Promise.race([
 async function d3Model(){if(D3.fail)return null;if(!D3.p)D3.p=(async()=>{const TJ=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2");let dev="wasm";try{if(navigator.gpu&&await navigator.gpu.requestAdapter())dev="webgpu"}catch(e){}
   const mk=(d,q)=>TJ.pipeline("depth-estimation","onnx-community/depth-anything-v2-small",{device:d,dtype:q});try{return await mk(dev,dev==="webgpu"?"fp16":"q8")}catch(e){if(dev!=="wasm")return await mk("wasm","q8");throw e}})();
  try{return await d3TO(D3.p,12e4)}catch(e){D3.fail=1;console.warn("[ArkLab] 3D indisponível",e);return null}}
-async function d3Prep(ims,o){try{if(o.d3===!1||o.copy||window.ARK_NO3D)return;const L=[...new Set(ims)].filter(im=>im&&im.tagName==="IMG"&&im.naturalWidth&&!D3.map.has(im.src));if(!L.length)return;
+async function d3Prep(ims,o){try{if(o.d3===!1||o.copy||window.ARK_NO3D)return;const L=[...new Set(ims)].filter(im=>im&&im.tagName==="IMG"&&im.naturalWidth&&!D3.map.has(im.src)&&!(window.__ARKLD&&__ARKLD.has(im.src)));if(!L.length)return;
  D3.fail||typeof toast!=="function"||toast(T("Preparando o movimento 3D das fotos…"));const p=await d3Model();if(!p)return;
  for(const im of L){try{const s=Math.min(1,512/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-  const r=await d3TO(p(c.toDataURL("image/jpeg",.9)),45e3),dc=r.depth.toCanvas(),bc=document.createElement("canvas");bc.width=dc.width;bc.height=dc.height;const g=bc.getContext("2d");g.filter="blur(3px)";g.drawImage(dc,0,0);D3.map.set(im.src,bc)}catch(e){console.warn("[ArkLab] 3D imagem",e)}}}catch(e){console.warn("[ArkLab] 3D",e)}}
-function d3Frame(im,p,k,t){if(!im||im.tagName!=="IMG")return null;const dm=D3.map.get(im.src);if(!dm)return null;try{
+  const r=await d3TO(p(c.toDataURL("image/jpeg",.9)),45e3),dc=r.depth.toCanvas(),bc=document.createElement("canvas");bc.width=dc.width;bc.height=dc.height;const g=bc.getContext("2d");g.filter="blur(3px)";g.drawImage(dc,0,0);D3.map.set(im.src,(window.ARK_D3PREP&&ARK_D3PREP(dc))||bc)}catch(e){console.warn("[ArkLab] 3D imagem",e)}}}catch(e){console.warn("[ArkLab] 3D",e)}}
+function d3Frame(im,p,k,t){if(!im||im.tagName!=="IMG")return null;const dm=D3.map.get(im.src)||(window.__ARKLD&&D3.map.get(__ARKLD.get(im.src)));if(!dm)return null;try{
  if(!D3.gl){const cv=document.createElement("canvas"),gl=cv.getContext("webgl",{preserveDrawingBuffer:!0,premultipliedAlpha:!1,antialias:!1});if(!gl)throw new Error("sem webgl");
   const sh=(ty,s0)=>{const s=gl.createShader(ty);gl.shaderSource(s,s0);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s},pr=gl.createProgram();
   gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision highp float;varying vec2 uv;uniform sampler2D tx,dp;uniform vec2 off;uniform float zm,dz,t,fog;uniform vec3 fc;\nfloat h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}\nfloat fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n2(p);p*=2.03;a*=.5;}return v;}\nvoid main(){vec2 b=.5+(uv-.5)/zm,q=b;float d=0.;for(int i=0;i<10;i++){d=texture2D(dp,clamp(q,0.,1.)).r;q=b+off*(d-.35)-(b-.5)*dz*(d-.35);}\n vec3 col=texture2D(tx,clamp(q,0.,1.)).rgb;\n if(fog>0.){float far=1.-smoothstep(.12,.7,d);vec2 fp=q*vec2(2.2,3.2)+vec2(t*.04,-t*.015);float n=fbm(fp+fbm(fp*1.7+vec2(t*.06,t*.02))*1.5);float low=smoothstep(.5,1.,q.y)*(1.-d)*.7;float m=clamp((far*.9+low)*smoothstep(.38,.82,n),0.,1.)*fog;col=mix(col,fc,m)+fc*m*.12;}\n gl_FragColor=vec4(col,1.);}"));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision highp float;varying vec2 uv;uniform sampler2D tx,dp;uniform vec2 off;uniform float zm,dz,t,fog;uniform vec3 fc;\nfloat h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}\nfloat fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n2(p);p*=2.03;a*=.5;}return v;}\nvec2 W(vec2 b,float z){return b+off*(z-.35)-(b-.5)*dz*(z-.35);}\nfloat D(vec2 q){return texture2D(dp,clamp(q,0.,1.)).r;}\nvoid main(){vec2 b=.5+(uv-.5)/zm;float z=1.,pz=1.;const float st=1./48.;for(int i=0;i<49;i++){if(D(W(b,z))>=z)break;pz=z;z-=st;}z=max(z,0.);float lo=z,hi=pz;for(int i=0;i<6;i++){float m=(lo+hi)*.5;if(D(W(b,m))>=m)lo=m;else hi=m;}vec2 q=W(b,lo);float d=D(q);\n vec3 col=texture2D(tx,clamp(q,0.,1.)).rgb;\n if(fog>0.){float far=1.-smoothstep(.12,.7,d);vec2 fp=q*vec2(2.2,3.2)+vec2(t*.04,-t*.015);float n=fbm(fp+fbm(fp*1.7+vec2(t*.06,t*.02))*1.5);float low=smoothstep(.5,1.,q.y)*(1.-d)*.7;float m=clamp((far*.9+low)*smoothstep(.38,.82,n),0.,1.)*fog;col=mix(col,fc,m)+fc*m*.12;}\n gl_FragColor=vec4(col,1.);}"));
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
   const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const lp=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,!1,0,0);
   const U=n=>gl.getUniformLocation(pr,n);gl.uniform1i(U("tx"),0);gl.uniform1i(U("dp"),1);D3.gl={gl,cv,uo:U("off"),uz:U("zm"),ud:U("dz"),ut:U("t"),uf:U("fog"),uc:U("fc"),tex:new Map()}}
@@ -2814,7 +2814,7 @@ function d3Frame(im,p,k,t){if(!im||im.tagName!=="IMG")return null;const dm=D3.ma
   let fc=[.7,.7,.72];try{const c1=document.createElement("canvas");c1.width=c1.height=1;const g1=c1.getContext("2d");g1.drawImage(im,0,0,1,1);const px=g1.getImageData(0,0,1,1).data;fc=[0,1,2].map(i=>px[i]/255*.5+.38)}catch(e){}
   const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));tt=[mk(im),mk(dm),Math.round(im.naturalWidth*s),Math.round(im.naturalHeight*s),fc];G.tex.set(im.src,tt)}
  if(G.cv.width!==tt[2]||G.cv.height!==tt[3]){G.cv.width=tt[2];G.cv.height=tt[3]}gl.viewport(0,0,tt[2],tt[3]);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tt[0]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tt[1]);
- const ug=D3.ugc?.5:1,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,mode=k%3,ang=k*2.1,a=.05*ug,dzm=.09*ug,lat=mode===1?(e*2-1):(e*2-1)*.45,dz=mode===2?dzm*(1-e):mode===0?dzm*e:dzm*.35*e;
+ const ug=D3.ugc?.5:1,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,mode=k%3,ang=k*2.1,a=.042*ug,dzm=.08*ug,lat=mode===1?(e*2-1):(e*2-1)*.45,dz=mode===2?dzm*(1-e):mode===0?dzm*e:dzm*.35*e;
  gl.uniform2f(G.uo,Math.cos(ang)*a*lat,Math.sin(ang)*a*.45*lat);gl.uniform1f(G.uz,1+a*.75+dzm*.45);gl.uniform1f(G.ud,dz);gl.uniform1f(G.ut,t||0);gl.uniform1f(G.uf,D3.fog||0);gl.uniform3fv(G.uc,tt[4]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  G.cv.naturalWidth=im.naturalWidth;G.cv.naturalHeight=im.naturalHeight;return G.cv}catch(e){console.warn("[ArkLab] 3D render",e);D3.map.clear();D3.on=!1;return null}}
 window.ARK_V37={splitVo,f0med,nicheOf,varyTr,vbatch,d3Prep,d3Frame,D3};
@@ -7979,6 +7979,10 @@ try{lockPaint();go(route,!0)}catch(e){}
 
 /* barra Voltar/Próximo no fluxo do formulário (não cobre mais os campos) */
 .ark-wnav{position:static!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* v46.2: rótulos de caixa de seleção quebram linha em vez de cortar */
+.arkv .arkv-chk{align-items:flex-start;flex-wrap:nowrap;max-width:100%}
+.arkv .arkv-chk span{flex:1 1 auto!important;min-width:0;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+.arkv .arkv-chk input{margin-top:1px}
 
 </style>
 <script id="v46-sync">
@@ -8071,10 +8075,10 @@ Object.assign(TR,{"Pasta do canal":["Channel folder","Carpeta del canal"],"Cada 
 /* v46 — vídeo: personagem vivo (piscar, gestos, andar, pular), movimentos virais e acabamento de documentário */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-const LIVE=[["","Desligado"],["blink","Piscar os olhos"],["alive","Vivo: piscar + gestos"],["gesture","Gestos com as mãos"],["walk","Andando"],["jump","Pulando"]];
+const LIVE=[["","Desligado"],["auto","✨ Automático (IA escolhe por cena)"],["blink","Piscar os olhos"],["alive","Vivo: piscar + gestos"],["gesture","Gestos com as mãos"],["walk","Andando"],["jump","Pulando"]];
 const FIN=[["auto","Automático"],["","Padrão"],["doc","🎞️ Documentário de cinema"],["arch","📼 Arquivo histórico"],["viral","⚡ Viral (flash e brilho)"]];
 const opt=(L,v)=>L.map(([k,l])=>`<option value="${k}" ${k===v?"selected":""}>${E(T(l))}</option>`).join("");
-window.ARK_LIVEUI=pf=>`<div><label class="arkv-l"><span>🧍 ${E(T("Personagem vivo (IA)"))}</span></label><select id="v5-live" title="${E(T("A IA cria poses da mesma foto (olhos fechados, mão levantada, passo, pulo) e o vídeo mistura tudo de forma suave."))}">${opt(LIVE,(pf&&pf.live)||"")}</select></div><div><label class="arkv-l"><span>🎞️ ${E(T("Acabamento"))}</span></label><select id="v5-fin">${opt(FIN,(pf&&pf.fin)||"auto")}</select></div>`;
+window.ARK_LIVEUI=pf=>`<div><label class="arkv-l"><span>🧍 ${E(T("Personagem vivo (IA)"))}</span></label><select id="v5-live" title="${E(T("A IA cria poses da mesma foto (olhos fechados, mão levantada, passo, pulo) e o vídeo mistura tudo de forma suave."))}">${opt(LIVE,pf&&pf.live!=null?pf.live:"auto")}</select></div><div><label class="arkv-l"><span>🎞️ ${E(T("Acabamento"))}</span></label><select id="v5-fin">${opt(FIN,(pf&&pf.fin)||"auto")}</select></div>`;
 const VAR={blink:["with the eyes gently CLOSED in a natural blink (eyelids fully down), everything else identical"],
  gesture:["making a natural, expressive hand gesture while talking: one hand raised at chest height with the palm open toward the camera","gesturing with the other hand to the side, slight head tilt, mouth slightly open as if speaking"],
  walk:["walking toward the camera, mid-stride with the LEFT foot forward and arms swinging naturally","walking toward the camera, mid-stride with the RIGHT foot forward and arms swinging naturally"],
@@ -8093,12 +8097,28 @@ window.ARK_LIVE=async function(scs,srcs,g,st,cancel,kind,vidset){
  const fin=g&&g.fin!=null?g.fin:"auto",look=fin==="auto"?(/Document/i.test(kind||"")?"doc":""):fin;
  window.__ARKFIN={look,titles:[],t0:performance.now()};
  if(look==="doc"&&scs.length){try{st&&st(T("Criando os títulos do documentário…"));const t=await genText([{role:"user",parts:[{text:`These are the narration lines of a documentary, scene by scene:\n${scs.map((s,i)=>`${i+1}. ${String(s.text||"").slice(0,220)}`).join("\n")}\nFor EACH scene write a short on-screen documentary title (2 to 5 words, like a place, year, name or theme shown in a lower third), in the SAME language as the lines. Only facts that the line itself states; if none, a short thematic title. Return ONLY {"t":["..."]}.`}]}],"Documentary editor. JSON only.");const j=ebJSON(t);window.__ARKFIN.titles=(j&&j.t||[]).map(x=>String(x||"").slice(0,48))}catch(e){}}
- const mode=g&&g.live;if(!mode||!VAR[mode])return;
- const idx=[...new Set(scs.map(s=>s.img))].filter(i=>{const s=srcs[i];return s&&!(vidset&&vidset.has&&vidset.has(s))&&!/^blob:.*#video|\.mp4|\.webm/i.test(s)}).slice(0,12);
- const made={};let n=0;
- for(const i of idx){if(cancel&&cancel.on)return;n++;st&&st(`🧍 ${T("Dando vida ao personagem")} ${n}/${idx.length}…`);
-  try{const alts=await variants(srcs[i],mode);if(alts.length){made[i]=alts.map(a=>{srcs.push(a);return srcs.length-1})}}catch(e){console.warn(e)}}
- scs.forEach((s,k)=>{const a=made[s.img];if(a&&a.length){s.liveBase=s.img;s.liveAlts=a;s.live=mode==="blink"?"blink":mode==="alive"?"alive":mode==="walk"?"walk":mode==="jump"?"jump":"pose"}})};
+ const mode=g&&g.live;if(!mode||(mode!=="auto"&&!VAR[mode]))return;
+ const okImg=i=>{const s=srcs[i];return s&&!(vidset&&vidset.has&&vidset.has(s))&&!/^blob:.*#video|\.mp4|\.webm/i.test(s)};
+ let per=scs.map(s=>okImg(s.img)?mode:"");
+ if(mode==="auto"){per=await autoPick(scs,srcs,okImg,st,cancel);if(cancel&&cancel.on)return}
+ const jobs=[],seen=new Set();scs.forEach((s,k)=>{const m=per[k];if(!m||!VAR[m])return;const key=s.img+"|"+m;if(!seen.has(key)){seen.add(key);jobs.push([s.img,m])}});
+ const lim=mode==="auto"?8:12,todo=jobs.slice(0,lim),made={};let n=0;
+ const LD=window.__ARKLD||(window.__ARKLD=new Map());
+ for(const[i,m]of todo){if(cancel&&cancel.on)return;n++;st&&st(`🧍 ${T("Dando vida ao personagem")} ${n}/${todo.length}…`);
+  try{const alts=await variants(srcs[i],m);if(alts.length){made[i+"|"+m]=alts.map(a=>{srcs.push(a);LD.set(a,srcs[i]);return srcs.length-1})}}catch(e){console.warn(e)}}
+ scs.forEach((s,k)=>{const m=per[k],a=m&&made[s.img+"|"+m];if(a&&a.length){s.liveBase=s.img;s.liveAlts=a;s.live=m==="blink"?"blink":m==="alive"?"alive":m==="walk"?"walk":m==="jump"?"jump":"pose"}})};
+/* automático: a IA olha cada cena (foto + fala) e escolhe o movimento que combina, ou nenhum */
+const thumb=async src=>{const du=await toDataURL(src),im=await load(du),s=Math.min(1,384/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.8).split(",")[1]};
+async function autoPick(scs,srcs,okImg,st,cancel){const out=scs.map(()=>"");const L=scs.map((s,k)=>[s,k]).filter(([s])=>okImg(s.img)).slice(0,16);if(!L.length)return out;
+ st&&st(`🧍 ${T("Escolhendo o movimento de cada cena…")}`);
+ try{const parts=[],uniq=new Map();for(const[s]of L){if(!uniq.has(s.img)){try{uniq.set(s.img,await thumb(srcs[s.img]))}catch(e){uniq.set(s.img,null)}}}
+  let p=0;const pid=new Map();for(const[i,d]of uniq){if(!d)continue;p++;pid.set(i,p);parts.push({text:`PHOTO ${p}:`},{inlineData:{mimeType:"image/jpeg",data:d}})}
+  if(cancel&&cancel.on)return out;
+  parts.push({text:`Scenes of a video (photo number + narration line):\n${L.map(([s,k])=>`scene ${k+1}: photo ${pid.get(s.img)||"?"} — ${String(s.text||s.line||"").slice(0,200)}`).join("\n")}\n\nFor EACH scene choose the subtle "living character" motion that best fits the photo AND the line:\n- "none": no clear person/animal/character, a crowd, an object, a landscape, text, or the motion would look wrong\n- "blink": calm portrait or close-up face, serious/reflective tone\n- "alive": person talking to the camera or explaining (blink + small gesture)\n- "gesture": presenting, teaching, selling, arguing, emphasizing with hands (upper body visible)\n- "walk": full or half body in a place, journey, arriving, moving forward\n- "jump": joy, celebration, victory, excitement (full body visible)\nPrefer "none" when unsure. Vary motions; do not use walk or jump if the legs are not visible. Return ONLY {"s":[{"n":sceneNumber,"m":"none|blink|alive|gesture|walk|jump"}]}`});
+  const j=ebJSON(await genText([{role:"user",parts}],"Video director. JSON only."));
+  (j&&j.s||[]).forEach(x=>{const k=(+x.n||0)-1,m=String(x.m||"").toLowerCase();if(k>=0&&k<out.length&&VAR[m]&&L.some(([,kk])=>kk===k))out[k]=m})}
+ catch(e){console.warn("[ArkLab] personagem vivo auto",e)}
+ return out}
 const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 function blinkA(lt,k){const cyc=2.7+(k%3)*.45,ph=(lt+k*.83)%cyc;return ph<.07?sm(ph/.07):ph<.16?1:ph<.24?1-sm((ph-.16)/.08):0}
 window.ARK_LIVEMIX=function(s,t,k){const base=s.liveBase,A=s.liveAlts,lt=Math.max(0,t-(s.t0||0));
@@ -8107,6 +8127,11 @@ window.ARK_LIVEMIX=function(s,t,k){const base=s.liveBase,A=s.liveAlts,lt=Math.ma
  const seq=s.live==="walk"?[A[0],A[1]??base]:s.live==="jump"?[base,A[0],A[1]??A[0],A[0]]:[base,...A],per=s.live==="walk"?.42:s.live==="jump"?.38:Math.max(1,Math.min(2.2,((s.dur||s.t1-s.t0||4))/(seq.length+.5)));
  const f=lt/per,i=Math.floor(f)%seq.length,nx=(i+1)%seq.length,fr=f-Math.floor(f),hold=s.live==="walk"||s.live==="jump"?.35:.55,bl=fr<hold?0:sm((fr-hold)/(1-hold));
  return{base:seq[i],b:seq[nx],a:bl}};
+/* 3D: profundidade com bordas firmes (o personagem move inteiro, sem deformar) */
+window.ARK_D3PREP=function(dc){try{const w=dc.width,h=dc.height,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(dc,0,0);const id=g.getImageData(0,0,w,h),a=id.data,v=new Float32Array(w*h),u=new Float32Array(w*h),r=Math.max(2,Math.round(Math.max(w,h)/110));for(let i=0;i<w*h;i++)v[i]=a[i*4];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;const x0=Math.max(0,x-r),x1=Math.min(w-1,x+r);for(let xx=x0;xx<=x1;xx++){const q=v[y*w+xx];q>m&&(m=q)}u[y*w+x]=m}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;const y0=Math.max(0,y-r),y1=Math.min(h-1,y+r);for(let yy=y0;yy<=y1;yy++){const q=u[yy*w+x];q>m&&(m=q)}const i=(y*w+x)*4;a[i]=a[i+1]=a[i+2]=m;a[i+3]=255}
+ g.putImageData(id,0,0);const o=document.createElement("canvas");o.width=w;o.height=h;const og=o.getContext("2d");og.filter="blur(1px)";og.drawImage(c,0,0);return o}catch(e){console.warn("[ArkLab] 3D prep",e);return null}};
 /* acabamentos */
 let NZ=null;function noise(){if(NZ)return NZ;NZ=[];for(let n=0;n<4;n++){const c=document.createElement("canvas");c.width=c.height=192;const x=c.getContext("2d"),d=x.createImageData(192,192);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);NZ.push(c)}return NZ}
 function grain(x,W,H,t,a){const N=noise(),c=N[Math.floor(t*24)%N.length];x.save();x.globalAlpha=a;x.globalCompositeOperation="overlay";const p=x.createPattern(c,"repeat");x.fillStyle=p;x.translate((t*997)%192,(t*613)%192);x.fillRect(-192,-192,W+384,H+384);x.restore()}
@@ -8119,7 +8144,7 @@ window.ARK_FIN=function(x,W,H,t,k,P,total,o){const F=window.__ARKFIN;if(!F||!F.l
   x.strokeStyle="rgba(255,255,255,.22)";x.lineWidth=Math.max(1,W/900);for(let i=0;i<3;i++){const r=Math.sin(Math.floor(t*12)*(i+1)*12.9898)*43758.5453%1;if(r>.35){const xx=Math.abs(r)*W;x.beginPath();x.moveTo(xx,0);x.lineTo(xx+(r-.5)*20,H);x.stroke()}}}
  else if(F.look==="viral"){const lt=s?t-(s.t0||0):9;if(lt<.12){x.fillStyle=`rgba(255,255,255,${.55*(1-lt/.12)})`;x.fillRect(0,0,W,H)}x.globalCompositeOperation="soft-light";x.fillStyle="rgba(255,80,160,.10)";x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";vign(x,W,H,.35)}
  x.restore()};
-Object.assign(TR,{"Personagem vivo (IA)":["Living character (AI)","Personaje vivo (IA)"],"A IA cria poses da mesma foto (olhos fechados, mão levantada, passo, pulo) e o vídeo mistura tudo de forma suave.":["The AI creates poses of the same photo (eyes closed, hand raised, step, jump) and the video blends them smoothly.","La IA crea poses de la misma foto (ojos cerrados, mano levantada, paso, salto) y el video las mezcla suavemente."],"Desligado":["Off","Apagado"],"Piscar os olhos":["Blinking eyes","Parpadear"],"Vivo: piscar + gestos":["Alive: blink + gestures","Vivo: parpadeo + gestos"],"Gestos com as mãos":["Hand gestures","Gestos con las manos"],"Andando":["Walking","Caminando"],"Pulando":["Jumping","Saltando"],"Acabamento":["Finish","Acabado"],"Automático":["Automatic","Automático"],"Padrão":["Standard","Estándar"],"🎞️ Documentário de cinema":["🎞️ Cinema documentary","🎞️ Documental de cine"],"📼 Arquivo histórico":["📼 Historical archive","📼 Archivo histórico"],"⚡ Viral (flash e brilho)":["⚡ Viral (flash and glow)","⚡ Viral (flash y brillo)"],"Criando os títulos do documentário…":["Creating the documentary titles…","Creando los títulos del documental…"],"Dando vida ao personagem":["Bringing the character to life","Dando vida al personaje"],"Viral (pulos, chicote e batida)":["Viral (jumps, whip and beat)","Viral (saltos, látigo y ritmo)"],"Documentário (lento e elegante)":["Documentary (slow and elegant)","Documental (lento y elegante)"],"🎞️ Documentário ultra profissional (cinema)":["🎞️ Ultra-professional documentary (cinema)","🎞️ Documental ultra profesional (cine)"]});
+Object.assign(TR,{"Personagem vivo (IA)":["Living character (AI)","Personaje vivo (IA)"],"A IA cria poses da mesma foto (olhos fechados, mão levantada, passo, pulo) e o vídeo mistura tudo de forma suave.":["The AI creates poses of the same photo (eyes closed, hand raised, step, jump) and the video blends them smoothly.","La IA crea poses de la misma foto (ojos cerrados, mano levantada, paso, salto) y el video las mezcla suavemente."],"Desligado":["Off","Apagado"],"Piscar os olhos":["Blinking eyes","Parpadear"],"Vivo: piscar + gestos":["Alive: blink + gestures","Vivo: parpadeo + gestos"],"Gestos com as mãos":["Hand gestures","Gestos con las manos"],"Andando":["Walking","Caminando"],"Pulando":["Jumping","Saltando"],"Acabamento":["Finish","Acabado"],"Automático":["Automatic","Automático"],"Padrão":["Standard","Estándar"],"🎞️ Documentário de cinema":["🎞️ Cinema documentary","🎞️ Documental de cine"],"📼 Arquivo histórico":["📼 Historical archive","📼 Archivo histórico"],"⚡ Viral (flash e brilho)":["⚡ Viral (flash and glow)","⚡ Viral (flash y brillo)"],"Criando os títulos do documentário…":["Creating the documentary titles…","Creando los títulos del documental…"],"Dando vida ao personagem":["Bringing the character to life","Dando vida al personaje"],"✨ Automático (IA escolhe por cena)":["✨ Automatic (AI picks per scene)","✨ Automático (la IA elige por escena)"],"Escolhendo o movimento de cada cena…":["Choosing the motion for each scene…","Eligiendo el movimiento de cada escena…"],"Viral (pulos, chicote e batida)":["Viral (jumps, whip and beat)","Viral (saltos, látigo y ritmo)"],"Documentário (lento e elegante)":["Documentary (slow and elegant)","Documental (lento y elegante)"],"🎞️ Documentário ultra profissional (cinema)":["🎞️ Ultra-professional documentary (cinema)","🎞️ Documental ultra profesional (cine)"]});
 }catch(e){console.warn("[ArkLab] v46 vídeo",e)}})();
 
 </script>
@@ -8544,7 +8569,7 @@ Object.assign(TR,{"Produto":["Product","Producto"],"Ângulo e ganchos":["Angle a
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v46.1";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v46.2";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
