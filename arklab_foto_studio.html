@@ -2565,7 +2565,7 @@ const TONES={"Narrador de história (mágico)":"Narrate like a warm, captivating
  "Sussurro ASMR":"Whisper softly and slowly, relaxing ASMR style",
  "Professor didático":"Explain clearly and patiently like a friendly teacher","Personagem (atuação)":"Act this line as a character in an audio drama: natural, expressive, with real emotion, not like a narrator","Personagem infantil (atuação)":"Act this line as a cute character in a children's audio story: playful, expressive and warm","Narrador dark (grave e sombrio)":"Narrate like a deep, dark and hypnotic social-media storyteller, low voice, slow and suspenseful, with dramatic pauses","True crime (investigativo)":"Narrate like a serious true-crime documentary host, calm, grave and investigative","Estoico / reflexivo":"Speak like a calm stoic philosopher, deep, slow and reflective, with weight on every word","Lendas (ao pé da fogueira)":"Tell this like an old storyteller by the campfire, low, mysterious and captivating","Curiosidades dark (intrigante)":"Narrate intriguing dark facts with a low, curious and gripping tone, building tension","Épico sombrio":"Narrate like a dark epic movie trailer, deep, powerful and ominous"};
 const TTS_MODELS=["gemini-2.5-pro-preview-tts","gemini-2.5-flash-preview-tts"],TTS_CACHE=new Map();
-async function tts(text,voice,tone){const key=voice+"|"+tone+"|"+text;if(TTS_CACHE.has(key))return TTS_CACHE.get(key);
+async function tts(text,voice,tone){const key=voice+"|"+tone+"|"+text+"|"+(window.ARK_SEEDX||0);if(TTS_CACHE.has(key))return TTS_CACHE.get(key);
  const inl=await withModels("tts5",TTS_MODELS,async m=>{const r=await post(m,"generateContent",{contents:[{role:"user",parts:[{text:window.ARK_VPROMPT?ARK_VPROMPT(TONES[tone]||TONES["Anúncio animado"],langRule(LANGLOCK||text),text):`${TONES[tone]||TONES["Anúncio animado"]}, ${langRule(LANGLOCK||text)}. Keep one steady, consistent voice from start to finish: the same timbre, pitch, accent and pace, as a single continuous narration:\n${text}`}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}});
   const p=(r?.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData&&x.inlineData.data);if(!p){const e=new Error(T("Não foi possível gerar a voz agora. Tente de novo."));e.content=!0;throw e}return p.inlineData});
  const rate=+((inl.mimeType||"").match(/rate=(\d+)/)||[0,24000])[1],bin=atob(inl.data),n=bin.length>>1;let pcm=new Float32Array(n);
@@ -2769,13 +2769,19 @@ function splitVo(A,ts){const R=A.rate,x=A.pcm,fr=Math.max(1,Math.round(R*.01)),n
   if(best<0)best=Math.min(nf-1,Math.max(prev+1,Math.round(ex)));cuts.push(best);prev=best}
  const B=[0,...cuts,nf];return ts.map((_,k)=>{const p=trimPcm(x.slice(B[k]*fr,B[k+1]*fr),R);return{pcm:p,rate:R,dur:p.length/R}})}
 async function vbatch(tx,g,o){const N=tx.length,out=new Array(N).fill(null),groups=[];let cur=[],len=0;const push=()=>{cur.length&&groups.push(cur);cur=[];len=0};
- tx.forEach((t,i)=>{if(o.say(i)||!t){push();groups.push([i]);return}if(cur.length>=8||len+t.length>1300)push();cur.push(i);len+=t.length});push();
- LANGLOCK=tx.join(" ").slice(0,1500);const raw=[];let done=0;
+ tx.forEach((t,i)=>{if(o.say(i)||!t){push();groups.push([i]);return}if(cur.length>=14||len+t.length>2400)push();cur.push(i);len+=t.length});push();
+ LANGLOCK=tx.join(" ").slice(0,1500);const raw=[];let done=0;const VT0=window.ARK_VTEMP;groups.length>1&&(window.ARK_VTEMP=.5);
  try{await o.pool(groups.map((G,gi)=>async()=>{if(o.cancel.on)return;
    if(G.length===1){const i=G[0],sy=o.say(i),a=sy?await sy().catch(()=>null):null;if(a)out[i]={a,clip:1};else if(tx[i]){const A=await tts(tx[i],g.voice,g.tone);raw[gi]=A;out[i]={a:A,g:gi}}}
    else{const A=await tts(G.map(i=>tx[i]).join("\n\n"),g.voice,g.tone);raw[gi]=A;splitVo(A,G.map(i=>tx[i])).forEach((p,k)=>out[G[k]]={a:p,g:gi})}
-   done+=G.length;o.prog(done,N)}),3)}finally{LANGLOCK=""}
- const f=raw.map(a=>a?f0med(a):0),ok=f.filter(Boolean).sort((a,b)=>a-b),ref=ok.length?ok[ok.length>>1]:0,sh=f.map(v=>{if(!v||!ref)return 0;const d=12*Math.log2(ref/v);return Math.abs(d)>=.6&&Math.abs(d)<=3?d:0});
+   done+=G.length;o.prog(done,N)}),3);
+  /* trecho com voz diferente das outras: regrava com outra semente (até 2 vezes) e fica com a mais parecida */
+  try{const F0=window.ARK_F0||f0med,fz=raw.map(a=>a?F0(a):0),srt=fz.filter(Boolean).sort((a,b)=>a-b);if(srt.length>1){const rf=srt[srt.length>>1];
+   for(let gi=0;gi<groups.length;gi++){const G=groups[gi];if(!raw[gi]||!fz[gi]||o.cancel.on)continue;let d=Math.abs(12*Math.log2(rf/fz[gi]));
+    for(let tr=1;tr<=2&&d>=1.2;tr++){window.ARK_SEEDX=gi*10+tr;window.ARK_VTEMP=.4;try{const A=await tts(G.length===1?tx[G[0]]:G.map(i=>tx[i]).join("\n\n"),g.voice,g.tone),fA=F0(A),dA=fA?Math.abs(12*Math.log2(rf/fA)):99;
+     if(dA<d){d=dA;raw[gi]=A;if(G.length===1)out[G[0]]={a:A,g:gi};else splitVo(A,G.map(i=>tx[i])).forEach((p,k)=>out[G[k]]={a:p,g:gi})}}catch(e){console.warn("[ArkLab] regravar voz",e)}finally{window.ARK_SEEDX=0}}}}}catch(e){console.warn("[ArkLab] voz consistente",e)}
+ }finally{LANGLOCK="";window.ARK_SEEDX=0;window.ARK_VTEMP=VT0}
+ const f=raw.map(a=>a?(window.ARK_F0||f0med)(a):0),ok=f.filter(Boolean).sort((a,b)=>a-b),ref=ok.length?ok[ok.length>>1]:0,sh=f.map(v=>{if(!v||!ref)return 0;const d=12*Math.log2(ref/v);return Math.abs(d)>=.6&&Math.abs(d)<=3?d:0});
  const Rs=out.filter(x=>x&&!x.clip).map(x=>{if(sh[x.g])x.a=pitchShift(x.a,sh[x.g]);return rmsV(x.a.pcm)}).filter(Boolean).sort((a,b)=>a-b),tr=Rs.length?Rs[Rs.length>>1]:0;
  return out.map(x=>{if(!x)return null;let a=x.a;if(x.clip)return a;const r=rmsV(a.pcm);if(tr&&r){const k=Math.max(.6,Math.min(1.8,tr/r));if(Math.abs(k-1)>.04){const p=a.pcm.slice();for(let i=0;i<p.length;i++){const v=p[i]*k;p[i]=v>.97?.97:v<-.97?-.97:v}a={...a,pcm:p}}}return stretch(a,g.speed)})}
 /* transições: variações de glitch e de corte seco */
@@ -7134,12 +7140,12 @@ const _post=post;post=async function(model,method,body){const gc=body&&body.gene
  if(!isA){try{return await _post.apply(this,arguments)}catch(e){e&&e.status===429&&slow();throw e}}
  const voice=JSON.stringify(gc.speechConfig||{}),k=hash(voice+"|"+JSON.stringify(body.contents||[]))+"_"+String(JSON.stringify(body.contents||[]).length);
  /* Estúdio de locução: cada clique é uma nova tomada (sem cache), mas todos os trechos da tomada usam a mesma semente */
- const vs=/keeping one consistent voice/.test(JSON.stringify(body.contents||[]));
- const hit=vs?null:await AC.get(k);if(hit)return hit;
+ const vs=/keeping one consistent voice/.test(JSON.stringify(body.contents||[])),sx=window.ARK_SEEDX||0;
+ const hit=vs||sx?null:await AC.get(k);if(hit)return hit;
  /* mesma semente e temperatura baixa em todos os trechos: o timbre e o tom não mudam de uma parte para outra */
- const b2=JSON.parse(JSON.stringify(body));b2.generationConfig.temperature==null&&(b2.generationConfig.temperature=window.ARK_VTEMP||.95);b2.generationConfig.seed==null&&(b2.generationConfig.seed=(vs?VSSEED:hash(voice))%2147483646+1);
+ const b2=JSON.parse(JSON.stringify(body));b2.generationConfig.temperature==null&&(b2.generationConfig.temperature=window.ARK_VTEMP||.95);b2.generationConfig.seed==null&&(b2.generationConfig.seed=((vs?VSSEED:hash(voice))+sx*7919)%2147483646+1);
  let r;try{r=await _post.call(this,model,method,b2)}catch(e){if(e&&e.status===400)r=await _post.call(this,model,method,body);else{e&&e.status===429&&slow();throw e}}
- try{const ok=(r?.candidates?.[0]?.content?.parts||[]).some(p=>p.inlineData&&p.inlineData.data);ok&&!vs&&AC.put(k,r)}catch(e){}return r};
+ try{const ok=(r?.candidates?.[0]?.content?.parts||[]).some(p=>p.inlineData&&p.inlineData.data);ok&&!vs&&!sx&&AC.put(k,r)}catch(e){}return r};
 let VSSEED=Date.now()%1e9;window.addEventListener("click",e=>{e.target.closest&&e.target.closest("[data-vsgo]")&&(VSSEED=Math.floor(Math.random()*1e9))},!0);
 
 /* ================= 3) MINHAS CRIAÇÕES LEVE (miniaturas) ================= */
@@ -7298,6 +7304,12 @@ Read only the transcript below, word for word. Do not read these notes.
 TRANSCRIPT:
 ${prep(text)}`};
 }catch(e){console.warn("[ArkLab] v46 voz",e)}})();
+/* v46.3: altura da voz robusta (evita confundir com meia/terça frequência) para manter a mesma voz em todos os trechos */
+window.ARK_F0=function(a){try{const R=a.rate,x=a.pcm,N=Math.round(R*.04),mn=Math.floor(R/400),mx=Math.ceil(R/70),hop=Math.max(N,Math.floor((x.length-N-mx)/140)),fs=[];let e0=0;for(let i=0;i<x.length;i+=8)e0+=x[i]*x[i];e0/=Math.max(1,x.length/8);
+ for(let s=0;s+N+mx<x.length;s+=hop){let e=0;for(let i=0;i<N;i++)e+=x[s+i]*x[s+i];if(e/N<e0*.35)continue;const ac=new Float32Array(mx+1);let best=0;
+  for(let L=mn;L<=mx;L++){let c=0,e1=0;for(let i=0;i<N;i++){c+=x[s+i]*x[s+i+L];e1+=x[s+i+L]*x[s+i+L]}const v=c/Math.sqrt(e*e1+1e-12);ac[L]=v;v>best&&(best=v)}
+  if(best<.5)continue;for(let L=mn+1;L<mx;L++){if(ac[L]>=best*.88&&ac[L]>=ac[L-1]&&ac[L]>=ac[L+1]){fs.push(R/L);break}}}
+ if(fs.length<3)return 0;fs.sort((p,q)=>p-q);return fs[fs.length>>1]}catch(e){return 0}};
 
 </script>
 <style id="v44-css">
@@ -8569,7 +8581,7 @@ Object.assign(TR,{"Produto":["Product","Producto"],"Ângulo e ganchos":["Angle a
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v46.2";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v46.3";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
