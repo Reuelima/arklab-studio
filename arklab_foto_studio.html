@@ -2769,7 +2769,7 @@ function splitVo(A,ts){const R=A.rate,x=A.pcm,fr=Math.max(1,Math.round(R*.01)),n
   if(best<0)best=Math.min(nf-1,Math.max(prev+1,Math.round(ex)));cuts.push(best);prev=best}
  const B=[0,...cuts,nf];return ts.map((_,k)=>{const p=trimPcm(x.slice(B[k]*fr,B[k+1]*fr),R);return{pcm:p,rate:R,dur:p.length/R}})}
 async function vbatch(tx,g,o){const N=tx.length,out=new Array(N).fill(null),groups=[];let cur=[],len=0;const push=()=>{cur.length&&groups.push(cur);cur=[];len=0};
- tx.forEach((t,i)=>{if(o.say(i)||!t){push();groups.push([i]);return}if(cur.length>=6||len+t.length>900)push();cur.push(i);len+=t.length});push();
+ tx.forEach((t,i)=>{if(o.say(i)||!t){push();groups.push([i]);return}if(cur.length>=8||len+t.length>1300)push();cur.push(i);len+=t.length});push();
  LANGLOCK=tx.join(" ").slice(0,1500);const raw=[];let done=0;
  try{await o.pool(groups.map((G,gi)=>async()=>{if(o.cancel.on)return;
    if(G.length===1){const i=G[0],sy=o.say(i),a=sy?await sy().catch(()=>null):null;if(a)out[i]={a,clip:1};else if(tx[i]){const A=await tts(tx[i],g.voice,g.tone);raw[gi]=A;out[i]={a:A,g:gi}}}
@@ -3431,8 +3431,8 @@ async function encodeOffline(a){if(!window.VideoEncoder||!window.VideoFrame||!wi
  ve.configure(vcfg);const N=Math.max(1,Math.round(total*FPS));
  try{for(let i=0;i<N;i++){if(cancel&&cancel.on)break;if(err)throw err;const t=Math.min(total-.001,i/FPS);seek&&await seek(t);frame(t);
    const vf=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:i%(FPS*2)===0});vf.close();
-   let g=0;while(ve.encodeQueueSize>3&&g++<400)await new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};try{ve.addEventListener("dequeue",f,{once:!0})}catch(e){}setTimeout(f,15)});
-   onProgress&&onProgress(.97*(i+1)/N);await yieldUI()}
+   let g=0;while(ve.encodeQueueSize>8&&g++<400)await new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};try{ve.addEventListener("dequeue",f,{once:!0})}catch(e){}setTimeout(f,15)});
+   (i%3===2||i===N-1)&&(onProgress&&onProgress(.97*(i+1)/N),await yieldUI())}
   if(cancel&&cancel.on)return null;await ve.flush()}finally{try{ve.close()}catch(e){}}
  if(err)throw err;if(!vc.length||!vdesc)return null;
  let AT=null;
@@ -6703,7 +6703,7 @@ async function vsRun(kind,btn){const box=document.getElementById("vs-box");if(!b
    const parts=[];if(kind==="preview")parts.push(lines.slice(0,2).join("\n"));else{let cur=[];for(const l of lines){if(cur.join("\n").length+l.length>1400&&cur.length){parts.push(cur.join("\n"));cur=[]}cur.push(l)}cur.length&&parts.push(cur.join("\n"))}label=`${names[0]} (${VSP.v1}) + ${names[1]} (${VSP.v2})`;
    for(let i=0;i<parts.length;i++){st.textContent=`⏳ ${T("Gerando")} ${i+1}/${parts.length}…`;const a=await ttsCall(`${head}. TTS the following conversation between ${names[0]} and ${names[1]}:\n${parts[i]}`,cfg);rate=a.rate;pcmAll.push(a.pcm,new Float32Array(Math.round(a.rate*.25)))}}
   else{const parts=kind==="preview"?[chunks(txt,220)[0]]:chunks(txt,900);label=`${VSP.v1} · ${T(VSP.sty)}`;const cfg={voiceConfig:{prebuiltVoiceConfig:{voiceName:VSP.v1}}};
-   for(let i=0;i<parts.length;i++){st.textContent=`⏳ ${T("Gerando")} ${i+1}/${parts.length}…`;const a=await ttsCall(`${head}:\n${parts[i]}`,cfg);rate=a.rate;pcmAll.push(a.pcm,new Float32Array(Math.round(a.rate*.22)))}}
+   /* v43: trechos em paralelo (3 por vez), mesma ordem e mesmo volume */const outs=new Array(parts.length);let dn=0;st.textContent=`⏳ ${T("Gerando")} 0/${parts.length}…`;let ix=0;await Promise.all(Array.from({length:Math.min(3,parts.length)},async()=>{while(ix<parts.length){const i=ix++;outs[i]=await ttsCall(`${head}:\n${parts[i]}`,cfg);dn++;st.textContent=`⏳ ${T("Gerando")} ${dn}/${parts.length}…`}}));const rms=a=>{let q=0;for(let i=0;i<a.length;i+=4)q+=a[i]*a[i];return Math.sqrt(q/Math.max(1,a.length/4))},rs=outs.map(a=>rms(a.pcm)).filter(Boolean).sort((a,b)=>a-b),ref=rs[rs.length>>1]||0;outs.forEach(a=>{rate=a.rate;const r=rms(a.pcm);if(ref&&r){const k=Math.max(.6,Math.min(1.7,ref/r));if(Math.abs(k-1)>.04)for(let i=0;i<a.pcm.length;i++){const v=a.pcm[i]*k;a.pcm[i]=v>.97?.97:v<-.97?-.97:v}}pcmAll.push(a.pcm,new Float32Array(Math.round(a.rate*.22)))})}
   const n=pcmAll.reduce((s,p)=>s+p.length,0),pcm=new Float32Array(n);let o=0;pcmAll.forEach(p=>{pcm.set(p,o);o+=p.length});const blob=wavOf(pcm,rate),url=URL.createObjectURL(blob);
   TAKES.unshift({url,blob,dur:n/rate,label:(kind==="preview"?T("Prévia")+" · ":"")+label,name:`locucao_${VSP.v1}_${new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")}.wav`});paintTakes();st.textContent="✅ "+T("Locução pronta. Ouça abaixo e baixe em WAV.")}
  catch(e){st.textContent="⚠️ "+(e&&e.message||e)}finally{btn.disabled=!1;btn.innerHTML=old}}
@@ -7030,5 +7030,182 @@ try{Object.assign(TR,{"Resolução da imagem":["Image resolution","Resolución d
  "Baixar em":["Download in","Descargar en"],"Baixado em":["Downloaded at","Descargado en"],"Imagem não encontrada. Gere de novo.":["Image not found. Generate it again.","Imagen no encontrada. Genérala de nuevo."]})}catch(e){}
 }catch(e){console.warn("[ArkLab] v42.7",e)}})();
 </script>
+<style id="v43-css">
+/* v43 — telas mais limpas, favoritos, Drive */
+.px-hero{padding:30px 34px 26px}.px-hero h1{font-size:34px;margin:12px 0 6px}.px-hero p{font-size:14px}
+@media(max-width:900px){.px-hero h1{font-size:26px}}
+.px-tc,.px-qc,.px-it,.pxk-it{position:relative}
+.ark-star{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;line-height:1;color:var(--muted);background:transparent;opacity:0;transition:opacity .15s,background .15s,transform .15s;cursor:pointer;z-index:2}
+.px-tc:hover .ark-star,.px-qc:hover .ark-star,.px-it:hover .ark-star,.pxk-it:hover .ark-star,.ark-star.on{opacity:1}
+.ark-star:hover{background:var(--soft);transform:scale(1.08)}.ark-star.on{color:#f5b301}
+.px-qc .ark-star{right:50px;top:14px}.px-it .ark-star{top:50%;transform:translateY(-50%);right:4px;width:24px;height:24px;font-size:13px}.px-it .ark-star:hover{transform:translateY(-50%) scale(1.08)}
+.px-it{padding-right:30px}.px-it .px-new{margin-right:20px}.px-tc{padding-right:38px}.px-tc .px-new{margin-left:4px}
+@media(hover:none){.ark-star{opacity:.55}.ark-star.on{opacity:1}}
+.ark-favbtn{height:36px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px;margin-top:10px}
+.ark-favbtn.on{border-color:#f5b30188;background:color-mix(in srgb,#f5b301 12%,var(--panel));color:#b07d00}.dark .ark-favbtn.on{color:#fcd34d}
+.ark-favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.ark-fc{position:relative;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--px-sh);transition:transform .18s,border-color .18s}
+.ark-fc:hover{transform:translateY(-2px);border-color:#8b5cf680}.ark-fc b{font:700 14px Urbanist,Inter,sans-serif;display:block;padding-right:22px}.ark-fc small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.ark-fc .px-tile{width:42px;height:42px;font-size:20px;border-radius:12px}.ark-fc .ark-star{opacity:1;color:#f5b301;top:6px;right:6px}
+.ark-favempty{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;border:1.5px dashed var(--line);color:var(--muted);font-size:13px;line-height:1.5;background:var(--panel)}
+.ark-favempty b{color:var(--text)}.ark-favempty .px-ill{width:46px;height:46px;font-size:22px;border-radius:14px;margin:0;flex-shrink:0}
+.ark-used{display:flex;flex-wrap:wrap;gap:8px}.ark-used button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:13px}
+.ark-used button:hover{border-color:#8b5cf6}.ark-used .px-tile{width:28px;height:28px;font-size:14px;border-radius:999px}
+.ark-more{display:none!important}.ark-seeall{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--brand);padding:6px 2px}.dark .ark-seeall{color:#c4b5fd}
+.ark-sbfav .px-it{color:var(--text)}
+.ark-drive{height:38px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.ark-drive.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));color:var(--ok)}.ark-drive.warn{border-color:#f59e0b88;color:#b45309}.dark .ark-drive.warn{color:#fbbf24}
+.ark-dcard{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);margin-bottom:14px;box-shadow:var(--px-sh)}
+.ark-dcard b{display:block;font-size:14px}.ark-dcard small{color:var(--muted);font-size:12.5px;line-height:1.45;display:block}.ark-dcard .px-sp{flex:1}
+.ark-dcard .px-tile{background:linear-gradient(135deg,#1a73e8,#34a853,#fbbc04)!important;color:#fff}
+.ark-dcard label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.ark-dcard input[type=checkbox]{width:auto}
+@media(max-width:900px){.ark-dcard{flex-wrap:wrap}.ark-drive span{display:none}}
+</style>
+<script id="v43">
+/* v43.0 — telas mais simples, favoritos, voz estável e mais rápida, Minhas criações leve e envio automático ao Google Drive do cliente */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>{try{return esc(s)}catch(e){return String(s)}},LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+window.ARK_VERSION="v43.0";window.ARK_BUILD="14/12/2026";
+const tile=f=>{try{return pxTileFor(f)}catch(e){return"var(--soft)"}};
+
+/* ================= 1) FAVORITOS E MAIS USADAS ================= */
+const FK="ark_favs",UK="ark_use";
+const favs=()=>LS.get(FK,[]).filter(id=>typeof byId==="function"&&byId(id));
+const isFav=id=>favs().includes(id);
+function toggleFav(id){const a=favs(),i=a.indexOf(id);i>=0?a.splice(i,1):a.unshift(id);LS.set(FK,a);toast(T(i>=0?"Removida dos favoritos":"Adicionada aos favoritos ⭐"));refreshFav()}
+let lastUse={};function bump(id){if(!id||Date.now()-(lastUse[id]||0)<3e4)return;lastUse[id]=Date.now();const u=LS.get(UK,{});u[id]=(u[id]||0)+1;LS.set(UK,u)}
+function mostUsed(n){const u=LS.get(UK,{}),f=new Set(favs());return Object.keys(u).filter(id=>!f.has(id)&&byId(id)).sort((a,b)=>u[b]-u[a]).slice(0,n).map(byId)}
+window.ARK_FAV={list:favs,toggle:toggleFav,used:mostUsed};
+
+const starSel=".px-tc[data-go],.px-qc[data-go],.px-it[data-go],.pxk-it[data-go],.ark-fc[data-go]";
+function decorate(){const F=new Set(favs());document.querySelectorAll(starSel).forEach(el=>{const id=el.dataset.go;if(!id||!byId(id))return;let s=el.querySelector(":scope > .ark-star");if(!s){s=document.createElement("span");s.className="ark-star";s.dataset.fav=id;s.setAttribute("role","button");el.appendChild(s)}const on=F.has(id);if(s.classList.contains("on")!==on||!s.textContent){s.classList.toggle("on",on);s.textContent=on?"★":"☆";s.title=T(on?"Tirar dos favoritos":"Favoritar")}});
+ const fh=document.querySelector("#main .px-fhead");if(fh&&typeof route==="string"&&byId(route)){let b=fh.querySelector(".ark-favbtn");if(!b){b=document.createElement("button");b.className="ark-favbtn";b.dataset.fav=route;(fh.querySelector(".px-meta")||fh.lastElementChild||fh).after(b)}const on=F.has(route);b.dataset.fav=route;b.classList.toggle("on",on);b.textContent=on?"★ "+T("Nos favoritos"):"☆ "+T("Favoritar ferramenta")}}
+window.addEventListener("click",e=>{const s=e.target.closest&&e.target.closest("[data-fav]");if(!s)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();toggleFav(s.dataset.fav)},!0);
+
+function favCard(f){return`<button class="ark-fc" data-go="${f.id}"><span class="px-tile" style="--t:${tile(f)}">${f.icon}</span><div><b>${E(f.name)}</b><small>${E((CATEGORIES.find(c=>c.id===f.cat)||{}).name||"")}</small></div></button>`}
+function homeBlocks(){const F=favs().map(byId).filter(Boolean),U=mostUsed(10);
+ const fav=`<div class="px-sec-h" id="ark-fav-h"><div><h2>⭐ ${E(T("Seus favoritos"))}</h2><p>${E(T("Acesso rápido às ferramentas que você mais usa"))}</p></div></div>
+ <div id="ark-fav">${F.length?`<div class="ark-favs">${F.map(favCard).join("")}</div>`:`<div class="ark-favempty"><div class="px-ill">☆</div><div><b>${E(T("Fixe aqui as suas ferramentas principais"))}</b><br>${E(T("Toque na estrela ☆ de qualquer ferramenta, aqui embaixo ou no menu, e ela aparece neste lugar."))}</div></div>`}</div>`;
+ const used=U.length?`<div class="px-sec-h" id="ark-used-h"><div><h2>🔥 ${E(T("Mais usadas por você"))}</h2></div></div><div class="ark-used" id="ark-used">${U.map(f=>`<button data-go="${f.id}"><span class="px-tile" style="--t:${tile(f)}">${f.icon}</span>${E(f.name)}</button>`).join("")}</div>`:"";
+ return fav+used}
+function applyHome(){if(route!=="home")return;const w=document.querySelector("#main .px-wrap");if(!w)return;
+ const q=w.querySelector(".px-quick"),qh=q&&q.previousElementSibling;
+ w.querySelectorAll("#ark-fav-h,#ark-fav,#ark-used-h,#ark-used").forEach(x=>x.remove());
+ const tmp=document.createElement("div");tmp.innerHTML=homeBlocks();
+ const anchor=q||w.querySelector("#px-lib")&&w.querySelector("#px-lib").previousElementSibling;
+ if(!anchor)return;[...tmp.children].forEach(c=>anchor.parentNode.insertBefore(c,qh&&qh.classList.contains("px-sec-h")?qh:anchor));
+ if(q){q.remove();qh&&qh.classList.contains("px-sec-h")&&qh.remove()}
+ compactLib();decorate()}
+/* biblioteca: cada categoria mostra 6 e abre o resto com um toque */
+const OPENLIB=new Set;
+function compactLib(){const lib=document.getElementById("px-lib");if(!lib)return;const searching=!!(PX.libQ||"").trim()||PX.homeCat!=="all";
+ lib.querySelectorAll(".px-catblock").forEach((b,bi)=>{const key=(b.querySelector("h3")||{}).textContent||bi,tc=[...b.querySelectorAll(".px-tools > .px-tc")];b.querySelector(".ark-seeall")?.remove();
+  const open=searching||OPENLIB.has(key);tc.forEach((c,i)=>c.classList.toggle("ark-more",!open&&i>=6));
+  if(!searching&&tc.length>6){const btn=document.createElement("button");btn.className="ark-seeall";btn.textContent=open?"▲ "+T("Mostrar menos"):`▼ ${T("Ver todas")} (${tc.length})`;btn.onclick=()=>{open?OPENLIB.delete(key):OPENLIB.add(key);compactLib()};b.appendChild(btn)}})}
+new MutationObserver(()=>{const lib=document.getElementById("px-lib");lib&&!lib.dataset.ark43&&(lib.dataset.ark43=1,compactLib())}).observe(document.body,{childList:!0,subtree:!0});
+
+function sidebarFav(){const sb=document.getElementById("sb");if(!sb)return;sb.querySelector(".ark-sbfav")?.remove();const F=favs().map(byId).filter(Boolean);if(!F.length)return;
+ const sec=[...sb.querySelectorAll(".px-sec")].pop();if(!sec)return;const d=document.createElement("div");d.className="ark-sbfav";
+ d.innerHTML=`<div class="px-grp">⭐ ${E(T("Favoritos"))}</div>`+F.map(f=>`<button class="px-it ${route===f.id?"on":""}" data-go="${f.id}"><span>${f.icon}</span><span>${E(f.name)}</span></button>`).join("");sec.before(d)}
+function refreshFav(){try{sidebarFav();route==="home"&&applyHome();decorate()}catch(e){console.warn("[ArkLab] v43 fav",e)}}
+
+const _rs=renderSidebar;renderSidebar=function(){const r=_rs.apply(this,arguments);try{sidebarFav();setTimeout(decorate,0)}catch(e){}return r};
+const _rh=renderHome;renderHome=function(){const r=_rh.apply(this,arguments);try{applyHome();setTimeout(applyHome,60)}catch(e){console.warn("[ArkLab] v43 home",e)}return r};
+const _rf=renderFeature;renderFeature=function(f){const r=_rf.apply(this,arguments);try{bump(f&&f.id||state&&state.f&&state.f.id);setTimeout(decorate,30)}catch(e){}return r};
+let dt=null;new MutationObserver(()=>{clearTimeout(dt);dt=setTimeout(decorate,90)}).observe(document.body,{childList:!0,subtree:!0});
+
+/* ================= 2) VOZ ESTÁVEL E VÍDEOS MAIS RÁPIDOS ================= */
+const hash=s=>{let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h};
+/* cache das locuções no navegador: refazer o vídeo não gera a voz de novo (mais rápido e com o mesmo tom) */
+const AC={p:null,open(){return this.p||(this.p=new Promise(res=>{try{const r=indexedDB.open("arklab-cache",1);r.onupgradeneeded=()=>r.result.createObjectStore("tts",{keyPath:"k"});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}))},
+ async get(k){const d=await this.open();if(!d)return null;return new Promise(res=>{try{const q=d.transaction("tts").objectStore("tts").get(k);q.onsuccess=()=>res(q.result?q.result.r:null);q.onerror=()=>res(null)}catch(e){res(null)}})},
+ async put(k,r){const d=await this.open();if(!d)return;const sz=JSON.stringify(r).length;try{d.transaction("tts","readwrite").objectStore("tts").put({k,r,ts:Date.now(),sz})}catch(e){}
+  const tot=LS.get("ark_tts_sz",0)+sz;LS.set("ark_tts_sz",tot);if(tot>15e7)this.trim()},
+ async trim(){const d=await this.open();if(!d)return;try{const st=d.transaction("tts","readwrite").objectStore("tts"),q=st.getAll();q.onsuccess=()=>{const all=(q.result||[]).sort((a,b)=>a.ts-b.ts);let tot=all.reduce((a,b)=>a+(b.sz||0),0);for(const x of all){if(tot<9e7)break;st.delete(x.k);tot-=x.sz||0}LS.set("ark_tts_sz",tot)}}catch(e){}}};
+const BASE_CONC=3;CONFIG.concurrency=BASE_CONC;let slowUntil=0;
+function slow(){slowUntil=Date.now()+6e5;CONFIG.concurrency=2}
+setInterval(()=>{slowUntil&&Date.now()>slowUntil&&(slowUntil=0,CONFIG.concurrency=BASE_CONC)},3e4);
+const _post=post;post=async function(model,method,body){const gc=body&&body.generationConfig,isA=!!(gc&&Array.isArray(gc.responseModalities)&&gc.responseModalities.includes("AUDIO"));
+ if(!isA){try{return await _post.apply(this,arguments)}catch(e){e&&e.status===429&&slow();throw e}}
+ const voice=JSON.stringify(gc.speechConfig||{}),k=hash(voice+"|"+JSON.stringify(body.contents||[]))+"_"+String(JSON.stringify(body.contents||[]).length);
+ /* Estúdio de locução: cada clique é uma nova tomada (sem cache), mas todos os trechos da tomada usam a mesma semente */
+ const vs=/keeping one consistent voice/.test(JSON.stringify(body.contents||[]));
+ const hit=vs?null:await AC.get(k);if(hit)return hit;
+ /* mesma semente e temperatura baixa em todos os trechos: o timbre e o tom não mudam de uma parte para outra */
+ const b2=JSON.parse(JSON.stringify(body));b2.generationConfig.temperature==null&&(b2.generationConfig.temperature=.45);b2.generationConfig.seed==null&&(b2.generationConfig.seed=(vs?VSSEED:hash(voice))%2147483646+1);
+ let r;try{r=await _post.call(this,model,method,b2)}catch(e){if(e&&e.status===400)r=await _post.call(this,model,method,body);else{e&&e.status===429&&slow();throw e}}
+ try{const ok=(r?.candidates?.[0]?.content?.parts||[]).some(p=>p.inlineData&&p.inlineData.data);ok&&!vs&&AC.put(k,r)}catch(e){}return r};
+let VSSEED=Date.now()%1e9;window.addEventListener("click",e=>{e.target.closest&&e.target.closest("[data-vsgo]")&&(VSSEED=Math.floor(Math.random()*1e9))},!0);
+
+/* ================= 3) MINHAS CRIAÇÕES LEVE (miniaturas) ================= */
+const TH={p:null,mem:new Map,open(){return this.p||(this.p=new Promise(res=>{try{const r=indexedDB.open("arklab-thumbs",1);r.onupgradeneeded=()=>r.result.createObjectStore("t",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}))},
+ async load(){const d=await this.open();if(!d||this.loaded)return;await new Promise(res=>{try{const q=d.transaction("t").objectStore("t").getAll();q.onsuccess=()=>{(q.result||[]).forEach(x=>this.mem.set(x.id,x.d));res()};q.onerror=res}catch(e){res()}});this.loaded=1},
+ async put(id,dd){this.mem.set(id,dd);const d=await this.open();if(!d)return;try{d.transaction("t","readwrite").objectStore("t").put({id,d:dd})}catch(e){}}};
+function makeThumb(src){return new Promise(res=>{try{const im=new Image;im.onload=()=>{try{const s=Math.min(1,380/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.82))}catch(e){res(null)}};im.onerror=()=>res(null);im.src=src}catch(e){res(null)}})}
+let HMODE=0;const _all=DB.all;DB.all=async function(store2){const hm=HMODE,r=await _all.apply(this,arguments);if(!hm||store2&&store2!=="results"||!Array.isArray(r))return r;
+ return r.map(it=>it&&it.kind==="image"&&it.src&&TH.mem.has(it.id)?{...it,src:TH.mem.get(it.id),__full:it.src}:it)};
+let thBusy=0;async function fillThumbs(){if(thBusy)return;thBusy=1;try{const items=(await _all.call(DB)).filter(it=>it&&it.kind==="image"&&it.src&&!TH.mem.has(it.id));
+ for(let i=0;i<items.length;i++){const t=await makeThumb(items[i].src);t&&await TH.put(items[i].id,t);i%4===3&&await new Promise(r=>setTimeout(r,30))}}catch(e){}thBusy=0}
+const _rhist=renderHistory;renderHistory=async function(){await TH.load();HMODE=1;let p;try{p=_rhist.apply(this,arguments)}finally{HMODE=0}const r=await p;
+ try{const items=await _all.call(DB);const full=new Map(items.map(it=>[it.id,it.src||it.text]));
+  document.querySelectorAll("#main .card").forEach(c=>{const b=c.querySelector("[data-dl]"),im=c.querySelector("img[data-zoom]");if(!b||!im)return;const id=b.dataset.dl;if(full.has(id)&&TH.mem.get(id)===im.getAttribute("src")){im.dataset.arkid=id;im.loading="lazy";im.decoding="async"}});
+  full.forEach((v,id)=>{v&&resultCache[id]&&resultCache[id]!==v&&TH.mem.get(id)===resultCache[id]&&(resultCache[id]=v)});
+  driveCard();setTimeout(fillThumbs,600)}catch(e){console.warn("[ArkLab] v43 hist",e)}return r};
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("img[data-arkid]");if(!im)return;const v=resultCache[im.dataset.arkid];v&&typeof v==="string"&&v.startsWith("data:image")&&($("#lb img").src=v)});
+
+/* ================= 4) ENVIO AUTOMÁTICO AO GOOGLE DRIVE DO CLIENTE ================= */
+const DRIVE_URL=window.ARK_DRIVE_URL||"https:/"+"/script.google.com/macros/s/AKfycbzDhndatyNASZzevzSpW8hlydEcmGdWUu_Ue3TI8RpYpo7LRwRUamHOyv4LQALGMhSR/exec";
+const DRV={w:null,frame:null,ready:!1,email:"",folder:"",q:[],sent:0,fail:0,err:"",busy:0,auto:LS.get("ark_drive_auto",!0),done:new Set(LS.get("ark_drive_done",[]))};
+window.ARK_DRIVE=DRV;
+const kindOf=m=>/^image\//.test(m)?"image":/^video\//.test(m)?"video":/^text\//.test(m)?"text":"file";
+const safe=s=>String(s||"ArkLab").replace(/[\\/:*?"<>|#]+/g," ").replace(/\s+/g," ").trim().slice(0,80);
+const stamp=()=>{const d=new Date,p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}h${p(d.getMinutes())}`};
+function remember(key){DRV.done.add(key);LS.set("ark_drive_done",[...DRV.done].slice(-3000))}
+function enqueue(job){if(!DRIVE_URL||!DRV.auto||!job||!job.blob)return;if(job.key&&DRV.done.has(job.key))return;job.id=job.id||"j"+Date.now()+Math.random().toString(36).slice(2,7);DRV.q.push(job);flush();paintDrive()}
+async function flush(){if(!DRV.ready||!DRV.frame||DRV.busy)return;DRV.busy=1;try{while(DRV.q.length&&DRV.ready){const j=DRV.q.shift();try{const buf=await j.blob.arrayBuffer();DRV.pending=DRV.pending||{};DRV.pending[j.id]=j;DRV.frame.postMessage({ark:"drive",type:"save",id:j.id,name:j.name,mime:j.blob.type||j.mime||"application/octet-stream",kind:j.kind,buf},"*",[buf])}catch(e){DRV.q.unshift(j);break}}}finally{DRV.busy=0}paintDrive()}
+window.addEventListener("message",ev=>{const d=ev.data;if(!d||d.ark!=="drive")return;if(!/\.googleusercontent\.com$/.test(new URL(ev.origin||"https://x.invalid").hostname))return;
+ if(d.type==="ready"){DRV.frame=ev.source;DRV.ready=!0;DRV.email=d.email||"";DRV.folder=d.folderUrl||"";DRV.err="";LS.set("ark_drive_email",DRV.email);toast("☁️ "+T("Google Drive conectado")+(DRV.email?" · "+DRV.email:""));flush()}
+ else if(d.type==="saved"){DRV.sent++;const j=DRV.pending&&DRV.pending[d.id];j&&j.key&&remember(j.key);DRV.pending&&delete DRV.pending[d.id]}
+ else if(d.type==="fail"){DRV.fail++;DRV.err=d.msg||"";const j=DRV.pending&&DRV.pending[d.id];DRV.pending&&delete DRV.pending[d.id];console.warn("[ArkLab] Drive",d.msg,j&&j.name)}
+ else if(d.type==="error"){DRV.err=d.msg||"";DRV.ready=!1}
+ paintDrive()});
+setInterval(()=>{if(DRV.w&&DRV.w.closed&&DRV.ready){DRV.ready=!1;DRV.frame=null;paintDrive()}},4e3);
+function connectDrive(){if(!DRIVE_URL)return toast(T("O conector do Google Drive ainda não foi configurado."));if(DRV.w&&!DRV.w.closed&&DRV.ready){try{DRV.w.focus()}catch(e){}DRV.folder&&window.open(DRV.folder,"_blank");return}
+ const w=Math.min(460,screen.width),h=560;DRV.w=window.open(DRIVE_URL,"arklab-drive",`width=${w},height=${h},left=${Math.max(0,screen.width-w-30)},top=80`);if(!DRV.w)return toast(T("O navegador bloqueou a janela do Google. Permita pop-ups e tente de novo."));DRV.err="";paintDrive()}
+function driveLabel(){if(DRV.ready)return{c:"ok",t:"☁️ "+T("Drive conectado")+(DRV.q.length?` · ${DRV.q.length}`:"")};const p=DRV.q.length;if(p&&LS.get("ark_drive_email",""))return{c:"warn",t:`☁️ ${T("Reconectar Drive")} · ${p}`};return{c:"",t:"☁️ "+T("Conectar Google Drive")}}
+function paintDrive(){document.querySelectorAll("[data-arkgdrive]").forEach(b=>{const L=driveLabel();b.className="ark-drive "+L.c;b.innerHTML=L.t.replace(/^(☁️)\s*/,"$1 <span>")+"</span>"});const c=document.getElementById("ark-dcard");c&&(c.outerHTML=driveCardHTML())}
+function driveCardHTML(){const L=driveLabel();return`<div class="ark-dcard" id="ark-dcard"><span class="px-tile sm">☁️</span><div><b>${E(DRV.ready?T("Suas criações vão para o seu Google Drive"):T("Envie suas criações para o Google Drive"))}</b><small>${DRV.ready?E(T("Pasta “ArkLab AI”"))+(DRV.email?" · "+E(DRV.email):"")+` · ${DRV.sent} ${E(T("enviados nesta sessão"))}${DRV.fail?` · ⚠️ ${DRV.fail} ${E(T("falharam"))}`:""}`:E(T("Conecte uma vez e cada imagem, texto, vídeo e PDF que você criar é salvo sozinho na pasta “ArkLab AI”. Deixe a janela do Google aberta (pode minimizar)."))}${DRV.err?`<br>⚠️ ${E(DRV.err)}`:""}</small></div><div class="px-sp"></div><label><input type="checkbox" data-arkdriveauto ${DRV.auto?"checked":""}> ${E(T("Envio automático"))}</label><button class="ark-drive ${L.c}" data-arkgdrive="1">${L.t}</button></div>`}
+function driveCard(){if(!DRIVE_URL||route!=="history")return;const w=document.querySelector("#main .px-wrap");if(!w||document.getElementById("ark-dcard"))return;const h=w.querySelector(".px-sec-h");h?h.after(Object.assign(document.createElement("div"),{innerHTML:driveCardHTML()}).firstElementChild):0}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-arkgdrive]");b&&(e.preventDefault(),connectDrive())});
+/* os botões ☁️ antigos (um por criação e “Salvar tudo”) passam a usar o Drive do próprio cliente */
+function itemJob(it){if(!it)return null;const name=safe(it.feature||it.title||"ArkLab")+" "+new Date(it.ts||Date.now()).toISOString().slice(0,10)+" "+String(it.id).slice(-5);
+ if(it.kind==="image"&&typeof it.src==="string"&&it.src.startsWith("data:")){const bl=dataToBlob(it.src);return bl&&{key:"r:"+it.id,name:name+(/jpe?g/.test(bl.type)?".jpg":".png"),kind:"image",blob:bl}}
+ if(it.kind==="text"&&it.text)return{key:"r:"+it.id,name:name+".md",kind:"text",blob:new Blob([it.text],{type:"text/markdown"})};return null}
+window.addEventListener("click",async e=>{if(!DRIVE_URL)return;const t=e.target.closest&&e.target.closest("[data-arkdrive],[data-arkdriveall]");if(!t)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ DRV.ready||connectDrive();const all=await _all.call(DB),list=t.dataset.arkdriveall?all:all.filter(x=>x.id===t.dataset.arkdrive);let n=0;
+ list.forEach(it=>{const j=itemJob(it);if(j){DRV.done.delete(j.key);const was=DRV.auto;DRV.auto=!0;enqueue(j);DRV.auto=was;n++}});
+ toast(`☁️ ${n} ${T("na fila para o seu Google Drive")}`)},!0);
+document.addEventListener("change",e=>{if(e.target&&e.target.matches&&e.target.matches("[data-arkdriveauto]")){DRV.auto=e.target.checked;LS.set("ark_drive_auto",DRV.auto)}});
+const _top=pxTop;pxTop=function(){const h=_top.apply(this,arguments);if(!DRIVE_URL)return h;const L=driveLabel();return h.replace('<div class="px-sp"></div>',`<div class="px-sp"></div><button class="ark-drive ${L.c}" data-arkgdrive="1">${L.t}</button>`)};
+/* o que vai para o Drive */
+function dataToBlob(s){try{return dataURLtoBlob(s)}catch(e){return null}}
+const _put=DB.put;DB.put=async function(item,store2="results",localOnly=!1){const r=await _put.apply(this,arguments);try{if(!localOnly&&(store2||"results")==="results"&&item&&item.id&&DRIVE_URL&&DRV.auto){
+  const name=safe(item.feature||item.title||"ArkLab")+" "+stamp();
+  if(item.kind==="image"&&typeof item.src==="string"&&item.src.startsWith("data:")){const b=dataToBlob(item.src);b&&enqueue({key:"r:"+item.id,name:name+(/jpe?g/.test(b.type)?".jpg":/webp/.test(b.type)?".webp":".png"),kind:"image",blob:b})}
+  else if(item.kind==="text"&&item.text)enqueue({key:"r:"+item.id,name:name+".md",kind:"text",blob:new Blob([item.text],{type:"text/markdown"})})}}catch(e){}return r};
+const SEEN=new Set;
+if(typeof window.ARK_VSAVE==="function"){const _vs=window.ARK_VSAVE;window.ARK_VSAVE=async function(links,m){const r=await _vs.apply(this,arguments);try{(links||[]).forEach(l=>{const bl=l&&l[1];if(bl instanceof Blob&&/video|mp4|webm/i.test(bl.type||l[0])){const k="v:"+bl.size+":"+(l[0]||"");SEEN.add(bl.size+"|"+(l[0]||""));enqueue({key:k,name:safe(m&&m.title||String(l[0]||"Vídeo").replace(/\.\w+$/,""))+" "+stamp()+(/webm/.test(bl.type)?".webm":".mp4"),kind:"video",blob:bl})}})}catch(e){}return r}}
+const _dl=download;download=function(src,name){const r=_dl.apply(this,arguments);try{if(DRIVE_URL&&DRV.auto){const b=src instanceof Blob?src:typeof src==="string"&&src.startsWith("data:")?dataToBlob(src):null;
+  if(b&&!/^image\//.test(b.type)&&b.size>0&&!SEEN.has(b.size+"|"+(name||""))){SEEN.add(b.size+"|"+(name||""));enqueue({key:"d:"+b.size+":"+name,name:safe(String(name||"arquivo").replace(/\.\w+$/,""))+(String(name||"").match(/\.\w+$/)||[".bin"])[0],kind:kindOf(b.type),blob:b})}}}catch(e){}return r};
+
+/* ================= textos ================= */
+Object.assign(TR,{"Removida dos favoritos":["Removed from favorites","Quitada de favoritos"],"Adicionada aos favoritos ⭐":["Added to favorites ⭐","Añadida a favoritos ⭐"],"Tirar dos favoritos":["Remove from favorites","Quitar de favoritos"],"Favoritar":["Add to favorites","Añadir a favoritos"],"Nos favoritos":["In favorites","En favoritos"],"Favoritar ferramenta":["Add tool to favorites","Añadir herramienta a favoritos"],"Seus favoritos":["Your favorites","Tus favoritos"],"Acesso rápido às ferramentas que você mais usa":["Quick access to the tools you use most","Acceso rápido a las herramientas que más usas"],"Fixe aqui as suas ferramentas principais":["Pin your main tools here","Fija aquí tus herramientas principales"],"Toque na estrela ☆ de qualquer ferramenta, aqui embaixo ou no menu, e ela aparece neste lugar.":["Tap the ☆ star on any tool, below or in the menu, and it shows up here.","Toca la estrella ☆ de cualquier herramienta, abajo o en el menú, y aparecerá aquí."],"Mais usadas por você":["Your most used","Las que más usas"],"Mostrar menos":["Show less","Mostrar menos"],"Ver todas":["See all","Ver todas"],"Favoritos":["Favorites","Favoritos"],
+ "Google Drive conectado":["Google Drive connected","Google Drive conectado"],"O conector do Google Drive ainda não foi configurado.":["The Google Drive connector is not set up yet.","El conector de Google Drive aún no está configurado."],"O navegador bloqueou a janela do Google. Permita pop-ups e tente de novo.":["The browser blocked the Google window. Allow pop-ups and try again.","El navegador bloqueó la ventana de Google. Permite ventanas emergentes e inténtalo de nuevo."],"Drive conectado":["Drive connected","Drive conectado"],"Reconectar Drive":["Reconnect Drive","Reconectar Drive"],"Conectar Google Drive":["Connect Google Drive","Conectar Google Drive"],"Suas criações vão para o seu Google Drive":["Your creations go to your Google Drive","Tus creaciones van a tu Google Drive"],"Envie suas criações para o Google Drive":["Send your creations to Google Drive","Envía tus creaciones a Google Drive"],"Pasta “ArkLab AI”":["“ArkLab AI” folder","Carpeta “ArkLab AI”"],"enviados nesta sessão":["sent this session","enviados en esta sesión"],"falharam":["failed","fallaron"],"Conecte uma vez e cada imagem, texto, vídeo e PDF que você criar é salvo sozinho na pasta “ArkLab AI”. Deixe a janela do Google aberta (pode minimizar).":["Connect once and every image, text, video and PDF you create is saved automatically to the “ArkLab AI” folder. Keep the Google window open (you can minimize it).","Conecta una vez y cada imagen, texto, video y PDF que crees se guarda solo en la carpeta “ArkLab AI”. Deja abierta la ventana de Google (puedes minimizarla)."],"Envio automático":["Auto upload","Envío automático"],"na fila para o seu Google Drive":["queued for your Google Drive","en cola para tu Google Drive"]});
+
+try{go(route,!0)}catch(e){}
+}catch(e){console.warn("[ArkLab] v43",e)}})();
+</script>
+
 </body>
 </html>
