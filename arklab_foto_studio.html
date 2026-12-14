@@ -7212,6 +7212,17 @@ try{go(route,!0)}catch(e){}
 </script>
 
 <script id="v46-lang">
+/* v46 — leitura tolerante das respostas da IA: conserta vírgula sobrando, comentários, aspas curvas e chaves sem aspas */
+(function(){try{
+const P=JSON.parse;
+function strip(t){let o="",q=!1,e=!1;for(let i=0;i<t.length;i++){const c=t[i],n=t[i+1];if(q){o+=c;if(e)e=!1;else if(c==="\\")e=!0;else if(c==='"')q=!1;continue}
+ if(c==='"'){q=!0;o+=c;continue}if(c==="/"&&n==="/"){while(i<t.length&&t[i]!=="\n")i++;o+="\n";continue}if(c==="/"&&n==="*"){i+=2;while(i<t.length&&!(t[i]==="*"&&t[i+1]==="/"))i++;i++;continue}o+=c}return o}
+function repair(t){let x=String(t).replace(/```(?:json)?/gi,"").trim();const a=Math.min(...["{","["].map(ch=>{const k=x.indexOf(ch);return k<0?1e9:k}));if(a<1e9){const z=Math.max(x.lastIndexOf("}"),x.lastIndexOf("]"));z>a&&(x=x.slice(a,z+1))}
+ x=x.replace(/[\u201C\u201D\u201E\u201F]/g,'"').replace(/[\u2018\u2019]/g,"'");x=strip(x);
+ x=x.replace(/,\s*([}\]])/g,"$1").replace(/([{,]\s*)([A-Za-z_$][\w$-]*)\s*:/g,'$1"$2":').replace(/:\s*'([^'"\\]*)'/g,':"$1"').replace(/\bNaN\b|\bundefined\b/g,"null");return x}
+JSON.parse=function(t,rv){try{return P.call(JSON,t,rv)}catch(e){if(typeof t!=="string"||!/[{[]/.test(t))throw e;try{return P.call(JSON,repair(t),rv)}catch(e2){throw e}}};
+window.ARK_JSONREPAIR=repair;
+}catch(e){console.warn("[ArkLab] v46 json",e)}})();
 /* v46 — idiomas de conteúdo em todas as ferramentas + quebra de linha para japonês, chinês, tailandês etc. */
 (function(){try{
 const L0=[["Português (BR)","Brazilian Portuguese","pt-BR"],["Inglês","American English","en"],["Espanhol","Latin American Spanish","es"],["Francês","French","fr"],["Italiano","Italian","it"]];
@@ -7497,7 +7508,7 @@ function dgRadarHTML(){const R=DG.radar,M=DG.made;if(!R.length&&!M.length)return
 
 const STEPS=["Nicho","Nome","Monetização","Vídeo","Thumbnail","Publicar"];
 let dgBusy="";
-function dgPage(){const box=pageShell(DGF);if(!box)return;dgOwnerCheck();dgThumbsLoad();dgPage.__s||(dgPage.__s=1,setTimeout(dgSyncCloud,400));const s=DG.step,L=DG.lang;
+function dgPage(){const _m=document.getElementById("main"),_y=_m?_m.scrollTop:0,_wy=window.scrollY||0,_ob=document.querySelector("#main .ark-pg"),_h=_ob?_ob.offsetHeight:0;const box=pageShell(DGF);if(!box)return;dgOwnerCheck();dgThumbsLoad();dgPage.__s||(dgPage.__s=1,setTimeout(dgSyncCloud,400));const s=DG.step,L=DG.lang;
  const stepper=`<div class="ark-steps">${STEPS.map((n,i)=>`<button data-dgstep="${i}" class="${i===s?"on":""} ${dgDone(i)?"done":""}"><i>${dgDone(i)&&i!==s?"✓":i+1}</i>${E(T(n))}</button>`).join("")}</div>`;
  const auto=`<div class="ark-auto"><span style="font-size:26px">⚡</span><div><b>${E(T("Modo automático"))}</b><small>${E(T("O guia escolhe o melhor nicho, nome e ideia, cria o roteiro, as 3 thumbnails, os textos e os 5 cortes, e abre a criação do vídeo. Ligado, ele prepara o próximo vídeo sempre que você abrir o app."))}</small></div><div class="px-sp"></div><label class="ark-chk" style="margin:0;color:#fff"><input type="checkbox" data-dgauto ${DG.auto?"checked":""}> ${E(T("Ligado"))}</label><button class="ark-btn" data-dgrun="auto">▶ ${E(T("Fazer tudo agora"))}</button></div>`;
  let body="";
@@ -7537,7 +7548,7 @@ function dgPage(){const box=pageShell(DGF);if(!box)return;dgOwnerCheck();dgThumb
    <div><b>✂️ ${E(T("5 cortes verticais"))}</b><div class="ark-grid" style="margin-top:8px">${(DG.pub.shorts||[]).map((c,i)=>`<div class="ark-opt"><b>${i+1}. ${E(c.title||"")}</b><p>🎣 ${E(c.hook||"")}</p><div class="ark-acts" style="margin-top:8px"><button class="ark-copy" data-dgshort="${i}">🎬 ${E(T("Criar este corte (9:16)"))}</button></div></div>`).join("")}</div></div>
   </div>
   <div class="ark-acts"><button class="ark-btn" data-dgrun="zip">📦 ${E(T("Baixar pacote para o YouTube"))}</button><a class="ark-btn sec" href="https://studio.youtube.com" target="_blank" rel="noopener">▶ ${E(T("Abrir o YouTube Studio para publicar"))}</a></div>`:""}</div>`;
- box.innerHTML=dgLibHTML()+auto+stepper+body+dgRadarHTML()+(window.ARK_DGFOLDER?ARK_DGFOLDER(DG):"");window.ARK_DGFOLDERFILL&&ARK_DGFOLDERFILL(DG)}
+ box.style.minHeight=_h+"px";box.innerHTML=dgLibHTML()+auto+stepper+body+dgRadarHTML()+(window.ARK_DGFOLDER?ARK_DGFOLDER(DG):"");_m&&(_m.scrollTop=_y);window.scrollTo(0,_wy);requestAnimationFrame(()=>{_m&&(_m.scrollTop=_y);window.scrollTo(0,_wy);box.style.minHeight=""});window.ARK_DGFOLDERFILL&&ARK_DGFOLDERFILL(DG)}
 window.ARK_DG=()=>DG;window.ARK_DGREFRESH=()=>{route==="dark-guide"&&dgPage()};
 function dgDone(i){return i===0?!!DG.niche:i===1?!!DG.name:i===2?!!DG.plan:i===3?!!DG.idea:i===4?DG.thumbs.length>0:!!DG.pub}
 const ctx=()=>`Channel language/audience: ${LNAME[DG.lang]||DG.lang}. Niche: ${DG.niche?DG.niche.name+" — "+(DG.niche.why||""):"(not chosen)"}. Channel name: ${DG.name||"(not chosen)"}.`;
@@ -7964,35 +7975,46 @@ try{lockPaint();go(route,!0)}catch(e){}
  .ark-wtop{max-width:100%;overflow:hidden}.ark-wtop .ark-wbar{overflow-x:auto;scrollbar-width:none}.ark-wtop .ark-wbar::-webkit-scrollbar{display:none}
  .px-fgrid,.px-form,.px-card{min-width:0;max-width:100%}
  .px-cta{position:static!important}
- .ark-wnav{position:static!important}
 }
+
+/* barra Voltar/Próximo no fluxo do formulário (não cobre mais os campos) */
+.ark-wnav{position:static!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
 </style>
 <script id="v46-sync">
 /* v46 — favoritos, canais do Guia Dark e escolhas ficam salvos na nuvem da conta (no link do Gemini o navegador esquece tudo a cada atualização) */
 (function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}};
 const SYNC=k=>k==="ark_favs"||k==="ark_dg"||k.indexOf("ark_dg_lib_")===0||k==="ark_site_cur"||k==="ark_drive_auto";
-const raw=Storage.prototype.setItem,rawRm=Storage.prototype.removeItem;
-let TS={};try{TS=JSON.parse(localStorage.getItem("ark_kvts")||"{}")||{}}catch(e){}
-const saveTS=()=>{try{raw.call(localStorage,"ark_kvts",JSON.stringify(TS))}catch(e){}};
-const Q={};let qt=null,pulled=!1;
-const ctx=async()=>{try{const c=await withTimeout(CLOUD.init(),15e3);return c&&c.db?c:null}catch(e){return null}};
+const ST={ctx:null,pulled:!1,lastPush:0,err:"",kind:""};
+const MEM={};let MUTE=0;
+const L=()=>{try{return window.localStorage}catch(e){return null}};
+const lget=k=>{try{const l=L();if(l){const v=l.getItem(k);if(v!=null)return v}}catch(e){}return k in MEM?MEM[k]:null};
+const lput=(k,v)=>{MUTE=1;try{const l=L();l&&(v==null?l.removeItem(k):l.setItem(k,v))}catch(e){}v==null?delete MEM[k]:MEM[k]=v;MUTE=0};
+let TS={};try{TS=JSON.parse(lget("ark_kvts")||"{}")||{}}catch(e){}
+const saveTS=()=>lput("ark_kvts",JSON.stringify(TS));
+const Q={};let qt=null;
+const ctx=async()=>{try{const c=await withTimeout(CLOUD.init(),15e3);ST.ctx=!!(c&&c.db);return c&&c.db?c:null}catch(e){ST.ctx=!1;ST.err=String(e&&e.message||e);return null}};
 const ref=c=>c.F.doc(c.db,...c.base,"arklab","prefs");
-async function push(){const c=await ctx();if(!c)return;const kv={};Object.keys(Q).forEach(k=>{kv[k]=Q[k];delete Q[k]});if(!Object.keys(kv).length)return;try{await c.F.setDoc(ref(c),{kv,ts:Date.now()},{merge:!0})}catch(e){console.warn("[ArkLab] preferências na nuvem:",e&&e.message)}}
-function queue(k,v){Q[k]={v:v==null?null:String(v),ts:TS[k]};clearTimeout(qt);qt=setTimeout(push,pulled?1200:4000)}
-Storage.prototype.setItem=function(k,v){raw.apply(this,arguments);try{if(this===window.localStorage&&SYNC(String(k))){TS[k]=Date.now();saveTS();queue(k,v)}}catch(e){}};
-Storage.prototype.removeItem=function(k){rawRm.apply(this,arguments);try{if(this===window.localStorage&&SYNC(String(k))){TS[k]=Date.now();saveTS();queue(k,null)}}catch(e){}};
-async function pull(){const c=await ctx();if(!c){pulled=!0;return}let d=null;try{const s=await withTimeout(c.F.getDoc(ref(c)),15e3);d=s&&s.exists()?s.data():null}catch(e){}
+async function push(){const c=await ctx();if(!c){paint();return}const kv={};Object.keys(Q).forEach(k=>{kv[k]=Q[k];delete Q[k]});if(!Object.keys(kv).length)return;
+ try{await c.F.setDoc(ref(c),{kv,ts:Date.now()},{merge:!0});ST.lastPush=Date.now();ST.err=""}catch(e){ST.err=String(e&&e.message||e);console.warn("[ArkLab] preferências na nuvem:",ST.err);Object.assign(Q,kv)}paint()}
+function hook(k,v){if(MUTE)return;k=String(k);if(!SYNC(k))return;TS[k]=Date.now();saveTS();Q[k]={v:v==null?null:String(v),ts:TS[k]};v==null?delete MEM[k]:MEM[k]=String(v);clearTimeout(qt);qt=setTimeout(push,ST.pulled?900:3500)}
+/* liga o gancho no armazenamento real ou no simulado (o Canvas do Gemini usa um próprio) */
+try{const l=L();if(l){if(typeof Storage!=="undefined"&&l instanceof Storage){ST.kind="storage";const rs=Storage.prototype.setItem,rr=Storage.prototype.removeItem;Storage.prototype.setItem=function(k,v){rs.apply(this,arguments);try{this===L()&&hook(k,v)}catch(e){}};Storage.prototype.removeItem=function(k){rr.apply(this,arguments);try{this===L()&&hook(k,null)}catch(e){}}}
+ else{ST.kind="shim";const os=l.setItem.bind(l),or=l.removeItem.bind(l);try{Object.defineProperty(l,"setItem",{value:(k,v)=>{os(k,v);hook(k,v)},configurable:!0,writable:!0})}catch(e){l.setItem=(k,v)=>{os(k,v);hook(k,v)}}try{Object.defineProperty(l,"removeItem",{value:k=>{or(k);hook(k,null)},configurable:!0,writable:!0})}catch(e){l.removeItem=k=>{or(k);hook(k,null)}}}}else ST.kind="none"}catch(e){ST.kind="err:"+e.message}
+async function pull(){const c=await ctx();if(!c){ST.pulled=!0;paint();return}let d=null;try{const s=await withTimeout(c.F.getDoc(ref(c)),15e3);d=s&&s.exists()?s.data():null}catch(e){ST.err=String(e&&e.message||e)}
  const kv=d&&d.kv||{};let changed=0;
- Object.keys(kv).forEach(k=>{const it=kv[k];if(!it||!SYNC(k))return;if((it.ts||0)>(TS[k]||0)){try{it.v==null?rawRm.call(localStorage,k):raw.call(localStorage,k,it.v)}catch(e){}TS[k]=it.ts||Date.now();changed=1}});
- /* o que existe só aqui sobe para a nuvem */
- try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNC(k)&&!kv[k]){TS[k]=TS[k]||Date.now();queue(k,localStorage.getItem(k))}}}catch(e){}
- saveTS();pulled=!0;Object.keys(Q).length&&push();
- if(changed){try{window.ARK_DGRELOAD&&ARK_DGRELOAD()}catch(e){}try{renderSidebar()}catch(e){}try{route==="dark-guide"?window.ARK_DGREFRESH&&ARK_DGREFRESH():route==="home"?(window.arkSoftRefresh?arkSoftRefresh():go("home")):route==="site-builder"?window.ARK_SITE&&ARK_SITE.reload&&ARK_SITE.reload():0}catch(e){}}}
-window.ARK_PREFSYNC={pull,push,TS};
+ Object.keys(kv).forEach(k=>{const it=kv[k];if(!it||!SYNC(k))return;if((it.ts||0)>(TS[k]||0)){lput(k,it.v);TS[k]=it.ts||Date.now();changed=1}});
+ try{const l=L(),keys=[];if(l&&typeof l.length==="number"&&l.key)for(let i=0;i<l.length;i++)keys.push(l.key(i));Object.keys(MEM).forEach(k=>keys.includes(k)||keys.push(k));keys.forEach(k=>{if(k&&SYNC(k)&&!kv[k]){const v=lget(k);if(v!=null){TS[k]=TS[k]||Date.now();Q[k]={v,ts:TS[k]}}}})}catch(e){}
+ saveTS();ST.pulled=!0;Object.keys(Q).length&&push();paint();
+ if(changed){try{window.ARK_DGRELOAD&&ARK_DGRELOAD()}catch(e){}try{renderSidebar()}catch(e){}try{route==="dark-guide"?window.ARK_DGREFRESH&&ARK_DGREFRESH():route==="home"?(window.arkSoftRefresh?arkSoftRefresh():go("home")):route==="site-builder"?window.ARK_SITE&&ARK_SITE.reload&&ARK_SITE.reload():typeof route==="string"&&byId(route)&&go(route)}catch(e){}}}
+/* aviso discreto do estado, embaixo de "Seus favoritos" */
+function paint(){try{const h=document.querySelector("#ark-fav-h p");if(!h)return;let s=h.querySelector(".ark-sync");if(!s){s=document.createElement("span");s.className="ark-sync";h.appendChild(s)}s.textContent=ST.ctx===!1?" · ⚠️ "+T("sem conexão com a nuvem agora"):ST.err?" · ⚠️ "+T("não consegui salvar na nuvem agora"):ST.pulled?" · ☁️ "+T("salvos na sua conta"):""}catch(e){}}
+let pt=null;new MutationObserver(()=>{clearTimeout(pt);pt=setTimeout(paint,200)}).observe(document.documentElement,{childList:!0,subtree:!0});
+window.ARK_PREFSYNC={pull,push,TS,ST};
 const start=()=>setTimeout(pull,300);document.readyState==="complete"?start():addEventListener("load",start);
-/* ao entrar (login), busca de novo: a conta pode ter mudado */
 let lastU="";setInterval(()=>{try{const u=AUTH.session&&(AUTH.session.email||"");if(u&&u!==lastU){lastU=u;pull()}}catch(e){}},3000);
+try{Object.assign(TR,{"sem conexão com a nuvem agora":["no cloud connection right now","sin conexión con la nube ahora"],"não consegui salvar na nuvem agora":["couldn't save to the cloud right now","no pude guardar en la nube ahora"],"salvos na sua conta":["saved in your account","guardados en tu cuenta"]})}catch(e){}
 }catch(e){console.warn("[ArkLab] v46 sincronização",e)}})();
 
 </script>
@@ -8522,7 +8544,7 @@ Object.assign(TR,{"Produto":["Product","Producto"],"Ângulo e ganchos":["Angle a
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v46.0";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v46.1";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
