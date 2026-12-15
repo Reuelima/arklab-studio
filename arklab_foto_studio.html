@@ -3436,7 +3436,7 @@ function ambient(c,s,t,m){const mode=o.amb||"auto";if(mode==="off"||o.look==="ug
   try{caption(t)}catch(e){window.__caperr||(window.__caperr=1,console.warn("[ArkLab] legenda",e))}try{ovText(t)}catch(e){}try{ctaCard(t)}catch(e){}
   if(o.dots&&n>1){x.fillStyle="rgba(255,255,255,.9)";for(let dd=0;dd<n;dd++){x.beginPath();x.arc(W/2+(dd-(n-1)/2)*W*.03,H*.96,dd===k?W*.009:W*.006,0,7);x.fill()}}}
  const audio=o.audio;
- if(o.offline!==!1){try{OFF5=!0;const r5=await encodeOffline({cv,W,H,total,frame,seek:ims.some(v=>v&&v.__vid)?seekVids:null,audio,onProgress:o.onProgress,cancel:o.cancel});if(r5)return r5}catch(e){console.warn("offline encode",e)}finally{OFF5=!1}if(o.cancel&&o.cancel.on)throw new Error(T("Parado."))}
+ if(o.offline!==!1){for(const sw of[0,1]){try{OFF5=!0;const r5=await encodeOffline({cv,W,H,total,frame,seek:ims.some(v=>v&&v.__vid)?seekVids:null,audio,onProgress:o.onProgress,cancel:o.cancel,sw});if(r5)return r5}catch(e){console.warn("offline encode",sw?"(software)":"",e)}finally{OFF5=!1}if(o.cancel&&o.cancel.on)throw new Error(T("Parado."))}console.warn("[ArkLab] exportação rápida indisponível; gravando em tempo real",window.__ARKENC)}
  const vm=audio?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm"];
  const mime=vm.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m));if(!mime)throw new Error(T("Este navegador não consegue gravar vídeo."));
  let vs=cv.captureStream(0),vtr=vs.getVideoTracks()[0];const canReq=!!(vtr&&typeof vtr.requestFrame==="function");if(!canReq){vs=cv.captureStream(30);vtr=vs.getVideoTracks()[0]}const tracks=[vtr];let ac=null,src=null;
@@ -3471,7 +3471,7 @@ function mp4Mux(V,A){const u32=v=>[v>>>24&255,v>>>16&255,v>>>8&255,v&255],u16=v=
  return new Blob([ftyp,moov(offs),mdatH,...Ts.flatMap(T=>T.data)],{type:"video/mp4"})}
 async function encodeOffline(a){if(!window.VideoEncoder||!window.VideoFrame||!window.isSecureContext&&location.protocol!=="file:")return null;
  const {cv,W,H,total,frame,seek,audio,onProgress,cancel}=a,FPS=30;let vcfg=null,acfg=null;
- for(const c of["avc1.640028","avc1.4d0028","avc1.42E028","avc1.42001f"]){const t={hardwareAcceleration:"prefer-hardware",codec:c,width:W,height:H,bitrate:total>300?4e6:total>120?6e6:W*H>1.5e6?12e6:9e6,framerate:FPS,avc:{format:"avc"}};try{if((await VideoEncoder.isConfigSupported(t)).supported){vcfg=t;break}}catch(e){}}
+ HWL:for(const hw of a.sw?["prefer-software","no-preference"]:["prefer-hardware","no-preference","prefer-software"])for(const c of["avc1.640028","avc1.4d0028","avc1.42E028","avc1.42001f"]){const t={hardwareAcceleration:hw,codec:c,width:W,height:H,bitrate:total>300?4e6:total>120?6e6:W*H>1.5e6?12e6:9e6,framerate:FPS,avc:{format:"avc"}};try{if((await VideoEncoder.isConfigSupported(t)).supported){vcfg=t;break HWL}}catch(e){}}window.__ARKENC=vcfg?vcfg.hardwareAcceleration+" "+vcfg.codec:"none";
  if(!vcfg)return null;const R=48000;
  if(audio){if(!window.AudioEncoder||!window.AudioData)return null;for(const c of["mp4a.40.2","opus"]){const t={codec:c,sampleRate:R,numberOfChannels:1,bitrate:c==="opus"?128000:160000};try{if((await AudioEncoder.isConfigSupported(t)).supported){acfg=t;break}}catch(e){}}if(!acfg)return null}
  let err=null,vdesc=null,adesc=null;const vc=[],ac=[];
@@ -9840,7 +9840,7 @@ try{Object.assign(TR,{"Tempo de cada imagem":["Time per image","Tiempo de cada i
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v48.1";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v48.2";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
