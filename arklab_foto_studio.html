@@ -1265,7 +1265,7 @@ function enhance(){document.querySelectorAll(".px-field [data-chips],.px-card [d
  const sel=document.createElement("div");sel.className="px-ssel";g.before(bar);g.after(sel);
  const inp=bar.querySelector("input");let grp=0;
  const apply=()=>{const q=norm(inp.value.trim()),re=PXG[grp][1];let n=0;chips.forEach(c=>{const ok=(!re||re.test(low(c.dataset.val)))&&(!q||norm(c.dataset.val+" "+c.textContent).includes(q));c.hidden=!ok;ok&&n++});empty.hidden=n>0;bar.querySelector(".px-scount b").textContent=n};
- const showSel=()=>{const on=chips.find(c=>c.classList.contains("on"));sel.style.display=on?"":"none";if(!on)return;sel.style.setProperty("--sw",on.style.getPropertyValue("--sw"));sel.innerHTML=`<i></i><span>Selecionado</span><b></b>`;sel.querySelector("b").textContent=on.textContent.trim();if(on.hidden){inp.value="";grp=0;bar.querySelectorAll(".px-stab").forEach((b,k)=>b.classList.toggle("on",!k));apply()}};
+ const showSel=()=>{const on=chips.find(c=>c.classList.contains("on"));const dsp=on?"":"none";sel.style.display!==dsp&&(sel.style.display=dsp);if(!on)return;const sw=on.style.getPropertyValue("--sw"),tx=on.textContent.trim();if(sel.__k===sw+"|"+tx&&sel.querySelector("b"))return;sel.__k=sw+"|"+tx;sel.style.setProperty("--sw",sw);sel.innerHTML=`<i></i><span>Selecionado</span><b></b>`;sel.querySelector("b").textContent=tx;if(on.hidden){inp.value="";grp=0;bar.querySelectorAll(".px-stab").forEach((b,k)=>b.classList.toggle("on",!k));apply()}};
  inp.addEventListener("input",apply);inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const f=chips.find(c=>!c.hidden);f&&f.click()}});
  bar.addEventListener("click",e=>{const b=e.target.closest("[data-pxsg]");if(!b)return;grp=+b.dataset.pxsg;bar.querySelectorAll(".px-stab").forEach(x=>x.classList.toggle("on",x===b));apply();g.scrollTop=0});
  new MutationObserver(showSel).observe(g,{attributes:!0,subtree:!0,attributeFilter:["class"]});showSel()})}
@@ -1734,7 +1734,7 @@ function caps(){try{if(!state||!state.f||!/^(feed-branding|ad-angles|post-organi
   d.innerHTML=`<div style="font-weight:700;font-size:11.5px;color:var(--muted);margin-bottom:4px"><span>Legenda do post</span></div><div style="white-space:pre-wrap">${esc(t)}</div><button class="mini" data-arkcap="${i}" style="margin-top:8px">📋 <span>Copiar legenda</span></button>`;
   const acts=c.querySelector(".acts");acts?acts.before(d):c.appendChild(d)});
  if(!res.querySelector("#ark-capall")&&res.querySelectorAll(".ark-cap").length>1){const b=document.createElement("div");b.id="ark-capall";b.style.cssText="grid-column:1/-1;text-align:right";b.innerHTML='<button class="chip" data-arkcap="all" style="cursor:pointer">📋 <span>Copiar todas as legendas</span></button>';res.prepend(b)}}catch(e){}}
-let ct=null;new MutationObserver(()=>{clearTimeout(ct);ct=setTimeout(caps,150)}).observe(document.body,{childList:!0,subtree:!0});
+let ct=null,ct0=0;new MutationObserver(()=>{clearTimeout(ct);ct0||(ct0=Date.now());if(Date.now()-ct0>600){ct0=0;caps();return}ct=setTimeout(()=>{ct0=0;caps()},150)}).observe(document.body,{childList:!0,subtree:!0});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-arkcap]");if(!b)return;e.preventDefault();const k=b.dataset.arkcap,L=window.__FBCAP||[];
  const t=k==="all"?L.map((x,i)=>x?`#${i+1}\n${x}`:"").filter(Boolean).join("\n\n———\n\n"):L[+k]||"";if(!t)return;navigator.clipboard?.writeText(t).then(()=>toast(I18N.t("Legenda copiada.")),()=>toast(I18N.t("Legenda copiada.")))});
 const _rf3=renderFeature;renderFeature=function(g){const r=_rf3.apply(this,arguments);try{g&&!/^(feed-branding|ad-angles|post-organic|carousel-angles|quick-product-ad|quick-promo)$/.test(g.id)&&state&&state.values&&delete state.values.__copybank;g&&/^(feed-branding|ad-angles|post-organic|carousel-angles|quick-product-ad|quick-promo)$/.test(g.id)&&(window.__FBCAP=null,window.__FBPRE=null)}catch(e){}return r};
@@ -2024,7 +2024,7 @@ async function saveCopies(){try{if(!state||!state.f||!window.__FBPRE||!/^(feed-b
 function cardButtons(){const res=document.getElementById("results");if(!res||!state||!state.f)return;
  res.querySelectorAll('[id^="c"] .acts').forEach(a=>{if(a.querySelector("[data-arkvid]"))return;const dl=a.querySelector("[data-dl]");if(!dl)return;const b=document.createElement("button");b.dataset.arkvid=dl.dataset.dl;b.innerHTML="🎞️ <span>Vídeo semi-animado</span>";a.appendChild(b)});
  if(/carousel/.test(state.f.id)&&!res.querySelector("#ark-carvid")&&res.querySelectorAll('[id^="c"] img').length>1){const d=document.createElement("div");d.id="ark-carvid";d.style.cssText="grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end";d.innerHTML='<button class="chip" data-arkcarvid="1" style="cursor:pointer">🎞️ <span>Vídeo do carrossel (todos os slides)</span></button>';res.prepend(d)}}
-let mt=null;new MutationObserver(()=>{clearTimeout(mt);mt=setTimeout(()=>{saveCopies();cardButtons()},200)}).observe(document.body,{childList:!0,subtree:!0});
+let mt=null,mt0=0;new MutationObserver(()=>{clearTimeout(mt);mt0||(mt0=Date.now());const go=()=>{mt0=0;saveCopies();cardButtons()};if(Date.now()-mt0>800){go();return}mt=setTimeout(go,200)}).observe(document.body,{childList:!0,subtree:!0});
 
 /* ---------- vídeo semi-animado (gravado no navegador) ---------- */
 function linesFrom(cp){if(!cp)return[];const src=(cp.primary||cp.caption||"").replace(/#[\p{L}\d_]+/gu,"").trim();let ls=src.split(/(?<=[.!?…])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>2);ls=ls.filter(s=>s.length<=120).slice(0,4);cp.cta&&!ls.some(s=>s.includes(cp.cta))&&ls.push(cp.cta);return ls}
@@ -7134,7 +7134,7 @@ window.ARK_FAV={list:favs,toggle:toggleFav,used:mostUsed};
 
 const starSel=".px-tc[data-go],.px-qc[data-go],.px-it[data-go],.pxk-it[data-go],.ark-fc[data-go]";
 function decorate(){const F=new Set(favs());document.querySelectorAll(starSel).forEach(el=>{const id=el.dataset.go;if(!id||!byId(id))return;let s=el.querySelector(":scope > .ark-star");if(!s){s=document.createElement("span");s.className="ark-star";s.dataset.fav=id;s.setAttribute("role","button");el.appendChild(s)}const on=F.has(id);if(s.classList.contains("on")!==on||!s.textContent){s.classList.toggle("on",on);s.textContent=on?"★":"☆";s.title=T(on?"Tirar dos favoritos":"Favoritar")}});
- const fh=document.querySelector("#main .px-fhead");if(fh&&typeof route==="string"&&byId(route)){let b=fh.querySelector(".ark-favbtn");if(!b){b=document.createElement("button");b.className="ark-favbtn";b.dataset.fav=route;(fh.querySelector(".px-meta")||fh.lastElementChild||fh).after(b)}const on=F.has(route);b.dataset.fav=route;b.classList.toggle("on",on);b.textContent=on?"★ "+T("Nos favoritos"):"☆ "+T("Favoritar ferramenta")}}
+ const fh=document.querySelector("#main .px-fhead");if(fh&&typeof route==="string"&&byId(route)){let b=fh.querySelector(".ark-favbtn");if(!b){b=document.createElement("button");b.className="ark-favbtn";b.dataset.fav=route;(fh.querySelector(".px-meta")||fh.lastElementChild||fh).after(b)}const on=F.has(route);b.dataset.fav=route;b.classList.toggle("on",on);{const tx=on?"★ "+T("Nos favoritos"):"☆ "+T("Favoritar ferramenta");b.textContent!==tx&&(b.textContent=tx)}}}
 window.addEventListener("click",e=>{const s=e.target.closest&&e.target.closest("[data-fav]");if(!s)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();toggleFav(s.dataset.fav)},!0);
 
 function favCard(f){return`<button class="ark-fc" data-go="${f.id}"><span class="px-tile" style="--t:${tile(f)}">${f.icon}</span><div><b>${E(f.name)}</b><small>${E((CATEGORIES.find(c=>c.id===f.cat)||{}).name||"")}</small></div></button>`}
@@ -7324,7 +7324,7 @@ window.ARKWRAP=function(x,text,maxW,mode){const out=[],str=String(text==null?"":
 
 /* chips de idioma: mostra os principais e um botão "+ idiomas" */
 const MAIN=5;
-function tidy(){document.querySelectorAll('.chips[data-chips="lang"]:not(.ark-lc),.chips[data-chips="lang"].ark-lc:not(.ark-all)').forEach(g=>{const cs=[...g.querySelectorAll(".chip:not(.ark-more)")];if(cs.length<=MAIN+1)return;g.classList.add("ark-lc");cs.forEach((c,i)=>c.classList.toggle("ark-x",i>=MAIN&&!c.classList.contains("on")));
+function tidy(){document.querySelectorAll('.chips[data-chips="lang"]:not(.ark-lc),.chips[data-chips="lang"].ark-lc:not(.ark-all)').forEach(g=>{const cs=[...g.querySelectorAll(".chip:not(.ark-more)")];if(cs.length<=MAIN+1)return;g.classList.contains("ark-lc")||g.classList.add("ark-lc");cs.forEach((c,i)=>c.classList.toggle("ark-x",i>=MAIN&&!c.classList.contains("on")));
   if(!g.querySelector(".ark-more")){const b=document.createElement("button");b.type="button";b.className="chip ark-more";b.textContent="🌍 +"+(cs.length-MAIN)+" "+(I18N.t?I18N.t("idiomas"):"idiomas");g.appendChild(b)}})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".chip.ark-more");if(!b)return;e.preventDefault();e.stopPropagation();const g=b.parentNode;g.classList.add("ark-all");b.remove()},!0);
 let tt=null;new MutationObserver(()=>{clearTimeout(tt);tt=setTimeout(tidy,60)}).observe(document.documentElement,{childList:!0,subtree:!0});
@@ -9780,7 +9780,7 @@ window.ARK_PERM={PM,load,mount};
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v47.9.6";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v47.9.7";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
