@@ -1826,7 +1826,7 @@ const AD_FORMATS={"Automático (formatos orgânicos variados)":"",
  "Notícia":"looks like a screenshot of an online news article: outlet bar, big headline, photo and lead paragraph; FICTIONAL outlet name only, never real outlets or logos",
  "Conversa de WhatsApp":"looks like a smartphone chat screenshot where the copy appears as messages between two people (generic chat app look, no app logos)",
  "Tweet / Post do X":"looks like a screenshot of a viral text post on a micro-blogging social network (avatar, name, handle, text, engagement counters) — generic, no platform logos",
- "Contraste lado a lado":"a split-screen contrast: left side vs right side with short labels",
+ "Contraste lado a lado":"a split-screen contrast: left side vs right side, each side with a short caption written in the art language that describes that side (never field names)",
  "Escolha seu lado":"two options side by side asking the viewer to pick a side",
  "Caixinha de perguntas":"an Instagram-story frame with a question sticker box (a follower's question) and the answer text below",
  "Change my mind":"a person sitting at an outdoor table with a sign showing a bold opinion and the text 'change my mind' in the art language",
@@ -1838,7 +1838,7 @@ const AD_FORMATS={"Automático (formatos orgânicos variados)":"",
  "Entrevista na rua":"a street-interview frame with a handheld microphone and subtitle box",
  "Diálogo":"two people talking, conversation frame with subtitle boxes",
  "Em movimento":"candid in-motion frame (walking, driving or doing an activity) with subtitle box",
- "Texto desfocado → nítido":"top half: the same ad text blurred; bottom half: sharp white text on black with hook, promise, proof, objection and call to action"};
+ "Texto desfocado → nítido":"top half: the same ad text blurred; bottom half: sharp white text on black with the ad copy (the actual sentences only — never write the words hook, promise, proof, objection or call to action)"};
 const ORG_FORMATS={"Automático (formatos variados)":"",
  "Dica / Educativo":"an educational tip post with a clear title and a few short lines",
  "Lista (erros, passos, motivos)":"a numbered list post (e.g. 3 mistakes, 5 steps)",
@@ -2013,7 +2013,7 @@ if(!CATEGORIES.some(c=>c.id==="posts-ads")){NEW.forEach(f=>{ALL.some(x=>x.id===f
 (()=>{const f=FEED;if(f&&!f.__v22){f.__v22=!0;insertBefore(f,"bias",[cangle("Ângulo da copy (78 ângulos — opcional)")]);const a=f.inputs.find(i=>i.key==="cangle");a&&(a.options=["Nenhum (usar só o viés)",...ANG_OPTS]);
  const pc=f.precompute;f.precompute=async(v,n)=>{let v2=v;if(v.cangle&&!v.cangle.startsWith("Nenhum")){const as=pickAngles(v.cangle,n);v2={...v,desc:(v.desc?v.desc+" ":"")+`COPY ANGLES per variation (${ANGLE_RULE}): `+as.map((x,k)=>`variation ${k+1} = ${angleText(x)}`).join(" || ")}}
   const o=await pc(v2,n);window.__FBPRE=(o||[]).map(p=>({kind:"feed",angle:"",headline:p.headline||"",sub:p.sub||"",cta:p.cta||"",caption:p.caption||"",primary:p.caption||""}));return o}}
- const c=byId("carousel");if(c&&!c.__v22){c.__v22=!0;insertBefore(c,"style",[cangle(),structure()]);const p=c.prompt;c.prompt=v=>{let s=p(v);if(v.cangle){const a=pickAngles(v.cangle,1)[0];s+=` COPY ANGLE for the WHOLE carousel (${ANGLE_RULE}): ${angleText(a)}.${v.structure&&!v.structure.startsWith("Automático")?` INVISIBLE STRUCTURE across the slides (cover = hook, middle = body blocks, last = CTA): ${v.structure}.`:""}`}return s}}})();
+ const c=byId("carousel");if(c&&!c.__v22){c.__v22=!0;insertBefore(c,"style",[cangle(),structure()]);const p=c.prompt;c.prompt=v=>{let s=p(v);if(v.cangle){const a=pickAngles(v.cangle,1)[0];s+=` COPY ANGLE for the WHOLE carousel (guidance only — never write the angle name, field names, labels or bracketed placeholders on the slides): ${a.exp}.${v.structure&&!v.structure.startsWith("Automático")?` INVISIBLE STRUCTURE across the slides (cover = hook, middle = body blocks, last = CTA): ${v.structure}.`:""}`}return s}}})();
 
 /* ---------- salva copy + legenda em Minhas criações ---------- */
 const SAVED=new Set();
@@ -6781,12 +6781,13 @@ window.ARK_V412={CDB,drRules,vsRun};
 <script id="v413">
 /* v41.3 — limpa a copy que vai para dentro da arte (sem rótulos como "main headline:" e sem aspas quebradas) */
 (function(){
-const LBL=/^(?:main\s+headline|main\s+title|headline|sub-?headline|secondary(?:\s+(?:line|text))?|sub(?:title)?|cta(?:\s+button)?|call[\s-]to[\s-]action|button|t[ií]tulo(?:\s+principal)?|manchete|linha\s*(?:2|secund[aá]ria)|texto\s+secund[aá]rio|subt[ií]tulo|chamada|bot[aã]o|titular|l[ií]nea\s+secundaria|texto\s+del\s+bot[oó]n)\s*(?:\d+\s*)?[:：–—-]\s*/i;
+const LBL=/^(?:product(?:\s+name)?|produto|producto|nome\s+do\s+produto|price|pre[cç]o|precio|why|reason(?:\s+why)?|por\s*qu[eê]|porqu[eê]|angle|[aâ]ngulo|hook|gancho|variation|varia[cç][aã]o|main\s+headline|main\s+title|headline|sub-?headline|secondary(?:\s+(?:line|text))?|sub(?:title)?|cta(?:\s+button)?|call[\s-]to[\s-]action|button|t[ií]tulo(?:\s+principal)?|manchete|linha\s*(?:2|secund[aá]ria)|texto\s+secund[aá]rio|subt[ií]tulo|chamada|bot[aã]o|titular|l[ií]nea\s+secundaria|texto\s+del\s+bot[oó]n)\s*(?:\d+\s*)?[:：–—-]\s*/i;
 const MID=/\s*[.;,]?\s*["“”']?\s*(?:secondary\s+(?:line|text)|sub-?headline|subtitle|cta(?:\s+button)?(?:\s+text)?|call[\s-]to[\s-]action|linha\s*2|linha\s+secund[aá]ria|texto\s+secund[aá]rio|subt[ií]tulo|l[ií]nea\s+secundaria)\s*[:：]\s*[\s\S]*$/i;
 function ARKQ(s){
  s=String(s==null?"":s).replace(/[\r\n\t]+/g," ").replace(/\s{2,}/g," ").trim();
  for(let k=0;k<4;k++){const t=s.replace(/^["“”'‘’«»\s]+(?=\S)/,m=>/["“”«»]/.test(m)?"":m).replace(LBL,"");if(t===s)break;s=t.trim()}
  s=s.replace(MID,"").trim();
+ s=s.replace(/\s*[|•·]\s*(?:product|produto|price|pre[cç]o|why|reason(?:\s+why)?|por\s*qu[eê]|porqu[eê]|angle|[aâ]ngulo|structure|estrutura|bias|vi[eé]s|hook|gancho)\s*[:：][^|•·]*/gi,"").replace(/\s*[.;,–—-]?\s*\b(?:why|reason\s+why|porqu[eê]|price|angle|[aâ]ngulo|structure|bias)\s*[:：][\s\S]*$/i,"").replace(/\[[^\]]{1,40}\]/g,"").replace(/\s{2,}/g," ").trim();
  s=s.replace(/'{2,}|"{2,}/g,'"');
  /* aspas que embrulham o texto inteiro */
  for(let k=0;k<3;k++){const m=s.match(/^["“”'‘’«»](.*)["“”'‘’«»]$/);if(!m||/["“”'‘’«»]/.test(m[1].replace(/\b'\b/g,"")))break;s=m[1].trim()}
@@ -6797,7 +6798,7 @@ function ARKQ(s){
  if(op>cl)s=s.replace(/“(?![^“]*”)/,""); else if(cl>op)s=s.replace(/”(?=[^”]*$)/,"");
  return s.replace(/\s{2,}/g," ").trim()}
 window.ARKQ=ARKQ;
-window.ARKQC=function(o){if(o&&typeof o==="object")["headline","sub","cta","title","body"].forEach(k=>{if(typeof o[k]==="string"&&o[k])o[k]=ARKQ(o[k])});return o};
+window.ARKQC=function(o){if(o&&typeof o==="object")["headline","sub","cta","title","body"].forEach(k=>{let x=o[k];if(x&&typeof x==="object")x=Array.isArray(x)?x.filter(y=>typeof y==="string").join(" "):(x.text||x.headline||x.title||x.value||Object.values(x).find(y=>typeof y==="string")||"");if(typeof x==="string"&&x)o[k]=ARKQ(x);else if(x!==o[k])o[k]=""});return o};
 })();
 </script>
 <script id="v415-cloud">
@@ -7372,7 +7373,7 @@ const M=["January","February","March","April","May","June","July","August","Sept
 window.ARK_TODAY=()=>{const d=new Date();return{y:d.getFullYear(),s:`${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear()}`}};
 window.ARK_DATEFIX=function(body,method){try{if(!body||typeof body!=="object")return body;const gc=JSON.stringify(body.generationConfig||{});if(/AUDIO/.test(gc))return body;
  const D=ARK_TODAY(),Y=D.y,img=/IMAGE/.test(gc);
- const tx=img?`\n\nDATE RULE: today is ${D.s}; the current year is ${Y}. If the image shows any year or date (offers, events, campaigns, calendars, seasons), use ${Y} (or a later year only when the text is clearly about the future). Never write 2023, 2024 or 2025 as the current year. Do not add a date or year that was not asked for.`
+ const tx=img?`\n\nDATE RULE: today is ${D.s}; the current year is ${Y}. If the image shows any year or date (offers, events, campaigns, calendars, seasons), use ${Y} (or a later year only when the text is clearly about the future). Never write 2023, 2024 or 2025 as the current year. Do not add a date or year that was not asked for.\nLABEL RULE: never draw prompt words or field names as text on the image (for example Product, Price, Why, Reason, Headline, Hook, CTA, Angle, Structure, Bias, Variation, or their translations used as labels) and never draw square-bracket placeholders; write only the real copy.`
   :`Today is ${D.s}; the current year is ${Y}. Use ${Y} as "this year" in every date, year, season, campaign, trend or "current" reference you write (and ${Y+1} for "next year"). Never present 2023, 2024 or 2025 as the current year.`;
  if(method==="predict"&&Array.isArray(body.instances)){const b={...body,instances:body.instances.map(i=>i&&typeof i.prompt==="string"&&!i.prompt.includes("DATE RULE")?{...i,prompt:i.prompt+tx}:i)};return b}
  if(method!=="generateContent"||!Array.isArray(body.contents)||!body.contents.length)return body;
@@ -9779,7 +9780,7 @@ window.ARK_PERM={PM,load,mount};
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v47.9.5";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v47.9.6";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
