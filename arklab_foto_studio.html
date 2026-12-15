@@ -3540,7 +3540,7 @@ async function openVideo(mode,id,btn){loadFonts();const pf=prefs(),items=await D
  let vplan=its.map(it=>it.vplan||null),kindSel=pf.kind&&pf.kindSticky?pf.kind:Object.keys(KINDS)[0];
  const opt=(arr,sel,lab)=>arr.map(v=>`<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(lab?lab(v):T(v))}</option>`).join("");
  const vopts=sel=>vOpts5(sel),vopts0=sel=>`<optgroup label="${esc(T("Femininas"))}">${VO.filter(v=>v[1]==="F").map(v=>`<option value="${v[0]}" ${v[0]===sel?"selected":""}>${esc(v[0]+" — "+T(v[2]))}</option>`).join("")}</optgroup><optgroup label="${esc(T("Masculinas"))}">${VO.filter(v=>v[1]==="M").map(v=>`<option value="${v[0]}" ${v[0]===sel?"selected":""}>${esc(v[0]+" — "+T(v[2]))}</option>`).join("")}</optgroup>`;
- const keepSel=feat&&/^(supermarket|pharmacy|retail-premium)$/.test(feat.id)&&mode!=="broll"&&mode!=="seq"?KEEP5[2]:mode!=="broll"&&mode!=="seq"&&pf.keep&&KEEP5.includes(pf.keep)?pf.keep:KEEP5[0];
+ const TXTART=mode==="car"||mode==="one"&&!!feat&&(FEED_RX.test(feat.id)||/carousel|^ad-|post|feed|banner|flyer|story/.test(feat.id)||feat.cat==="posts-ads");const keepSel=feat&&/^(supermarket|pharmacy|retail-premium)$/.test(feat.id)&&mode!=="broll"&&mode!=="seq"?KEEP5[2]:TXTART?(pf.keepArt&&KEEP5.includes(pf.keepArt)?pf.keepArt:KEEP5[1]):mode!=="broll"&&mode!=="seq"&&pf.keep&&KEEP5.includes(pf.keep)?pf.keep:KEEP5[0];
  const trSel=pf.trans||"auto",capSel=keepLvl(keepSel)?NONE:pf.cap||(CAPS[0]&&CAPS[0].name)||NONE;
  const bgd=document.createElement("div");bgd.className="arkv-bg";bgd.innerHTML=`<div class="arkv arkv5" role="dialog">
  <button class="arkv-x" data-x="1" title="${esc(T("Fechar"))}">✕</button><button class="arkv-new" data-new5="1" title="${esc(T("Apaga o roteiro e o vídeo gerado e começa de novo com as mesmas imagens"))}">🆕 <span>${esc(T("Começar do zero"))}</span></button>
@@ -3685,7 +3685,7 @@ Match the mood, energy and genre that was requested; keep it suitable as backgro
   ["#v5-cam","#v5-fit","#v5-amb","#v5-d3"].forEach(s=>{const e=$q(s);e&&(e.disabled=lv>0)});["#v5-fx","#v5-mot","#v5-mcol","#v5-mint"].forEach(s=>{const e=$q(s);e&&(e.disabled=lv===1)});
   if(lv>0){$q("#v5-ovl")&&($q("#v5-ovl").checked=!1);$q("#v5-copy")&&($q("#v5-copy").checked=!1)}
   if(apply&&lv>0){cap=NONE;bgd.querySelectorAll("[data-cap5]").forEach(x=>x.classList.toggle("on",x.dataset.cap5===NONE));if(multi&&(tr==="auto"||tr==="glide")){tr="slide_left";bgd.querySelectorAll("[data-tr]").forEach(x=>x.classList.toggle("on",x.dataset.tr===tr))}}}
- if($q("#v5-keep")){keepUI(!0);$q("#v5-keep").onchange=()=>{keepUI(!0);savePrefs({keep:$q("#v5-keep").value})};$q("#v5-pfx").onchange=()=>savePrefs({pfx:$q("#v5-pfx").value});
+ if($q("#v5-keep")){keepUI(!0);$q("#v5-keep").onchange=()=>{keepUI(!0);savePrefs(TXTART?{keepArt:$q("#v5-keep").value}:{keep:$q("#v5-keep").value})};$q("#v5-pfx").onchange=()=>savePrefs({pfx:$q("#v5-pfx").value});
   $q("#v5-copy")&&$q("#v5-copy").addEventListener("change",()=>{if($q("#v5-copy").checked&&keepLvl($q("#v5-keep").value)){$q("#v5-keep").value=KEEP5[0];keepUI(!1)}})}
  async function prepSigns(g){st(T("A IA está encontrando os letreiros e preços da arte…"));const out=[];await pool(srcs.map((s,i)=>async()=>{out[i]=await scanSigns(s).catch(()=>[])}),2);
   const pick=PFX5[g.pfx]||"auto";out.forEach(L=>L&&L.length&&sgAssign(L,pick));if(!out.some(L=>L&&L.length))toast(T("Não encontrei letreiros na arte; o vídeo sai com a arte parada."));return out}
@@ -9780,7 +9780,7 @@ window.ARK_PERM={PM,load,mount};
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v47.9.7";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v47.9.8";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
