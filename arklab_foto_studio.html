@@ -8217,6 +8217,12 @@ try{lockPaint();go(route,!0)}catch(e){}
 .pm-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 @media(max-width:600px){.pm-row{grid-template-columns:1fr auto}.pm-row>.mini{grid-column:1/-1}}
 
+/* v47.9.9: abas da biblioteca rolam de lado (não esticam a tela) e nada estica o painel principal na horizontal */
+#main .px-tabs{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%;min-width:0}
+#main .px-tabs>*{flex:0 0 auto}
+#main{overflow-x:hidden}
+#main .px-wrap,#main .px-lib{min-width:0;max-width:100%}
+
 </style>
 <script id="v46-sync">
 /* v46 — favoritos, canais do Guia Dark e escolhas ficam salvos na nuvem da conta (no link do Gemini o navegador esquece tudo a cada atualização) */
@@ -9780,7 +9786,7 @@ window.ARK_PERM={PM,load,mount};
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v47.9.8";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v47.9.9";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
