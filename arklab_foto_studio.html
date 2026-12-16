@@ -533,7 +533,7 @@ function pxTop(crumb){return`<div class="px-top">
 function renderSidebar(){const sb=$("#sb");if(!sb)return;const keep=sb.scrollTop,q=filter.toLowerCase().trim(),nav=(r,ic,l)=>`<button class="px-nav ${route===r?"on":""}" data-go="${r}"><span class="px-ni">${ic}</span>${l}</button>`,cats=CATEGORIES.map((c,ci)=>{const fs=c.features.filter(f=>!q||(f.name+" "+I18N.t(f.name)+" "+(f.desc||"")+" "+I18N.t(f.desc||"")).toLowerCase().includes(q));return fs.length?`<div class="px-cat ${q||PX.open.has(c.id)?"open":""}" id="pxc-${c.id}"><button class="px-cat-h" data-pxcat="${c.id}"><span class="px-ni" style="--t:${pxTile(ci)}">${c.icon}</span><span>${esc(c.name)}</span><span class="px-chev">▶</span></button>
     <div class="px-cat-items">${fs.map(f=>`<button class="px-it ${route===f.id?"on":""}" data-go="${f.id}"><span>${f.icon}</span><span>${esc(f.name)}</span>${f.badge?`<span class="px-new">${esc(f.badge)}</span>`:""}</button>`).join("")}</div></div>`:""}).join(""),name=pxUser();
   sb.innerHTML=`
-  <div class="px-brand"><div class="px-logo">A</div><div><b>${esc(CONFIG.appName)}</b><small>${ALL.length} ferramentas de IA</small></div></div>
+  <div class="px-brand"><div class="px-logo">A</div><div><b>${esc(CONFIG.appName)}</b><small>${(window.ARK_NTOOLS?ARK_NTOOLS():ALL.length)} ferramentas de IA</small></div></div>
   <input id="search" placeholder="🔎 Buscar ferramenta..." value="${esc(filter)}" autocomplete="off">
   ${nav("home","🏠","Início")}${nav("history","🕘","Minhas criações")}${nav("guide","📘","Guia rápido")}
   ${CONFIG.authUrl&&isAdminUser()?'<button class="px-nav" data-act="admin-open"><span class="px-ni">🔐</span>Painel do Administrador</button>':""}
@@ -554,13 +554,13 @@ async function renderHome(){renderSidebar();const prev=$("#chat-input")?.value||
   sugs=["Quero criar um e-book PLR de receitas fit para vender","Crie um planner de mudança de hábitos de 30 dias","Quero um livro infantil ilustrado para vender na Amazon","Crie um guia passo a passo de crochê para iniciantes"],
   msgs=chatHistory.map(m=>{const t=m.parts.map(p=>p.text||"").join("");return m.role==="user"?`<div class="msg me">${esc(t)}</div>`:`<div class="msg bot">${md(t)}${pxToolBtns(pxMentions(t))}</div>`}).join("");
   $("#main").innerHTML=`<div class="px-wrap">${pxTop("<b>Início</b>")}
-  <section class="px-hero"><span class="px-pill">✨ ${ALL.length} ferramentas de IA</span><h1>O que vamos criar hoje${first?`, ${esc(first)}`:""}?</h1><p>E-books PLR, planners, crochê, livros infantis, mangás, fotos de produto, UGC e posts. Pergunte ao assistente ou escolha uma ferramenta.</p>
+  <section class="px-hero"><span class="px-pill">✨ ${(window.ARK_NTOOLS?ARK_NTOOLS():ALL.length)} ferramentas de IA</span><h1>O que vamos criar hoje${first?`, ${esc(first)}`:""}?</h1><p>E-books PLR, planners, crochê, livros infantis, mangás, fotos de produto, UGC e posts. Pergunte ao assistente ou escolha uma ferramenta.</p>
    <div class="chat" id="chat">${msgs}</div>
    <div class="px-ask"><input id="chat-input" placeholder="Ex.: quero criar um e-book PLR de receitas ou planner de hábitos" autocomplete="off" value="${esc(prev)}"><button data-act="chat">Perguntar</button></div>
    <div class="px-sugs">${sugs.map(s=>`<button class="px-sug" data-pxsug="${esc(s)}">${esc(s)}</button>`).join("")}</div></section>
   <div class="px-sec-h"><div><h2>Comece por aqui</h2><p>As ferramentas mais usadas</p></div></div>
   <div class="px-quick">${quick.map(f=>`<button class="px-qc" data-go="${f.id}"><span class="px-go">↗</span><span class="px-tile" style="--t:${pxTileFor(f)}">${f.icon}</span><div><b>${esc(f.name)}</b><p>${esc(f.desc||"")}</p></div></button>`).join("")}</div>
-  <div class="px-sec-h"><div><h2>Todas as ferramentas</h2><p>${ALL.length} ferramentas organizadas por categoria</p></div><input id="px-libq" class="px-libq" placeholder="🔎 Buscar ferramenta" value="${esc(PX.libQ)}" autocomplete="off"></div>
+  <div class="px-sec-h"><div><h2>Todas as ferramentas</h2><p>${(window.ARK_NTOOLS?ARK_NTOOLS():ALL.length)} ferramentas organizadas por categoria</p></div><input id="px-libq" class="px-libq" placeholder="🔎 Buscar ferramenta" value="${esc(PX.libQ)}" autocomplete="off"></div>
   <div id="px-lib">${pxLibHTML()}</div></div>`;const ch=$("#chat");ch&&(ch.scrollTop=ch.scrollHeight)}
 
 /* ---------------- FORMULÁRIO DAS FERRAMENTAS ---------------- */
@@ -7459,6 +7459,8 @@ function show(){if(document.getElementById("ark-chrome"))return;const d=document
  new MutationObserver(()=>{if(!document.getElementById("ark-chrome"))show();else if(document.body.lastElementChild!==document.getElementById("ark-chrome"))document.body.appendChild(document.getElementById("ark-chrome"))}).observe(document.body,{childList:!0})}
 document.body?show():document.addEventListener("DOMContentLoaded",show);
 }catch(e){console.warn("[ArkLab] navegador",e)}})();
+/* v48.6.1 — número real de ferramentas (as que aparecem no menu) */
+window.ARK_NTOOLS=function(){try{const H=new Set(window.ARK_HIDDEN||[]);return[...new Set(ALL.map(f=>f.id))].filter(i=>!H.has(i)).length}catch(e){return 0}};
 
 </script>
 <style id="v44-css">
@@ -7637,7 +7639,7 @@ const GOALS=[["dark-guide","🌑","Canal Dark do zero","Nicho, nome, vídeos e p
 function goalsHTML(){return`<div class="px-sec-h" id="ark-goals-h"><div><h2>${E(T("O que você quer criar?"))}</h2><p>${E(T("Escolha o objetivo e siga o passo a passo"))}</p></div></div><div class="ark-goals" id="ark-goals">${GOALS.filter(g=>byId(g[0])).map(g=>`<button class="ark-goal" data-go="${g[0]}" style="--g:${g[4]}">${g[5]?`<span class="gn">${E(T("NOVO"))}</span>`:""}<span class="gi">${g[1]}</span><span><b>${E(T(g[2]))}</b><small>${E(T(g[3]))}</small></span><span class="ga">↗</span></button>`).join("")}</div>`}
 function homeV44(){if(route!=="home")return;const w=document.querySelector("#main .px-wrap");if(!w)return;const hero=w.querySelector(".px-hero");if(!hero)return;
  if(!hero.querySelector(".ark-hero-as")&&byId("assistant")){const b=document.createElement("button");b.className="ark-hero-as";b.dataset.go="assistant";b.innerHTML="💬 "+E(T("Abrir o Assistente Criador (ele cria por você)"));(hero.querySelector(".px-ask")||hero).after(b)}
- if(!hero.querySelector(".ark-stats")){const st=document.createElement("div");st.className="ark-stats";st.innerHTML=`<span><i>⚡</i>${E(ALL.length+" "+T("ferramentas de IA"))}</span><span><i>🌎</i>PT · EN · ES</span><span><i>☁️</i>${E(T("Salva no seu Google Drive"))}</span><span><i>🔒</i>${E(T("Suas criações ficam com você"))}</span>`;(hero.querySelector(".ark-hero-as")||hero).after(st);const pill=hero.querySelector(".px-pill");pill&&pill.remove()}
+ if(!hero.querySelector(".ark-stats")){const st=document.createElement("div");st.className="ark-stats";st.innerHTML=`<span><i>⚡</i>${E((window.ARK_NTOOLS?ARK_NTOOLS():ALL.length)+" "+T("ferramentas de IA"))}</span><span><i>🌎</i>PT · EN · ES</span><span><i>☁️</i>${E(T("Salva no seu Google Drive"))}</span><span><i>🔒</i>${E(T("Suas criações ficam com você"))}</span>`;(hero.querySelector(".ark-hero-as")||hero).after(st);const pill=hero.querySelector(".px-pill");pill&&pill.remove()}
  const h1=hero.querySelector("h1");if(h1&&!h1.querySelector(".ark-hl")){const m=h1.innerHTML.match(/^(.*?)(,\s*[^?]+)(\?)$/);m&&(h1.innerHTML=`${m[1]}<span class="ark-hl">${m[2]}</span>${m[3]}`)}
  if(!document.getElementById("ark-goals")){hero.insertAdjacentHTML("afterend",goalsHTML())}}
 const _rh=renderHome;renderHome=function(){const r=_rh.apply(this,arguments);try{homeV44();setTimeout(homeV44,80)}catch(e){console.warn("[ArkLab] v44 home",e)}return r};
@@ -8702,7 +8704,7 @@ const GROUPS={"activity-book":{name:"Colorir, Atividades & Escolinha",icon:"🧩
  "kids-book":{types:["Livro Infantil Ilustrado","História Animada (Cartoon)","Livro de Ilustrações (Art Book)","Pré-escolar (3–5 anos)"]}};
 function compact(){try{const cat=CATEGORIES.find(c=>c.id==="ebooks");if(!cat||cat.__v486)return;cat.__v486=1;const all=(()=>{try{return ALL}catch(e){return[]}})();
  Object.entries(GROUPS).forEach(([id,g])=>{const fs=[cat.features.find(f=>f.id===id),...all.filter(f=>f.id===id)].filter(Boolean);fs.forEach(f=>{g.name&&(f.name=g.name);g.icon&&(f.icon=g.icon);g.desc&&(f.desc=g.desc);const ty=(f.inputs||[]).find(i=>i.key==="type");if(ty&&g.types){const ok=g.types.filter(t=>EBT()[t]);ok.length&&(ty.options=ok)}});
-  (g.absorb||[]).forEach(a=>{const k=cat.features.findIndex(f=>f.id===a);k>=0&&cat.features.splice(k,1)})});
+  (g.absorb||[]).forEach(a=>{(window.ARK_HIDDEN=window.ARK_HIDDEN||[]).includes(a)||ARK_HIDDEN.push(a);const k=cat.features.findIndex(f=>f.id===a);k>=0&&cat.features.splice(k,1)})});
  const ix=cat.features.findIndex(f=>f.id==="prompt-ebook");if(ix>0){const [pe]=cat.features.splice(ix,1);cat.features.unshift(pe)}}catch(e){console.warn("[ArkLab] menu de e-books",e)}}
 compact();
 let mt=null;new MutationObserver(()=>{clearTimeout(mt);mt=setTimeout(mountModels,140)}).observe(document.body,{childList:!0,subtree:!0});
@@ -10021,7 +10023,7 @@ try{Object.assign(TR,{"Fotos do produto":["Product photos","Fotos del producto"]
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v48.6";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v48.6.1";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
