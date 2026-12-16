@@ -1,0 +1,18 @@
+{
+  "name": "ArkLab AI",
+  "short_name": "ArkLab AI",
+  "description": "Estúdio de criação com IA: fotos, vídeos, anúncios, e-books, sites e micro apps.",
+  "id": "/arklab-studio/",
+  "start_url": "/arklab-studio/?app=1",
+  "scope": "/arklab-studio/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d0b1f",
+  "theme_color": "#5b21b6",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
