@@ -2390,7 +2390,7 @@ async function render(o){const ims=await Promise.all(o.srcs.map(loadImg)),fmt=o.
  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
  const fitBox=im=>{if(!reel&&!sq)return{x:0,y:0,w:W,h:H};const r=im.naturalWidth/im.naturalHeight;if(sq)return r>=1?{x:0,y:Math.round((H-W/r)/2),w:W,h:Math.round(W/r)}:{x:Math.round((W-H*r)/2),y:0,w:Math.round(H*r),h:H};const h=Math.round(W/r);return{x:0,y:Math.round((H-h)*.38),w:W,h}};
  const boxes=ims.map(fitBox),blurs=(reel||sq)?ims.map(im=>{const c=document.createElement("canvas");c.width=Math.round(W/4);c.height=Math.round(H/4);const g=c.getContext("2d");g.filter="blur(12px) brightness(.5)";const s=Math.max(c.width/im.naturalWidth,c.height/im.naturalHeight);g.drawImage(im,(c.width-im.naturalWidth*s)/2,(c.height-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);return c}):null;
- const P=o.plan,cap=o.cap,n=P.scenes.length,TRD=.6,total=P.total+(o.cta?1.2:0);const fs=Math.round((reel?W*.066:sq?W*.062:Math.min(W*.062,H*.085))*(cap?cap.size:1));
+ const P=o.plan,cap=o.cap&&window.ARK_CAPX?ARK_CAPX(o.cap):o.cap,n=P.scenes.length,TRD=.6,total=P.total+(o.cta?1.2:0);const fs=Math.round((reel?W*.066:sq?W*.062:Math.min(W*.062,H*.085))*(cap?cap.size:1));
  cap&&await ensureFont(cap);
  const MOVES=[[1.04,1.16,0,0,-.015,.015],[1.17,1.05,.015,-.015,0,0],[1.1,1.12,-.035,.035,0,0],[1.1,1.12,.035,-.035,0,0],[1.06,1.17,0,0,.025,-.025],[1.15,1.08,-.02,.02,.015,-.015]];
  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cl=v=>Math.max(0,Math.min(1,v));
@@ -2485,7 +2485,7 @@ async function openVideo(mode,id,btn){loadFonts();const pf=prefs(),items=await D
  const $q=s=>bgd.querySelector(s),st=m=>{$q("#v-st").textContent=m},bar=v=>{const b=$q(".arkv-bar");b.style.display=v==null?"none":"block";$q(".arkv-bar i").style.width=Math.round((v||0)*100)+"%"};
  let cap=capSel,player=null,cancel={on:!1};
  const get=()=>({text:$q("#v-txt").value,voice:$q("#v-voice").value,tone:$q("#v-tone").value,fmt:$q("#v-fmt").value,trans:$q("#v-trans")?$q("#v-trans").value:TRANS[5],cap,voz:$q("#v-voz").checked,both:$q("#v-both").checked,out:(bgd.querySelector('input[name="v-out"]:checked')||{}).value||"full"});
- const busy=on=>{bgd.querySelectorAll("button:not(.arkv-x):not([data-stop])").forEach(b=>b.disabled=on);$q("[data-stop]").style.display=on?"":"none"};
+ const busy=on=>{bgd.querySelectorAll("button:not(.arkv-x):not([data-stop])").forEach(b=>b.disabled=on);$q("[data-stop]").style.display=on?"":"none";bgd.dataset.busy=on?"1":"";try{window.ARK_BGVIDSTATE&&ARK_BGVIDSTATE(bgd,on)}catch(e){}};
  const close=()=>{cancel.on=!0;player&&player.pause();bgd.remove()};
  const parts=g=>{let ps=g.text.split(/\n\s*\n/).map(s=>s.trim());if(!multi)return[ps.filter(Boolean).join(" ")];ps=ps.filter(Boolean);
   if(ps.length!==srcs.length){const all=words(g.text),per=Math.max(1,Math.ceil(all.length/srcs.length));ps=srcs.map((_,i)=>all.slice(i*per,(i+1)*per).join(" "))}return ps};
@@ -3201,8 +3201,8 @@ window.ARK_V37&&(window.ARK_V37.loadAllSafe=loadAllSafe);
 async function render(o){const ims=await loadAllSafe(o.srcs);D3.on=!1;await d3Prep(ims,o);o.pv==null&&(o.pv=Math.floor(Math.random()*4));D3.on=o.d3!==!1&&!o.copy&&!o.keep&&!window.ARK_NO3D&&D3.map.size>0;D3.ugc=o.look==="ugc";{const ks=String(SFXK||"").toLowerCase(),ni=nicheOf(ks);D3.fog=o.amb==="off"?0:D3.ugc?.06:/dark|terror|mistério|suspense/.test(ks)||/horror|crime|stoic|epic|faith/.test(ni)?.3:/doc|motiv/.test(ni)?.2:.12}const f=o.fmt,W0=ims[0].naturalWidth,H0=ims[0].naturalHeight;
  let [W,H]=f===FMTS5[1]?[1080,1920]:f===FMTS5[2]?[1080,1080]:f===FMTS5[3]?[1280,720]:(W0>=H0?[1280,Math.round(1280*H0/W0/2)*2]:[1080,Math.round(1080*H0/W0/2)*2]);if(window.ARK_VSCALE&&ARK_VSCALE<1){W=Math.round(W*ARK_VSCALE/2)*2;H=Math.round(H*ARK_VSCALE/2)*2}
  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d"),off=document.createElement("canvas");off.width=W;off.height=H;const ox=off.getContext("2d");try{if(!D3.on)for(let i=0;i<ims.length;i++){const im=ims[i];if(!im||im.__vid||!(im instanceof HTMLImageElement)||!im.naturalWidth)continue;const nw=im.naturalWidth,nh=im.naturalHeight,sc=Math.max(W/nw,H/nh)*1.25;if(sc>=.97)continue;const c=document.createElement("canvas");c.width=Math.max(2,Math.round(nw*sc));c.height=Math.max(2,Math.round(nh*sc));const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);c.naturalWidth=c.width;c.naturalHeight=c.height;c.src=im.src;ims[i]=c}}catch(e){}
- const fill=o.fit!==FITS[1],reel=H>W*1.3,P=o.plan,cap=o.cap,n=P.scenes.length,total=P.total+(o.cta?1.2:0),cl=v=>Math.max(0,Math.min(1,v));
- const fs=Math.round((reel?W*.066:H>=W*.95?W*.062:Math.min(W*.062,H*.085))*(cap?cap.size:1));if(cap)try{await document.fonts.load(fontOf(cap,40),"Aa")}catch(e){}
+ const fill=o.fit!==FITS[1],reel=H>W*1.3,P=o.plan,cap=o.cap&&window.ARK_CAPX?ARK_CAPX(o.cap):o.cap,n=P.scenes.length,total=P.total+(o.cta?1.2:0),cl=v=>Math.max(0,Math.min(1,v));
+ const fs=Math.round((reel?W*.066:H>=W*.95?W*.062:Math.min(W*.062,H*.085))*(cap?cap.size:1)*(cap&&cap.zs||1));if(cap)try{await document.fonts.load(fontOf(cap,40),"Aa")}catch(e){}
  const blurs=ims.map(im=>{const c=document.createElement("canvas");c.width=Math.round(W/5);c.height=Math.round(H/5);const g=c.getContext("2d");g.filter="blur(10px) brightness(.55) saturate(1.2)";const s=Math.max(c.width/im.naturalWidth,c.height/im.naturalHeight);g.drawImage(im,(c.width-im.naturalWidth*s)/2,(c.height-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);return c});
  const grain=document.createElement("canvas");grain.width=grain.height=256;{const g=grain.getContext("2d"),d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=22}g.putImageData(d,0,0)}const gpat=x.createPattern(grain,"repeat");
  const sine=t=>-(Math.cos(Math.PI*t)-1)/2,quart=t=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2;
@@ -3220,7 +3220,8 @@ async function render(o){const ims=await loadAllSafe(o.srcs);D3.on=!1;await d3Pr
   case"jump":{const ph=(t*1.6+k*.37)%1,hop=Math.sin(Math.min(1,ph/.55)*Math.PI),land=ph>.55&&ph<.7?Math.sin((ph-.55)/.15*Math.PI):0;return{z:1.16+.02*e+.035*land,x:.004*Math.sin(t*3),y:-.045*hop+.012*land,r:.004*Math.sin(t*2.2)}}case"whip_in":{const q=p<.16?quart(p/.16):1;return{z:1.2+.05*e,x:.32*(1-q)*(k%2?-1:1),y:0,r:(1-q)*.05*(k%2?1:-1)}}case"zoom_pulse":{const bt=(t*2)%1,pk=Math.exp(-bt*7);return{z:1.12+.08*e+.045*pk,x:0,y:0,r:0}}case"spin_in":{const q=p<.3?quart(p/.3):1;return{z:1.45-.27*q+.03*e,x:0,y:0,r:(1-q)*(k%2?-.16:.16)}}case"drift":return{z:1.14+.05*e,x:.035-.07*e,y:.012*Math.sin(p*Math.PI),r:0};case"doc_push":return{z:1.06+.16*e,x:.02*(k%2?1:-1)*(1-e),y:-.015*e,r:0};case"rise":return{z:1.22+.04*e,x:0,y:.06-.12*e,r:0};
   default:return{z:1.02+.26*e,x:.01*Math.sin(t*.4),y:-.012*e,r:0}}}
  function drawScene(k,t,c){const s=P.scenes[k];if(!s.live||!s.liveAlts||!s.liveAlts.length||o.keep&&!s.eyesN)return drawScene0(k,t,c);let L=window.ARK_LIVEMIX?ARK_LIVEMIX(s,t,k):null;if(o.keep&&L&&!L.blink){s.img=s.liveBase!=null?s.liveBase:s.img;L=null}if(!L||L.a<.01||L.b==null){s.img=L?L.base:s.liveBase;return drawScene0(k,t,c)}const LV=render.__lv||(render.__lv=document.createElement("canvas"));if(LV.width!==W||LV.height!==H){LV.width=W;LV.height=H}s.img=L.base;drawScene0(k,t,c);s.img=L.b;const lx=LV.getContext("2d");lx.setTransform(1,0,0,1,0,0);lx.clearRect(0,0,W,H);drawScene0(k,t,lx);let wiped=!1;if(L.blink&&s.eyesN&&window.ARK_BLINKWIPE&&s.__m&&typeof ambMap==="function"){try{const mp=ambMap(s,s.__m),E2=s.eyesN;wiped=!!(mp&&ARK_BLINKWIPE(c,LV,mp.box([E2.x,E2.y,Math.min(1,E2.x+E2.w),Math.min(1,E2.y+E2.h)]),L.a))}catch(e){}}if(!wiped){c.save();c.globalAlpha=L.a;c.drawImage(LV,0,0);c.restore()}s.img=L.base}
- function drawScene0(k,t,c){const s=P.scenes[k];if(s.alts&&s.alts.length){s.img0==null&&(s.img0=s.img);const al=[s.img0,...s.alts],sg=Math.max(.6,(s.t1-s.t0)/al.length);s.img=al[Math.min(al.length-1,Math.floor(Math.max(0,t-s.t0)/sg))]}const p=cl((t-s.t0+.35)/(s.dur+.7)),im=(D3.on&&!s.lips&&d3Frame(ims[s.img],p,k,t))||ims[s.img],m=focusCam(cam(s.lipOnly&&(window.ARK_LIPCAM||{})[s.motion||MK[k%MK.length]]||s.motion||MK[k%MK.length],p,t,k),s,t,k);if(s.lipOnly){m.r=0;m.spk=0}s.__m=m;if(o.keep){m.z=1;m.x=0;m.y=0;m.r=0;m.spk=0}if(o.copy){m.z=1+Math.min(.07,Math.max(0,m.z-1)*.3);m.x*=.25;m.y*=.25;m.r=0}c.save();
+ function camS(md,p,t,k,L){const q0=cam(md,p,t,k);if(/^(shake_hit|jump|whip_in|snap_zoom|zoom_pulse|spin_in|ugc)$/.test(md))return q0;const W5=[1,4,6,4,1],o={z:0,x:0,y:0,r:0};for(let i=0;i<5;i++){const d=(i-2)/45,q=i===2?q0:cam(md,Math.max(0,Math.min(1,p+d/L)),t+d,k);o.z+=q.z*W5[i];o.x+=q.x*W5[i];o.y+=q.y*W5[i];o.r+=q.r*W5[i]}return Object.assign({},q0,{z:o.z/16,x:o.x/16,y:o.y/16,r:o.r/16})}
+ function drawScene0(k,t,c){const s=P.scenes[k];if(s.alts&&s.alts.length){s.img0==null&&(s.img0=s.img);const al=[s.img0,...s.alts],sg=Math.max(.6,(s.t1-s.t0)/al.length);s.img=al[Math.min(al.length-1,Math.floor(Math.max(0,t-s.t0)/sg))]}const p=cl((t-s.t0+.35)/(s.dur+.7)),im=(D3.on&&!s.lips&&d3Frame(ims[s.img],p,k,t))||ims[s.img],m=focusCam(camS(s.lipOnly&&(window.ARK_LIPCAM||{})[s.motion||MK[k%MK.length]]||s.motion||MK[k%MK.length],p,t,k,s.dur+.7),s,t,k);if(s.lipOnly){m.r=0;m.spk=0}s.__m=m;if(o.keep){m.z=1;m.x=0;m.y=0;m.r=0;m.spk=0}if(o.copy){m.z=1+Math.min(.07,Math.max(0,m.z-1)*.3);m.x*=.25;m.y*=.25;m.r=0}c.save();
   if(fill){const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*m.z,w=im.naturalWidth*sc,h=im.naturalHeight*sc;c.translate(W/2+m.x*W,H/2+m.y*H);c.rotate(m.r);c.drawImage(im,-w/2,-h/2,w,h)}
   else{c.drawImage(blurs[s.img],0,0,W,H);const fit=Math.min(W/im.naturalWidth,H/im.naturalHeight),bw=im.naturalWidth*fit,bh=im.naturalHeight*fit,bx=(W-bw)/2,by=(H-bh)*(reel?.42:.5);c.beginPath();c.rect(bx,by,bw,bh);c.clip();
    const sc=fit*m.z,w=im.naturalWidth*sc,h=im.naturalHeight*sc;c.translate(bx+bw/2+m.x*bw,by+bh/2+m.y*bh);c.rotate(m.r);c.drawImage(im,-w/2,-h/2,w,h)}
@@ -3336,9 +3337,9 @@ async function render(o){const ims=await loadAllSafe(o.srcs);D3.on=!1;await d3Pr
    ln.forEach(({wd,w})=>{const vis=cap.anim==="reveal"?t>=wd.t0-.02:!0,on=t>=wd.t0&&t<wd.t1+.04;let txt=tx(wd.w);
     if(cap.anim==="type"){const left=typed-nChars;nChars+=wd.w.length+1;if(left<=0){px+=w+sp;return}txt=txt.slice(0,left)}
     if(!vis){px+=w+sp;return}
-    x.save();let fl=cap.palette?cap.palette[(c.ws.indexOf(wd)+li)%cap.palette.length]:cap.fill;
+    x.save();let fl=cap.palette?cap.palette[(c.ws.indexOf(wd)+li)%cap.palette.length]:cap.fill;const AN=cap.anim,wi=c.ws.indexOf(wd);if(/^(rise|slide|blur|zoom|drop)$/.test(AN)){const e=cl((t-wd.t0+.1)/.26),ee=1-Math.pow(1-e,3);if(e<=0){x.restore();px+=w+sp;return}x.globalAlpha*=Math.min(1,e*1.5);if(AN==="rise")x.translate(0,(1-ee)*fs*.6);else if(AN==="drop")x.translate(0,-(1-ee)*fs*.7+Math.sin(e*Math.PI)*fs*.06);else if(AN==="slide")x.translate(-(1-ee)*fs*1.2,0);else if(AN==="zoom"){const s2=1.7-.7*ee;x.translate(px+w/2,y);x.scale(s2,s2);x.translate(-(px+w/2),-y)}else{try{x.filter=`blur(${((1-ee)*fs*.16).toFixed(1)}px)`}catch(_){}}}if(AN==="wave")x.translate(0,Math.sin(t*5.5-wi*.8)*fs*.075);if(on&&cap.pulse){const s3=1+.06*Math.sin((t-wd.t0)*18);x.translate(px+w/2,y);x.scale(s3,s3);x.translate(-(px+w/2),-y)}
     if(on&&cap.hl==="pill"){let g=cap.hc;if(g==="grad"){g=x.createLinearGradient(px,0,px+w,0);g.addColorStop(0,"#7c3aed");g.addColorStop(1,"#db2777")}x.fillStyle=g;rr(px-fs*.18,y-fs*.62,w+fs*.36,fs*1.22,fs*.25);x.fill();fl=cap.ht}
-    else if(on&&cap.hl==="color")fl=cap.hc;
+    else if(on&&cap.hl==="color")fl=cap.hc;if(cap.anim==="karaoke"&&t>=wd.t0&&!(on&&cap.hl==="pill"))fl=cap.hc==="grad"?"#f472b6":cap.hc;
     if(on&&cap.hl==="bounce"){const s=1.14;x.translate(px+w/2,y-fs*.08);x.scale(s,s);x.translate(-(px+w/2),-y)}
     if(cap.glow){x.shadowColor=cap.glow;x.shadowBlur=fs*.45}else if(cap.shadow){x.shadowColor="rgba(0,0,0,.75)";x.shadowBlur=fs*.25;x.shadowOffsetY=fs*.05}
     if(cap.stroke&&!(on&&cap.hl==="pill")){x.lineWidth=fs*cap.stroke;x.strokeStyle=cap.sc;x.strokeText(txt,px,y)}
@@ -3358,8 +3359,8 @@ async function render(o){const ims=await loadAllSafe(o.srcs);D3.on=!1;await d3Pr
    else if(it.anim==="pop"){const q=cl((lt-.08*li)/.35);sc=.55+.45*(1-Math.pow(1-q,3))+.06*Math.sin(q*Math.PI);a*=cl((lt-.08*li)/.18)}
    else{const left=typed-c0;if(left<=0)return;shown=str.slice(0,left)}
    const sw=x.measureText(shown).width;x.save();x.globalAlpha=Math.max(0,Math.min(1,a));x.translate(W/2+dx,by+dy);x.rotate(-.025);x.scale(sc,sc);x.translate(-W/2,-by);
-   const g=x.createLinearGradient(bx,0,bx+tw,0);g.addColorStop(0,"#7c3aed");g.addColorStop(1,"#db2777");x.fillStyle=g;x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=f2*.4;x.shadowOffsetY=f2*.1;
-   rr(bx-f2*.4,by-lh*.5,sw+f2*.8,lh,f2*.25);x.fill();x.shadowColor="transparent";x.fillStyle="#fff";
+   if(!(window.ARK_OVSTYLE&&ARK_OVSTYLE(x,bx,by,sw,tw,lh,f2,lt,rr))){const g=x.createLinearGradient(bx,0,bx+tw,0);g.addColorStop(0,"#7c3aed");g.addColorStop(1,"#db2777");x.fillStyle=g;x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=f2*.4;x.shadowOffsetY=f2*.1;
+   rr(bx-f2*.4,by-lh*.5,sw+f2*.8,lh,f2*.25);x.fill();x.shadowColor="transparent";x.fillStyle="#fff"}
    if(it.anim==="pop"){let px=bx;ln.forEach((w,wi)=>{const we=cl((lt-.08*li-.07*wi-.1)/.22);x.globalAlpha=Math.max(0,Math.min(we,outP));x.fillText(w,px,by+(1-we)*f2*.35);px+=x.measureText(w).width+sp})}
    else{x.fillText(shown,bx,by);if(it.anim==="type"&&(shown.length<str.length||(li===lines.length-1&&typed>=nch&&Math.floor(lt*2.4)%2===0)))x.fillRect(bx+sw+f2*.08,by-f2*.38,Math.max(3,f2*.08),f2*.76)}
    x.restore()});x.restore()}
@@ -3468,7 +3469,7 @@ function ambient0(c,s,t,m,mode,PX){if(o.look==="ugc")return;const a=s.amb||{};
    cut(lg,face,.85);c.drawImage(Lc,0,0)}}}
  const SHB={cv:null,on:0,k:-1,i:null,t0:0,ty:"dissolve"};
  function shotPre(k,t){const s=P.scenes[k];if(!(s&&s.snap&&Array.isArray(s.shots)&&s.shots.length>1)){SHB.k=k;SHB.i=null;return}const n2=s.shots.length,i=Math.min(n2-1,Math.max(0,Math.floor((t-s.t0)/(s.dur/n2))));
-  if(SHB.k===k&&SHB.i!=null&&SHB.i!==i&&!/^cut/.test(s.snapTr||"")){if(!SHB.cv)SHB.cv=document.createElement("canvas");SHB.cv.width=W;SHB.cv.height=H;SHB.cv.getContext("2d").drawImage(cv,0,0);SHB.on=1;SHB.t0=s.t0+i*s.dur/n2;SHB.ty=s.snapTr||"dissolve"}SHB.k=k;SHB.i=i}
+  if(SHB.k===k&&SHB.i!=null&&SHB.i!==i&&!/^cut/.test(s.snapTr||"")){if(!SHB.cv)SHB.cv=document.createElement("canvas");SHB.cv.width=W;SHB.cv.height=H;SHB.cv.getContext("2d").drawImage(SHB.clean||cv,0,0);SHB.on=1;SHB.t0=s.t0+i*s.dur/n2;SHB.ty=s.snapTr||"dissolve"}SHB.k=k;SHB.i=i}
  function shotPost(t){if(!SHB.on)return;const D=SHB.ty==="flash"||SHB.ty==="glitch"?.35:.55,e=cl((t-SHB.t0)/D);if(e>=1){SHB.on=0;return}const A=SHB.cv,ty=/^glitch/.test(SHB.ty)?"glitch":SHB.ty,q=e*e*(3-2*e);x.save();
   switch(ty){case"fade_black":if(e<.5){x.drawImage(A,0,0);x.fillStyle=`rgba(0,0,0,${e*2})`;x.fillRect(0,0,W,H)}else{x.fillStyle=`rgba(0,0,0,${(1-e)*2})`;x.fillRect(0,0,W,H)}break;
    case"flash":x.globalAlpha=1-q;x.drawImage(A,0,0);x.globalAlpha=Math.max(0,1-Math.abs(e-.25)/.75)*.85;x.fillStyle="#fff";x.fillRect(0,0,W,H);break;
@@ -3528,7 +3529,7 @@ function ambient0(c,s,t,m,mode,PX){if(o.look==="ugc")return;const a=s.amb||{};
   if(k>0){const pt=P.scenes[k-1].trans||"dissolve",dp=tdur(pt);if(dp>0&&t<s.t0+dp/2){trans(k-1,t,cl((t-(s.t0-dp/2))/dp),pt);done=!0}}
   if(!done){const d=tdur(ty);k+1<n&&d>0&&t>s.t1-d/2?trans(k,t,cl((t-(s.t1-d/2))/d),ty):drawScene(k,t,x)}
   shotPost(t);grade(t);motionDraw(t);try{window.ARK_FIN&&ARK_FIN(x,W,H,t,k,P,total,o)}catch(e){}const intro=cl(t/.6);intro<1&&(x.fillStyle=`rgba(0,0,0,${1-intro})`,x.fillRect(0,0,W,H));const out=cl((total-t)/.5);out<1&&(x.fillStyle=`rgba(0,0,0,${(1-out)*.9})`,x.fillRect(0,0,W,H));
-  try{caption(t)}catch(e){window.__caperr||(window.__caperr=1,console.warn("[ArkLab] legenda",e))}try{ovText(t)}catch(e){}try{ctaCard(t)}catch(e){}
+  try{if(SHB.need==null)SHB.need=P.scenes.some(z=>z.shots&&z.shots.length>1);if(SHB.need){SHB.clean||(SHB.clean=document.createElement("canvas"));SHB.clean.width!==W&&(SHB.clean.width=W);SHB.clean.height!==H&&(SHB.clean.height=H);SHB.clean.getContext("2d").drawImage(cv,0,0)}}catch(e){}try{caption(t)}catch(e){window.__caperr||(window.__caperr=1,console.warn("[ArkLab] legenda",e))}try{ovText(t)}catch(e){}try{ctaCard(t)}catch(e){}
   if(o.dots&&n>1){x.fillStyle="rgba(255,255,255,.9)";for(let dd=0;dd<n;dd++){x.beginPath();x.arc(W/2+(dd-(n-1)/2)*W*.03,H*.96,dd===k?W*.009:W*.006,0,7);x.fill()}}}
  const audio=o.audio;
  if(o.offline!==!1){for(const sw of[0,1]){try{OFF5=!0;const r5=await encodeOffline({cv,W,H,total,frame,seek:ims.some(v=>v&&v.__vid)?seekVids:null,audio,onProgress:o.onProgress,cancel:o.cancel,sw,fps:P.scenes.some(s=>s.lipOnly)&&!window.ARK_MOB?60:30});if(r5)return r5}catch(e){console.warn("offline encode",sw?"(software)":"",e)}finally{OFF5=!1}if(o.cancel&&o.cancel.on)throw new Error(T("Parado."))}console.warn("[ArkLab] exportação rápida indisponível; gravando em tempo real",window.__ARKENC)}
@@ -3795,8 +3796,8 @@ Match the mood, energy and genre that was requested; keep it suitable as backgro
   const pick=PFX5[g.pfx]||"auto";out.forEach(L=>L&&L.length&&sgAssign(L,pick));if(!out.some(L=>L&&L.length))toast(T("Não encontrei letreiros na arte; o vídeo sai com a arte parada."));return out}
  $q("#v5-tone").onchange=()=>{savePrefs({tone:$q("#v5-tone").value,toneSticky:!0});clearTimeout(preVo.t);preVo.t=setTimeout(preVo,2500)};{const pv=()=>{clearTimeout(preVo.t);preVo.t=setTimeout(preVo,3000)};$q("#v5-txt").addEventListener("input",pv);$q("#v5-voice").addEventListener("change",pv);$q("#v5-speed").addEventListener("change",pv);$q("#v5-voz").addEventListener("change",pv);setTimeout(()=>{bgd.isConnected&&$q("#v5-txt").value.trim()&&preVo()},1200)}$q("#v5-vol").oninput=upd;{const sp=$q("#v5-speed"),sv=()=>{const v=+sp.value;$q("#v5-spdv").textContent=Math.abs(v-1)<.01?T("Normal")+" (1x)":v.toFixed(2).replace(/0$/,"")+"x"};sp.oninput=sv;sp.onchange=()=>savePrefs({speed:+sp.value});sv()}$q("#v5-music").onchange=upd;
  const get=()=>({idur:$q("#v5-idur")?$q("#v5-idur").value:"",idurs:[...bgd.querySelectorAll("[data-idur]")].map(x=>+x.value||0),text:$q("#v5-txt").value,voice:$q("#v5-voice").value,tone:$q("#v5-tone").value,voz:$q("#v5-voz").checked,music:$q("#v5-music").value,vol:+$q("#v5-vol").value,fmt:$q("#v5-fmt").value,fit:$q("#v5-fit").value,cam:$q("#v5-cam").value,fx:$q("#v5-fx").value,speed:+$q("#v5-speed").value||1,amb:$q("#v5-amb").value,motion:$q("#v5-mot").value,live:$q("#v5-live")?$q("#v5-live").value:"",fin:$q("#v5-fin")?$q("#v5-fin").value:"",mcol:$q("#v5-mcol").value,mint:$q("#v5-mint").value,sfx:!!($q("#v5-sfx")&&$q("#v5-sfx").checked),copy:!!($q("#v5-copy")&&$q("#v5-copy").checked),keep:$q("#v5-keep")?$q("#v5-keep").value:KEEP5[0],pfx:$q("#v5-pfx")?$q("#v5-pfx").value:Object.keys(PFX5)[0],cap,tr,both:$q("#v5-both").checked,out:(bgd.querySelector('input[name="v5-out"]:checked')||{}).value||"full"});
- const busy=on=>{bgd.querySelectorAll("button:not(.arkv-x):not([data-stop])").forEach(b=>b.disabled=on);$q("[data-stop]").style.display=on?"":"none"};
- const close=()=>{cancel.on=!0;try{VOPRE&&VOPRE.cc&&(VOPRE.cc.on=!0)}catch(x){}player&&player.pause();bgd.remove()};
+ const busy=on=>{bgd.querySelectorAll("button:not(.arkv-x):not([data-stop])").forEach(b=>b.disabled=on);$q("[data-stop]").style.display=on?"":"none";bgd.dataset.busy=on?"1":"";try{window.ARK_BGVIDSTATE&&ARK_BGVIDSTATE(bgd,on)}catch(e){}};
+ const close=()=>{if(bgd.dataset.busy==="1"&&window.ARK_BGVID&&ARK_BGVID(bgd))return;cancel.on=!0;try{VOPRE&&VOPRE.cc&&(VOPRE.cc.on=!0)}catch(x){}player&&player.pause();bgd.remove();try{window.ARK_BGVIDGONE&&ARK_BGVIDGONE(bgd)}catch(x){}};
  const parts=g=>{let ps=g.text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);if(!multi)return[ps.join(" ")];if(ps.length!==srcs.length){const all=words(g.text),per=Math.max(1,Math.ceil(all.length/srcs.length));ps=srcs.map((_,i)=>all.slice(i*per,(i+1)*per).join(" "))}return ps};
  const voKey=g=>{try{return JSON.stringify([parts(g).map(clean),g.voice,g.tone,+g.speed||1,!!g.voz,isDlg()?JSON.stringify((typeof cast!=="undefined"?cast:[]).map(c=>[c.name,c.voice,c.tone])):""])}catch(e){return Math.random()+""}};let VOPRE=null;
  async function voices(g){const k=voKey(g);if(VOPRE&&VOPRE.k===k){try{VOPRE.done||st(T("Terminando a locução deste roteiro…"));const r=await VOPRE.p;if(r&&r.length)return r}catch(e){}}VOPRE=null;window.__VOREUSE=0;const r=await voices0(g);try{if(!cancel.on&&r&&r.some(Boolean))VOPRE={k,cc:{on:!1},p:Promise.resolve(r),done:1}}catch(e){}window.__VOREUSE&&toast("♻️ "+window.__VOREUSE+" "+T("trechos da locução reaproveitados (não começou do zero)"));return r}
@@ -3955,7 +3956,7 @@ window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("
 /* v37: menu lateral mais limpo (grupos, recentes, um aberto por vez) e vídeos salvos em Minhas criações */
 (function(){const T=s=>{try{return I18N.t(s)}catch(e){return s}};
 const css=document.createElement("style");css.textContent=`.sb37 .px-nav{padding:6px 10px}.sb37 .px-nav .px-ni,.sb37 .px-cat-h .px-ni{width:26px;height:26px;border-radius:8px;font-size:13px}.sb37 .px-cat-h{padding:5px 10px;font-size:13px;gap:10px}.sb37 .px-it{padding:6px 9px;font-size:12.5px}.sb37 .px-cat-items{margin:2px 0 6px 22px}.sb37 .px-new{font-size:0;padding:0;width:7px;height:7px;border-radius:50%;flex:0 0 7px}.sb37.grp .px-sec{display:none}.sb37 .px-grp{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 12px 4px}.sb37 .px-rec{display:flex;flex-direction:column;gap:1px;margin-bottom:2px}.sb37 .px-rec .px-it{color:var(--text)}.ark-vids video{width:100%;display:block;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:12px 12px 0 0}`;document.head.appendChild(css);
-const GRP=[["🎬 Vídeo",/Vídeo/],["🌐 Site e SEO/GEO",/Site e SEO/],["📣 Marketing e vendas",/Posts|Produtos|Varejo|Negócios|Branding/],["📚 Livros e conteúdo",/E-books|Essenciais|Astrologia|Festividades/],["🖼️ Fotos e edição",/./]];
+const GRP=[["💰 Tendências e dinheiro",/Tendências|Trends|Tendencias/],["🎬 Vídeo",/Vídeo/],["🌐 Site e SEO/GEO",/Site e SEO/],["📣 Marketing e vendas",/Posts|Produtos|Varejo|Negócios|Branding/],["📚 Livros e conteúdo",/E-books|Essenciais|Astrologia|Festividades/],["🖼️ Fotos e edição",/./]];
 const RK="ark_recent37",rec=()=>{try{return JSON.parse(localStorage.getItem(RK)||"[]")}catch(e){return[]}};
 function side37(){const sb=document.getElementById("sb");if(!sb)return;sb.classList.add("sb37");const q=((document.getElementById("search")||{}).value||"").trim(),cats=[...sb.querySelectorAll(".px-cat")];sb.classList.toggle("grp",!q&&cats.length>0);if(q||!cats.length)return;
  const first=cats[0],bk=GRP.map(()=>[]),mark=document.createElement("span");first.before(mark);cats.forEach(c=>{const id=(c.querySelector("[data-pxcat]")||{}).dataset?.pxcat,cat=(typeof CATEGORIES!=="undefined"?CATEGORIES:[]).find(x=>x.id===id),nm=cat?cat.name:"";bk[GRP.findIndex(g=>g[1].test(nm))].push(c)});
@@ -4637,7 +4638,7 @@ let pulled=0;const _rh8=renderHistory;renderHistory=function(){const r=_rh8.appl
  if(!pulled){pulled=1;(async()=>{const a=await cloudPullProjects(),b=await cloudPullVideos();if((a||b)&&typeof route!=="undefined"&&route==="history"){toast(T("Projetos e vídeos da nuvem sincronizados."));go("history")}cloudPushVideos()})()}return r};
 document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-vpo],[data-vpd]");if(!t)return;e.preventDefault();e.stopPropagation();const id=t.dataset.vpo||t.dataset.vpd,p=await PDB.get("projects",id);if(!p)return;
  if(t.dataset.vpo)return openProject(p);if(confirm(T("Excluir este projeto de vídeo? O vídeo já baixado não é apagado."))){await PDB.del("projects",id);cloudDelProject(id,40);projSec()}},!0);
-window.ARK_VPROJ={saveProject,openProject,snapshot,PDB};
+window.ARK_VPROJ={saveProject,openProject,snapshot,PDB,cloudPull:cloudPullProjects};
 /* ---------- mobile: navegação mais fluida ---------- */
 const m=document.createElement("style");m.textContent=`
 @media(max-width:700px){
@@ -7819,7 +7820,7 @@ const SYS="You are a YouTube faceless (dark) channel strategist who knows CPM/RP
 async function dgRun(kind,silent){const L=LNAME[DG.lang]||"Brazilian Portuguese";
  const busy=m=>{dgBusy=m;route==="dark-guide"&&dgPage()};
  try{if(kind==="niches"){const i=document.getElementById("dg-int");i&&(DG.interest=i.value.trim());const l=document.getElementById("dg-lang");l&&(DG.lang=l.value);busy(T("A IA está analisando nichos virais…"));
-   const j=await ask(`List 8 faceless "dark channel" YouTube niches with strong viral and monetization potential${DG.interest?` related to: "${DG.interest}"`:""}, for an audience that speaks ${LNAME[DG.lang]}. For each give realistic ESTIMATES for a typical mid-size channel in that niche and that language market: "cpm" (USD range, e.g. "4–9"), "day","week","month","year" (views, e.g. "12 mil" / "85 mil" — written in ${LNAME[DG.lang]} number style), "comp" (competition: low/medium/high, in ${LNAME[DG.lang]}), "why" (1 sentence, in ${LNAME[DG.lang]}), "formats" (2-3 short tags like "Shorts", "Longos 8-12 min"). Order by best opportunity. Return {"niches":[{"name":"","why":"","cpm":"","day":"","week":"","month":"","year":"","comp":"","formats":[]}]}`,SYS);
+   const j=await ask(`List 12 faceless "dark channel" YouTube niches with strong viral and monetization potential${DG.interest?` related to: "${DG.interest}"`:""}, for an audience that speaks ${LNAME[DG.lang]}. For each give realistic ESTIMATES for a typical mid-size channel in that niche and that language market: "cpm" (USD range, e.g. "4–9"), "day","week","month","year" (views, e.g. "12 mil" / "85 mil" — written in ${LNAME[DG.lang]} number style), "comp" (competition: low/medium/high, in ${LNAME[DG.lang]}), "why" (1 sentence, in ${LNAME[DG.lang]}), "formats" (2-3 short tags like "Shorts", "Longos 8-12 min"). Order by best opportunity. Return {"niches":[{"name":"","why":"","cpm":"","day":"","week":"","month":"","year":"","comp":"","formats":[]}]}`,SYS);
    DG.niches=(j.niches||[]).slice(0,8)}
   else if(kind==="names"){busy(T("Criando nomes e buscando referências…"));const j=await ask(`${ctx()} Create 10 short, memorable, brandable channel names (available-sounding, no trademarks, no real person names) in ${L} style, each with a "handle" (lowercase, no spaces) and "why" (1 sentence in ${L}). Also describe 5 TYPES of channels that are growing in this niche ("type", "why" in ${L}, and an English or ${L} YouTube "search" query to find them). Do NOT name real channels. Return {"names":[{"name":"","handle":"","why":""}],"chans":[{"type":"","why":"","search":""}]}`,SYS);DG.names=(j.names||[]).slice(0,10);DG.chans=(j.chans||[]).slice(0,5);DG.name=DG.name||(DG.names[0]||{}).name||""}
   else if(kind==="plan"){busy(T("Montando o plano de monetização…"));const j=await ask(`${ctx()} Build a realistic plan to reach the YouTube Partner Program (state the current public requirement you know: 1,000 subscribers plus 4,000 public watch hours in 12 months, or 10 million Shorts views in 90 days — say it may change). Give: "format" (main format and length), "cadence" (videos per week, long and Shorts), "videos" (estimated number of videos until monetization, a range), "time" (estimated months, a range), "req" (the requirement in 1 line), "steps" (a numbered 30-day launch plan as plain text, 8-12 lines). All in ${L}. Return {"format":"","cadence":"","videos":"","time":"","req":"","steps":""}`,SYS);DG.plan=j}
@@ -7862,7 +7863,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
  const pick=x=>{if(!x)return;DG.idea={title:x.title,hook:x.hook||""};DG.pub=null;DG.thumbs=[];DG.thumbIds=[]};
  if(d.dgrgo!=null){pick(DG.radar[+d.dgrgo]);saveDG();dgRun("video");return}
  if(d.dgrthumb!=null){pick(DG.radar[+d.dgrthumb]);DG.step=4;saveDG();dgPage();return}
- if(d.dgremake!=null){pick(DG.made[+d.dgremake]);DG.step=3;saveDG();dgPage();return}},!0);
+ if(d.dgremake!=null){pick(DG.made[+d.dgremake]);DG.step=3;saveDG();dgRun("video");return}},!0);
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-dgradar]");if(!t)return;e.preventDefault();e.stopPropagation();const x=dgIdeaAt(t.dataset.dgradar);if(!x)return;if(dgOnRadar(x))DG.radar=DG.radar.filter(r=>r.title!==x.title);else DG.radar.push({title:x.title,hook:x.hook||"",ts:Date.now()});saveDG();dgPage()},!0);
 document.addEventListener("change",e=>{if(e.target&&e.target.matches&&e.target.matches("[data-dgauto]")){DG.auto=e.target.checked;saveDG();toast(T(DG.auto?"Modo automático ligado":"Modo automático desligado"))}});
 /* piloto automático: ao abrir o app (online), prepara o próximo vídeo se já passou 1 dia */
@@ -8549,7 +8550,7 @@ window.ARK_LIVE=async function(scs,srcs,g,st,cancel,kind,vidset){
   const F=FACES.get(s.img);if(F&&s.segs&&s.segs.some(g=>g&&g.who)){s.mouths=F.map(o=>Object.assign({},o));if(s.cpos)Object.entries(s.cpos).forEach(([nm,pos])=>{if(!Array.isArray(pos)||s.mouths.some(o=>o.name&&o.name.toLowerCase()===nm.toLowerCase()))return;let best=null,bd=9;s.mouths.forEach(o=>{if(o.name)return;const d=Math.abs(o.cx-(+pos[0]))+Math.abs(o.y-(+pos[1]))*.5;d<bd&&(bd=d,best=o)});best&&(best.name=nm)});s.mouths.length>1&&nMulti++}
   /* v49.4 REGRA: cena com sincronia labial = SÓ a boca se mexe. Sem piscar, sem trocar a foto por versões da IA, sem balanço de cabeça/respiração e sem tremor de câmera — nada que deforme o rosto */
   s.live="lip";s.liveBase=s.img;s.liveAlts=[];s.eyesN=null;s.lmo=null;s.lipOnly=1});
- const lmN=LM.session(nLip);window.__ARKLIP={scenes:scs.length,lip:nLip,multi:nMulti,faces:[...FACES.values()].reduce((q,f)=>Math.max(q,f.length),0),learned:lmN};console.info("[ArkLab] sincronia labial:",window.__ARKLIP);nLip&&st&&st(`🗣️ ${T("Sincronia labial pronta em")} ${nLip} ${T(nLip===1?"cena":"cenas")} · 🧠 ${T("modelo treinado com")} ${lmN} ${T(lmN===1?"vídeo":"vídeos")}`)};
+ const lmN=LM.session(nLip);window.__ARKLIP={scenes:scs.length,lip:nLip,multi:nMulti,faces:[...FACES.values()].reduce((q,f)=>Math.max(q,f.length),0),learned:lmN};console.info("[ArkLab] sincronia labial:",window.__ARKLIP);nLip&&st&&st(`🗣️ ${T("Sincronia labial pronta em")} ${nLip} ${T(nLip===1?"cena":"cenas")} · 🧠 ${T("modelo treinado com")} ${lmN} ${T(lmN===1?"vídeo":"vídeos")} · 🌊 ${T("ondas da voz:")} ${(LW.stats().frames/1000).toFixed(1)} ${T("mil quadros aprendidos")}`)};
 /* v48.9: sincronia labial com os lábios da PRÓPRIA foto — a IA só localiza a boca e os olhos; o movimento é feito na própria imagem (sem colar boca de outra foto) */
 const nb01=b=>{if(!b)return null;if(b.box_2d)b=b.box_2d;if(Array.isArray(b)&&b.length===4){let[y0,x0,y1,x1]=b.map(Number);const s=Math.max(y0,x0,y1,x1)>1.5?1000:1;b={x:x0/s,y:y0/s,w:(x1-x0)/s,h:(y1-y0)/s}}let x=+b.x,y=+b.y,w=+b.w,h=+b.h;if([x,y,w,h].some(v=>!isFinite(v)))return null;if(Math.max(x,y,w,h)>1.5){x/=1000;y/=1000;w/=1000;h/=1000}return w>0&&h>0&&w<.6&&h<.4&&x>=0&&y>=0&&x+w<=1.01&&y+h<=1.01?{x,y,w:Math.min(w,1-x),h:Math.min(h,1-y)}:null};
 async function faceParts(src,names){const r1=await faceParts1(src,names);if(r1&&r1.faces&&r1.faces.length)return r1;try{const r2=await faceParts1(src,names,1);console.info("[ArkLab] boca: 2ª tentativa",r2);return r2}catch(e){return r1}}
@@ -8630,18 +8631,50 @@ const LM=(()=>{const K="ark_lipmodel_v1",D={v:1,n:0,tracks:0,lag:0,gain:1,det:{n
   learnDet(ly,hr){const d=m.det,a=al(d.n);d.ly=d.ly*(1-a)+ly*a;d.hr=d.hr*(1-a)+hr*a;d.n++;save()},
   session(nLip){if(nLip>0){m.n++;save()}return m.n}}})();window.ARK_LIPMODEL=LM;
 /* v49.4: nas cenas com sincronia labial a câmera continua em movimento, mas só com movimentos suaves (tremidos, giros e trancos viram avanço/flutuação suave) */window.ARK_LIPCAM={handheld:"push_in",shake_hit:"push_in",jump:"face_push",whip_in:"push_in",snap_zoom:"face_push",zoom_pulse:"face_push",spin_in:"push_in",roll:"push_in",ugc:"float",orbit:"push_in",dolly_zoom:"push_in",breath:"face_push",arc_left:"pan_left",arc_right:"pan_right"};
+/* v49.5: MODELO DAS ONDAS DA VOZ — aprendizado de máquina contínuo. Passo a passo: 1) separa a voz em 6 faixas de frequência (as "ondas": graves, vogais abertas, vogais fechadas, consoantes, chiados) 60 vezes por segundo;
+   2) usa a trilha de sílabas do texto como professor; 3) acumula o que aprendeu (regressão ridge com contexto de ±3 quadros) num modelo salvo neste navegador; 4) nas próximas sincronizações a boca passa a seguir também o SOM real, quadro a quadro,
+   corrigindo sílabas fora do tempo. Quanto mais vídeos, maior o peso do modelo das ondas. */
+const LW=(()=>{const K="ark_lipwave_v1",NB=6,CTX=3,DIM=(NB+1)*(2*CTX+1)+1,OUT=3;let M=null;
+ const load=()=>{if(M)return M;try{const j=JSON.parse(localStorage.getItem(K)||"null");if(j&&j.dim===DIM){M={dim:DIM,n:j.n||0,fr:j.fr||0,A:Float64Array.from(j.A),B:Float64Array.from(j.B),W:j.W?Float64Array.from(j.W):null};return M}}catch(e){}M={dim:DIM,n:0,fr:0,A:new Float64Array(DIM*DIM),B:new Float64Array(DIM*OUT),W:null};return M};
+ const save=()=>{try{const r=a=>Array.from(a,v=>+v.toPrecision(6));localStorage.setItem(K,JSON.stringify({dim:DIM,n:M.n,fr:M.fr,A:r(M.A),B:r(M.B),W:M.W?r(M.W):null}))}catch(e){}};
+ /* ondas: filtros passa-faixa (biquad) sobre a voz */
+ const BANDS=[[90,300],[300,700],[700,1300],[1300,2500],[2500,4500],[4500,8000]];
+ function feats(s){if(s.__lwf!==undefined)return s.__lwf;const a=s.audio;if(!a||!a.pcm||!a.rate)return s.__lwf=null;const R=a.rate,x=a.pcm,hop=Math.round(R/60),n=Math.ceil(x.length/hop),F=new Float32Array(n*(NB+1));
+  BANDS.forEach(([f1,f2],b)=>{if(f2>=R/2)f2=R/2*.95;const f0=Math.sqrt(f1*f2),Q=f0/(f2-f1),w=2*Math.PI*f0/R,al=Math.sin(w)/(2*Q),a0=1+al,b0=al/a0,b2=-al/a0,a1=-2*Math.cos(w)/a0,a2=(1-al)/a0;let x1=0,x2=0,y1=0,y2=0;
+   for(let i=0;i<n;i++){let q=0;const o=i*hop,m=Math.min(x.length,o+hop);for(let j=o;j<m;j++){const xi=x[j],y=b0*xi+b2*x2-a1*y1-a2*y2;x2=x1;x1=xi;y2=y1;y1=y;q+=y*y}F[i*(NB+1)+b]=Math.log(1e-7+q/Math.max(1,m-o))}});
+  /* normaliza cada onda pelo próprio vídeo (z-score) e acrescenta a variação de energia (ataque das sílabas) */
+  for(let b=0;b<NB;b++){let mu=0,v=0;for(let i=0;i<n;i++)mu+=F[i*(NB+1)+b];mu/=n;for(let i=0;i<n;i++){const d=F[i*(NB+1)+b]-mu;v+=d*d}const sd=Math.sqrt(v/n)||1;for(let i=0;i<n;i++)F[i*(NB+1)+b]=Math.max(-3,Math.min(3,(F[i*(NB+1)+b]-mu)/sd))}
+  for(let i=1;i<n;i++){let d=0;for(let b=0;b<NB;b++)d+=F[i*(NB+1)+b]-F[(i-1)*(NB+1)+b];F[i*(NB+1)+NB]=Math.max(-3,Math.min(3,d/NB*2))}
+  return s.__lwf={F,n}}
+ function row(f,i,out){const {F,n}=f;let k=0;for(let c=-CTX;c<=CTX;c++){const j=Math.max(0,Math.min(n-1,i+c));for(let b=0;b<=NB;b++)out[k++]=F[j*(NB+1)+b]}out[k]=1;return out}
+ function solve(){const D=DIM,A=new Float64Array(M.A),B=new Float64Array(M.B),lam=2+M.fr*.002;for(let i=0;i<D;i++)A[i*D+i]+=lam;
+  for(let c=0;c<D;c++){let p=c;for(let r=c+1;r<D;r++)Math.abs(A[r*D+c])>Math.abs(A[p*D+c])&&(p=r);if(Math.abs(A[p*D+c])<1e-12)continue;if(p!==c){for(let k=0;k<D;k++){const t=A[c*D+k];A[c*D+k]=A[p*D+k];A[p*D+k]=t}for(let k=0;k<OUT;k++){const t=B[c*OUT+k];B[c*OUT+k]=B[p*OUT+k];B[p*OUT+k]=t}}
+   const iv=1/A[c*D+c];for(let r=0;r<D;r++){if(r===c)continue;const f=A[r*D+c]*iv;if(!f)continue;for(let k=c;k<D;k++)A[r*D+k]-=f*A[c*D+k];for(let k=0;k<OUT;k++)B[r*OUT+k]-=f*B[c*OUT+k]}}
+  const W=new Float64Array(D*OUT);for(let i=0;i<D;i++)for(let k=0;k<OUT;k++)W[i*OUT+k]=B[i*OUT+k]/(A[i*D+i]||1);M.W=W}
+ return{
+  /* treina com a trilha do texto (professor) — só onde há voz ou silêncio claro */
+  train(s,T0,hz,O,Rn,TH,e){const f=feats(s);if(!f)return 0;load();const D=DIM,x=new Float64Array(D),A=M.A,B=M.B,dec=.985;for(let i=0;i<A.length;i++)A[i]*=dec;for(let i=0;i<B.length;i++)B[i]*=dec;let c=0;
+   for(let k=0;k<O.length;k+=hz/60){const fi=Math.round((T0+k/hz)*60);if(fi<0||fi>=f.n)continue;const lv=e[fi]||0;if(lv>.08&&lv<.18)continue;row(f,fi,x);const y=[O[k],Rn[k],TH[k]];
+    for(let i=0;i<D;i++){const xi=x[i];if(!xi)continue;for(let j=i;j<D;j++)A[i*D+j]+=xi*x[j];for(let o=0;o<OUT;o++)B[i*OUT+o]+=xi*y[o]}c++}
+   for(let i=0;i<D;i++)for(let j=0;j<i;j++)A[i*D+j]=A[j*D+i];M.fr+=c;M.n++;solve();save();return c},
+  /* previsão pelas ondas: abertura, arredondamento e dentes */
+  predict(s,i60){if(!M)load();if(!M.W||M.fr<900)return null;const f=feats(s);if(!f||i60<0||i60>=f.n)return null;const x=row(f,i60,new Float64Array(DIM)),r=[0,0,0];for(let i=0;i<DIM;i++){const xi=x[i];if(xi)for(let o=0;o<OUT;o++)r[o]+=xi*M.W[i*OUT+o]}return r},
+  weight(){load();return Math.min(.45,M.fr/(M.fr+5000)*.6)},
+  stats(){load();return{videos:M.n,frames:M.fr}},reset(){M={dim:DIM,n:0,fr:0,A:new Float64Array(DIM*DIM),B:new Float64Array(DIM*OUT),W:null};save()}}})();window.ARK_LIPWAVE=LW;
 function frameTrack(s,key,tx,w0,w1){s.__ft=s.__ft||{};if(key in s.__ft)return s.__ft[key];const tr=visTrack(s,key,tx,w0,w1),e=lipEnv(s);if(!tr||!e)return s.__ft[key]=null;
  const HZ=120,T0=Math.max(0,(isFinite(w0)?w0:0)-.2),T1=Math.min(e.length/60,(isFinite(w1)&&w1<1e8?w1:e.length/60)+.25),n=Math.max(4,Math.ceil((T1-T0)*HZ)+1);
- const O=new Float32Array(n),Rn=new Float32Array(n),TH=new Float32Array(n),P=new Float32Array(n),RAW=new Float32Array(n),MDL=LM.get(),LAG=MDL.lag||0,GN=MDL.gain||1;let ui=0;
+ const O=new Float32Array(n),Rn=new Float32Array(n),TH=new Float32Array(n),P=new Float32Array(n),RAW=new Float32Array(n),TO=new Float32Array(n),TR=new Float32Array(n),TT=new Float32Array(n),WW=LW.weight(),MDL=LM.get(),LAG=MDL.lag||0,GN=MDL.gain||1;let ui=0;
  for(let k=0;k<n;k++){const tt=T0+k/HZ+.035+LAG;while(ui<tr.length-1&&tr[ui].t1<tt)ui++;const u=tr[ui];let v=VSH.X;
   if(u&&tt>=u.t0-.02&&tt<=u.t1+.02){const a=VSH[u.c]||VSH.X,nx=tr[ui+1]&&tr[ui+1].t0-u.t1<.12?VSH[tr[ui+1].c]||VSH.X:VSH.X,d=Math.max(.001,u.t1-u.t0),q=Math.max(0,Math.min(1,((tt-u.t0)/d-.5)/.5)),w=q*q*(3-2*q)*.65;v={o:a.o*(1-w)+nx.o*w,r:a.r*(1-w)+nx.r*w,t:a.t*(1-w)+nx.t*w,p:a.p*(1-w)+(nx.p||0)*w}}
   const ep=Math.min(e.length-1.001,Math.max(0,(T0+k/HZ)*60)),ei=ep|0,lv=(e[ei]||0)*(1-(ep-ei))+(e[ei+1]||e[ei]||0)*(ep-ei),gate=Math.min(1,lv*3.2),loud=.7+.3*Math.min(1,lv*1.4);
-  RAW[k]=v.o;O[k]=Math.min(1.15,v.o*gate*loud*GN);Rn[k]=v.r*Math.min(1,gate*1.6);TH[k]=v.t*Math.min(1,gate*1.5);P[k]=v.p*Math.min(1,gate*2)}
+  RAW[k]=v.o;TO[k]=v.o;TR[k]=v.r;TT[k]=v.t;let vo=v.o,vr=v.r,vt=v.t;if(WW>0&&v.p<.3){const pr=LW.predict(s,Math.round((T0+k/HZ)*60));if(pr){vo=vo*(1-WW)+Math.max(0,Math.min(1.1,pr[0]))*WW;vr=vr*(1-WW)+Math.max(0,Math.min(1,pr[1]))*WW;vt=vt*(1-WW)+Math.max(0,Math.min(1,pr[2]))*WW}}
+  O[k]=Math.min(1.15,vo*gate*loud*GN);Rn[k]=vr*Math.min(1,gate*1.6);TH[k]=vt*Math.min(1,gate*1.5);P[k]=v.p*Math.min(1,gate*2)}
+ try{LW.train(s,T0,HZ,TO,TR,TT,e)}catch(x){}
  const smooth=(A,tau)=>{const al=1-Math.exp(-1/(HZ*tau));let y=A[0];for(let k=0;k<n;k++){y+=(A[k]-y)*al;A[k]=y}y=A[n-1];for(let k=n-1;k>=0;k--){y+=(A[k]-y)*al;A[k]=y}};
  smooth(O,.05);smooth(Rn,.075);smooth(TH,.06);smooth(P,.026);smooth(O,.018);
  for(let k=0;k<n;k++){if(O[k]>.04){const kk=k*60/HZ,j=Math.sin(kk*.37+key.length)*.5+Math.sin(kk*.113+1.7)*.5;O[k]*=1+.07*j}P[k]=Math.min(1,P[k]*1.6);if(P[k]>.25)O[k]*=1-Math.min(1,(P[k]-.25)*1.6)}
  try{const d2=A=>A.filter((_,k)=>k%2===0);LM.learnTrack(d2(RAW),e,T0,d2(O))}catch(x){}
- return s.__ft[key]={t0:T0,n,hz:HZ,o:O,r:Rn,th:TH,p:P}}
+ return s.__ft[key]={t0:T0,n,hz:HZ,o:O,r:Rn,th:TH,p:P,to:TO}}
 const LPG={};
 window.ARK_LIPWARP=function(c,s,t,box,W,H,M){if(LPG.bad||!box)return;const VZ=window.ARK_VISEME?ARK_VISEME(s,t,M):null;if(M&&s.mouths&&VZ===CLOSED)return;const lv=window.ARK_LIPLEVEL?ARK_LIPLEVEL(s,t):0,on=VZ?Math.min(1,VZ.open):Math.pow(Math.min(1,lv*1.15),.85),tth=VZ?VZ.teeth:0,prs=VZ?VZ.press:0;if(on<.02&&prs<.05&&tth<.05)return;try{
  if(!LPG.gl){const cv=document.createElement("canvas"),gl=cv.getContext("webgl",{preserveDrawingBuffer:!0,premultipliedAlpha:!1,antialias:!1});if(!gl){LPG.bad=1;return}
@@ -8775,7 +8808,7 @@ window.ARK_FIN=function(x,W,H,t,k,P,total,o){try{fxFrame(x,W,H,t,k,P)}catch(e){}
   x.strokeStyle="rgba(255,255,255,.22)";x.lineWidth=Math.max(1,W/900);for(let i=0;i<3;i++){const r=Math.sin(Math.floor(t*12)*(i+1)*12.9898)*43758.5453%1;if(r>.35){const xx=Math.abs(r)*W;x.beginPath();x.moveTo(xx,0);x.lineTo(xx+(r-.5)*20,H);x.stroke()}}}
  else if(F.look==="viral"){const lt=s?t-(s.t0||0):9;if(lt<.12){x.fillStyle=`rgba(255,255,255,${.55*(1-lt/.12)})`;x.fillRect(0,0,W,H)}x.globalCompositeOperation="soft-light";x.fillStyle="rgba(255,80,160,.10)";x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";vign(x,W,H,.35)}
  x.restore()};
-Object.assign(TR,{"Personagem vivo (IA)":["Living character (AI)","Personaje vivo (IA)"],"A IA dá vida ao personagem: respiração, cabeça que se move, piscar, sorriso, gestos, fala com a boca sincronizada, passos e pulos — tudo suave e natural.":["The AI brings the character to life: breathing, a moving head, blinking, smiling, gestures, lip-synced speech, steps and jumps — all smooth and natural.","La IA da vida al personaje: respiración, cabeza que se mueve, parpadeo, sonrisa, gestos, habla con labios sincronizados, pasos y saltos — todo suave y natural."],"Desligado":["Off","Apagado"],"Piscar os olhos":["Blinking eyes","Parpadear"],"Vivo: piscar + gestos":["Alive: blink + gestures","Vivo: parpadeo + gestos"],"Gestos com as mãos":["Hand gestures","Gestos con las manos"],"Andando":["Walking","Caminando"],"Pulando":["Jumping","Saltando"],"Acabamento":["Finish","Acabado"],"Automático":["Automatic","Automático"],"Padrão":["Standard","Estándar"],"🎞️ Documentário de cinema":["🎞️ Cinema documentary","🎞️ Documental de cine"],"📼 Arquivo histórico":["📼 Historical archive","📼 Archivo histórico"],"⚡ Viral (flash e brilho)":["⚡ Viral (flash and glow)","⚡ Viral (flash y brillo)"],"Criando os títulos do documentário…":["Creating the documentary titles…","Creando los títulos del documental…"],"Dando vida ao personagem":["Bringing the character to life","Dando vida al personaje"],"Efeitos de cena (trovão, portas, passos)":["Scene effects (thunder, doors, footsteps)","Efectos de escena (trueno, puertas, pasos)"],"Mais intensos":["Stronger","Más intensos"],"Sutis":["Subtle","Sutiles"],"Os efeitos da última criação:":["Effects of the last creation:","Los efectos de la última creación:"],"Gostei":["Liked them","Me gustaron"],"Exagerados":["Too much","Exagerados"],"Quero mais":["I want more","Quiero más"],"Anotado. As próximas criações vão levar isso em conta.":["Noted. The next creations will take it into account.","Anotado. Las próximas creaciones lo tendrán en cuenta."],"Procurando trovões, portas e passos nas cenas…":["Looking for thunder, doors and footsteps in the scenes…","Buscando truenos, puertas y pasos en las escenas…"],"Abrindo a porta da cena…":["Opening the door in the scene…","Abriendo la puerta de la escena…"],"🗣️ Falando (sincronia labial)":["🗣️ Talking (lip sync)","🗣️ Hablando (sincronización labial)"],"Preparando a boca para a sincronia labial…":["Preparing the mouth for lip sync…","Preparando la boca para la sincronización labial…"],"Criando a foto pronta para a sincronia labial…":["Creating the lip-sync-ready photo…","Creando la foto lista para la sincronización labial…"],"modelo treinado com":["model trained with","modelo entrenado con"],"vídeo":["video","video"],"vídeos":["videos","videos"],"Sincronia labial pronta em":["Lip sync ready in","Sincronización labial lista en"],"cena":["scene","escena"],"cenas":["scenes","escenas"],"✨ Automático (IA escolhe por cena)":["✨ Automatic (AI picks per scene)","✨ Automático (la IA elige por escena)"],"Escolhendo o movimento de cada cena…":["Choosing the motion for each scene…","Eligiendo el movimiento de cada escena…"],"Viral (pulos, chicote e batida)":["Viral (jumps, whip and beat)","Viral (saltos, látigo y ritmo)"],"Documentário (lento e elegante)":["Documentary (slow and elegant)","Documental (lento y elegante)"],"🎞️ Documentário ultra profissional (cinema)":["🎞️ Ultra-professional documentary (cinema)","🎞️ Documental ultra profesional (cine)"]});
+Object.assign(TR,{"Personagem vivo (IA)":["Living character (AI)","Personaje vivo (IA)"],"A IA dá vida ao personagem: respiração, cabeça que se move, piscar, sorriso, gestos, fala com a boca sincronizada, passos e pulos — tudo suave e natural.":["The AI brings the character to life: breathing, a moving head, blinking, smiling, gestures, lip-synced speech, steps and jumps — all smooth and natural.","La IA da vida al personaje: respiración, cabeza que se mueve, parpadeo, sonrisa, gestos, habla con labios sincronizados, pasos y saltos — todo suave y natural."],"Desligado":["Off","Apagado"],"Piscar os olhos":["Blinking eyes","Parpadear"],"Vivo: piscar + gestos":["Alive: blink + gestures","Vivo: parpadeo + gestos"],"Gestos com as mãos":["Hand gestures","Gestos con las manos"],"Andando":["Walking","Caminando"],"Pulando":["Jumping","Saltando"],"Acabamento":["Finish","Acabado"],"Automático":["Automatic","Automático"],"Padrão":["Standard","Estándar"],"🎞️ Documentário de cinema":["🎞️ Cinema documentary","🎞️ Documental de cine"],"📼 Arquivo histórico":["📼 Historical archive","📼 Archivo histórico"],"⚡ Viral (flash e brilho)":["⚡ Viral (flash and glow)","⚡ Viral (flash y brillo)"],"Criando os títulos do documentário…":["Creating the documentary titles…","Creando los títulos del documental…"],"Dando vida ao personagem":["Bringing the character to life","Dando vida al personaje"],"Efeitos de cena (trovão, portas, passos)":["Scene effects (thunder, doors, footsteps)","Efectos de escena (trueno, puertas, pasos)"],"Mais intensos":["Stronger","Más intensos"],"Sutis":["Subtle","Sutiles"],"Os efeitos da última criação:":["Effects of the last creation:","Los efectos de la última creación:"],"Gostei":["Liked them","Me gustaron"],"Exagerados":["Too much","Exagerados"],"Quero mais":["I want more","Quiero más"],"Anotado. As próximas criações vão levar isso em conta.":["Noted. The next creations will take it into account.","Anotado. Las próximas creaciones lo tendrán en cuenta."],"Procurando trovões, portas e passos nas cenas…":["Looking for thunder, doors and footsteps in the scenes…","Buscando truenos, puertas y pasos en las escenas…"],"Abrindo a porta da cena…":["Opening the door in the scene…","Abriendo la puerta de la escena…"],"🗣️ Falando (sincronia labial)":["🗣️ Talking (lip sync)","🗣️ Hablando (sincronización labial)"],"Preparando a boca para a sincronia labial…":["Preparing the mouth for lip sync…","Preparando la boca para la sincronización labial…"],"Criando a foto pronta para a sincronia labial…":["Creating the lip-sync-ready photo…","Creando la foto lista para la sincronización labial…"],"modelo treinado com":["model trained with","modelo entrenado con"],"ondas da voz:":["voice waves:","ondas de la voz:"],"mil quadros aprendidos":["thousand frames learned","mil cuadros aprendidos"],"vídeo":["video","video"],"vídeos":["videos","videos"],"Sincronia labial pronta em":["Lip sync ready in","Sincronización labial lista en"],"cena":["scene","escena"],"cenas":["scenes","escenas"],"✨ Automático (IA escolhe por cena)":["✨ Automatic (AI picks per scene)","✨ Automático (la IA elige por escena)"],"Escolhendo o movimento de cada cena…":["Choosing the motion for each scene…","Eligiendo el movimiento de cada escena…"],"Viral (pulos, chicote e batida)":["Viral (jumps, whip and beat)","Viral (saltos, látigo y ritmo)"],"Documentário (lento e elegante)":["Documentary (slow and elegant)","Documental (lento y elegante)"],"🎞️ Documentário ultra profissional (cinema)":["🎞️ Ultra-professional documentary (cinema)","🎞️ Documental ultra profesional (cine)"]});
 }catch(e){console.warn("[ArkLab] v46 vídeo",e)}})();
 
 </script>
@@ -10705,6 +10738,94 @@ try{Object.assign(TR,{"Fotos do produto":["Product photos","Fotos del producto"]
 }catch(e){console.warn("[ArkLab] oferta premium",e)}})();
 
 </script>
+<script id="v46-plans">
+/* v49.5 — PLANOS no superadministrador: criar, editar e separar planos por ferramentas; aplicar a clientes; Kiwify aplica sozinho pelo nome do produto.
+   Servidor: admin_plan_list / admin_plan_set / admin_plan_del / admin_plan_apply (aba "Planos" e "PlanoCliente" na planilha). */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
+const cats=()=>(typeof CATEGORIES!=="undefined"?CATEGORIES:[]).filter(c=>c.features&&c.features.length);
+const allIds=()=>cats().flatMap(c=>c.features.map(f=>f.id));
+const idsOf=re=>cats().filter(c=>re.test(c.id)).flatMap(c=>c.features.map(f=>f.id));
+/* os 3 planos sugeridos: do essencial ao ultra premium (vídeo com IA, vídeos dark, lip sync, sites e SaaS ficam no topo) */
+function seedPlans(){const ess=idsOf(/^(trends|posts-ads|essenciais|edicao|copy|familia|festas|astro|varejo)$/),pre=ess.concat(idsOf(/^(produto|retrato|branding|casa|ebooks)$/),["photo-video","oneimg-video","video-sequence"].filter(id=>allIds().includes(id)));
+ return[{id:"essencial",nome:"Essencial",preco:"R$ 47/mês",kiwify:"essencial|basico|básico|start|starter",ordem:1,ferramentas:[...new Set(ess)]},
+  {id:"premium",nome:"Premium",preco:"R$ 97/mês",kiwify:"premium|pro|profissional|plus",ordem:2,ferramentas:[...new Set(pre)]},
+  {id:"ultra",nome:"Ultra Premium",preco:"R$ 197/mês",kiwify:"ultra|ultra premium|vip|completo|black|elite",ordem:3,ferramentas:[]}]}
+const PL={plans:null,cli:{},err:"",edit:null,sel:new Set,tq:"",busy:!1,seeded:!1};window.ARK_PLANS=()=>PL.plans||[];window.ARK_PLANSLOAD=()=>load();
+async function load(force){if(PL.plans&&!force)return;PL.err="";try{const r=await adminCall("admin_plan_list");PL.plans=r.plans||[];PL.cli=r.clientes||{};
+  if(!PL.plans.length&&!PL.seeded){PL.seeded=!0;for(const p of seedPlans())await adminCall("admin_plan_set",p);const r2=await adminCall("admin_plan_list");PL.plans=r2.plans||[];toast("💎 "+T("Criei os 3 planos sugeridos: Essencial, Premium e Ultra Premium."))}}
+ catch(e){PL.err=/desconhecida/i.test(e.message)?T("O servidor ainda não tem a função de planos. Publique a nova versão do Script."):e.message;PL.plans=PL.plans||[]}paint()}
+const count=p=>p.ferramentas&&p.ferramentas.length?p.ferramentas.length:allIds().length;
+function picker(){const q=PL.tq.toLowerCase();return cats().map(c=>{const fs=c.features.filter(f=>!q||(f.name+" "+T(f.name)+" "+f.id).toLowerCase().includes(q));if(!fs.length)return"";const all=fs.every(f=>PL.sel.has(f.id));
+ return`<div class="pl-cat"><div class="pl-ch"><b>${E(c.icon||"")} ${E(T(c.name))}</b><button class="mini" data-plcat="${E(c.id)}">${E(T(all?"Desmarcar":"Marcar todas"))}</button></div><div class="pl-fs">${fs.map(f=>`<label class="${PL.sel.has(f.id)?"on":""}"><input type="checkbox" data-plf="${E(f.id)}" ${PL.sel.has(f.id)?"checked":""}> ${E(f.icon||"•")} ${E(T(f.name))}</label>`).join("")}</div></div>`}).join("")}
+function html(){const P=PL.plans,tot=allIds().length,nCli=id=>Object.values(PL.cli||{}).filter(x=>x===id).length;
+ if(P==null)return`<h3>💎 ${E(T("Planos"))}</h3><p class="pl-mut">${E(T("Carregando…"))}</p>`;
+ const ed=PL.edit;return`<div class="pl-head"><div><h3>💎 ${E(T("Planos"))}</h3><p class="pl-mut">${E(T("Separe as ferramentas por plano. Quando a compra da Kiwify tem uma das palavras do plano no nome do produto, o cliente recebe o plano sozinho."))}</p></div><div style="display:flex;gap:6px"><button class="mini" data-plnew="1">➕ ${E(T("Novo plano"))}</button><button class="mini" data-plreload="1">↻</button></div></div>
+ ${PL.err?`<p class="msg-err">${E(PL.err)}</p>`:""}
+ <div class="pl-grid">${P.map((p,i)=>`<div class="pl-card ${["c1","c2","c3"][Math.min(2,i)]}"><div class="pl-top"><b>${E(p.nome)}</b>${p.preco?`<span class="pl-price">${E(p.preco)}</span>`:""}</div>
+  <div class="pl-n"><b>${count(p)}</b> / ${tot} ${E(T("ferramentas"))}${p.ferramentas.length?"":` · ${E(T("todas, inclusive as novas"))}`}</div><div class="pl-bar"><i style="width:${Math.round(count(p)/tot*100)}%"></i></div>
+  <small>🛒 Kiwify: ${p.kiwify?E(p.kiwify.split("|").join(", ")):`<i>${E(T("sem palavra — só manual"))}</i>`}</small><small>👥 ${nCli(p.id)} ${E(T("clientes neste plano"))}</small>
+  <div class="pl-acts"><button class="mini" data-pledit="${E(p.id)}">✏️ ${E(T("Editar"))}</button><button class="mini red" data-pldel="${E(p.id)}">🗑</button></div></div>`).join("")||`<p class="pl-mut">${E(T("Nenhum plano ainda."))}</p>`}</div>
+ ${ed?`<div class="pl-ed"><h4>${ed.id?"✏️ "+E(T("Editar plano")):"➕ "+E(T("Novo plano"))}</h4>
+  <div class="pl-row"><div><label class="ark-lab">${E(T("Nome do plano"))}</label><input id="pl-nome" value="${E(ed.nome||"")}"></div><div><label class="ark-lab">${E(T("Preço (texto livre)"))}</label><input id="pl-preco" value="${E(ed.preco||"")}" placeholder="R$ 97/mês"></div><div><label class="ark-lab">${E(T("Ordem"))}</label><input id="pl-ordem" type="number" value="${E(ed.ordem||P.length+1)}"></div></div>
+  <label class="ark-lab">${E(T("Palavras do produto na Kiwify (separe com |)"))}</label><input id="pl-kiw" value="${E(ed.kiwify||"")}" placeholder="premium|pro">
+  <label class="pl-allt"><input type="checkbox" id="pl-all" ${ed.all?"checked":""}> ${E(T("Todas as ferramentas (inclui as que forem lançadas depois)"))}</label>
+  ${ed.all?"":`<div class="pl-tb"><input id="pl-tq" placeholder="🔎 ${E(T("Buscar ferramenta"))}" value="${E(PL.tq)}"><button class="mini" data-plnone="1">${E(T("Limpar"))}</button><b class="pl-cnt">${PL.sel.size} ${E(T("marcadas"))}</b></div><div class="pl-pick" id="pl-pick">${picker()}</div>`}
+  <div class="pl-acts"><button class="btn" data-plsave="1" ${PL.busy?"disabled":""}>💾 ${E(T("Salvar plano"))}</button><button class="mini" data-plcancel="1">${E(T("Cancelar"))}</button></div></div>`:""}
+ <div class="pl-apply"><h4>👤 ${E(T("Aplicar plano a clientes"))}</h4><div class="pl-row"><div style="flex:2"><label class="ark-lab">${E(T("E-mail(s) — um por linha"))}</label><textarea id="pl-emails" rows="2" placeholder="cliente@email.com"></textarea></div><div><label class="ark-lab">${E(T("Plano"))}</label><select id="pl-sel">${P.map(p=>`<option value="${E(p.id)}">${E(p.nome)}</option>`).join("")}</select></div></div>
+  <button class="btn" data-plapply="1" ${PL.busy?"disabled":""}>💎 ${E(T("Aplicar plano"))}</button><div id="pl-log" class="pl-log"></div></div>`}
+function paint(){const p=document.getElementById("ark-plans");if(!p)return;const k=p.querySelector("#pl-pick"),y=k?k.scrollTop:0,keep={};["pl-emails","pl-sel"].forEach(id=>{const el=p.querySelector("#"+id);el&&(keep[id]=el.value)});p.innerHTML=html();const k2=p.querySelector("#pl-pick");k2&&(k2.scrollTop=y);Object.entries(keep).forEach(([id,v])=>{const el=p.querySelector("#"+id);el&&v&&(el.value=v)})}
+function mount(){const a=document.querySelector(".admin");if(!a)return;const bar=a.querySelector(".ark-adtabs");if(bar&&!bar.querySelector('[data-admtab="planos"]')){const b=document.createElement("button");b.dataset.admtab="planos";b.innerHTML="💎 "+E(T("Planos"));bar.appendChild(b)}
+ const on=(sessionStorage.getItem("ark_admtab")||"geral")==="planos";bar&&bar.querySelectorAll("[data-admtab]").forEach(b=>b.classList.toggle("on",b.dataset.admtab==="planos"?on:on?!1:b.classList.contains("on")));
+ let p=a.querySelector("#ark-plans");if(!p){p=document.createElement("div");p.id="ark-plans";p.className="panel";p.dataset.admt="planos";a.appendChild(p);paint()}p.classList.toggle("ark-adhide",!on);if(on){a.querySelectorAll(":scope>[data-admt]").forEach(c=>c!==p&&c.classList.add("ark-adhide"));load()}}
+let mt=null;new MutationObserver(()=>{if(!document.querySelector(".admin"))return;clearTimeout(mt);mt=setTimeout(mount,80)}).observe(document.body,{childList:!0,subtree:!0});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-admtab]");t&&setTimeout(mount,40)});
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("#ark-plans button");if(!t)return;e.preventDefault();const d=t.dataset;
+ if(d.plreload){PL.plans=null;paint();load(!0);return}
+ if(d.plnew){PL.edit={id:"",nome:"",preco:"",kiwify:"",ordem:(PL.plans||[]).length+1,all:!1};PL.sel=new Set;PL.tq="";paint();return}
+ if(d.pledit){const p=(PL.plans||[]).find(x=>x.id===d.pledit);if(p){PL.edit=Object.assign({},p,{all:!p.ferramentas.length});PL.sel=new Set(p.ferramentas);PL.tq="";paint();document.querySelector("#ark-plans .pl-ed")?.scrollIntoView({behavior:"smooth"})}return}
+ if(d.plcancel){PL.edit=null;paint();return}
+ if(d.plcat){const c=cats().find(x=>x.id===d.plcat);if(c){const all=c.features.every(f=>PL.sel.has(f.id));c.features.forEach(f=>all?PL.sel.delete(f.id):PL.sel.add(f.id))}paint();return}
+ if(d.plnone){PL.sel=new Set;paint();return}
+ if(d.pldel){const p=(PL.plans||[]).find(x=>x.id===d.pldel);if(!p||!confirm(T("Excluir o plano")+" "+p.nome+"? "+T("Os clientes continuam com as ferramentas que já têm.")))return;try{await adminCall("admin_plan_del",{id:p.id});toast("🗑 "+T("Plano excluído."));await load(!0)}catch(x){toast("⚠️ "+x.message)}return}
+ if(d.plsave){const ed=PL.edit,nome=(document.getElementById("pl-nome").value||"").trim();if(!nome)return toast(T("Dê um nome ao plano."));const all=document.getElementById("pl-all").checked,list=all?[]:[...PL.sel];if(!all&&!list.length)return toast(T("Marque as ferramentas do plano ou escolha todas."));
+  PL.busy=!0;paint();try{const id=ed.id||nome.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"plano";await adminCall("admin_plan_set",{id,nome,preco:(document.getElementById("pl-preco")||{}).value||"",kiwify:((document.getElementById("pl-kiw")||{}).value||"").trim(),ordem:+((document.getElementById("pl-ordem")||{}).value||0),ferramentas:list.length>=allIds().length?[]:list});
+   toast("💾 "+T("Plano salvo.")+(ed.id?" "+T("Use \"Aplicar plano\" para atualizar quem já está nele."):""));PL.edit=null;await load(!0)}catch(x){toast("⚠️ "+x.message)}PL.busy=!1;paint();return}
+ if(d.plapply){const ems=[...new Set(String(document.getElementById("pl-emails").value||"").toLowerCase().split(/[\s,;]+/).filter(x=>/^\S+@\S+\.\S+$/.test(x)))],id=document.getElementById("pl-sel").value,p=(PL.plans||[]).find(x=>x.id===id);if(!ems.length||!p)return toast(T("Digite pelo menos um e-mail válido."));
+  PL.busy=!0;paint();const log=[];for(const em of ems){try{await adminCall("admin_plan_apply",{email:em,id});log.push("✅ "+em+" → "+p.nome);PL.cli[em]=id}catch(x){log.push("⚠️ "+em+" — "+x.message)}}PL.busy=!1;paint();const l=document.getElementById("pl-log");l&&(l.innerHTML=log.map(E).join("<br>"));toast("💎 "+T("Plano aplicado."));return}});
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#ark-plans"))return;if(t.id==="pl-all"&&PL.edit){PL.edit.all=t.checked;["nome","preco","kiwify","ordem"].forEach(k=>{const el=document.getElementById("pl-"+(k==="kiwify"?"kiw":k));el&&(PL.edit[k]=el.value)});paint();return}
+ if(t.dataset&&t.dataset.plf){t.checked?PL.sel.add(t.dataset.plf):PL.sel.delete(t.dataset.plf);t.closest("label").classList.toggle("on",t.checked);const c=document.querySelector("#ark-plans .pl-cnt");c&&(c.textContent=PL.sel.size+" "+T("marcadas"))}});
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="pl-tq"){PL.tq=t.value;const k=document.getElementById("pl-pick");k&&(k.innerHTML=picker())}});
+/* selo do plano para o cliente */
+setInterval(()=>{try{const top=document.querySelector("#main .px-top"),u=AUTH&&AUTH.session&&AUTH.session.user;if(!top)return;let b=top.querySelector(".ark-planpill");const nm=u&&u.plano;if(nm){if(!b){b=document.createElement("span");b.className="ark-planpill";(top.querySelector(".px-sp")||top.firstChild).after(b)}b.textContent="💎 "+nm}else b&&b.remove()}catch(e){}},2000);
+
+const st=document.createElement("style");st.textContent=`
+.pl-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}.pl-mut{color:var(--muted);font-size:12.5px}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pl-card{display:grid;gap:6px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--panel)}
+.pl-card.c2{background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 10%,var(--panel)),var(--panel))}.pl-card.c3{background:linear-gradient(160deg,color-mix(in srgb,#f5b300 16%,var(--panel)),color-mix(in srgb,var(--brand) 12%,var(--panel)));border-color:color-mix(in srgb,#f5b300 45%,var(--line))}
+.pl-top{display:flex;justify-content:space-between;align-items:center;font-size:16px}.pl-price{font-weight:800;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--soft)}
+.pl-n{font-size:13px}.pl-bar{height:8px;border-radius:6px;background:var(--soft);overflow:hidden}.pl-bar i{display:block;height:100%;background:var(--px-grad,var(--brand))}
+.pl-card small{color:var(--muted);font-size:12px}.pl-acts{display:flex;gap:6px;margin-top:6px}
+.pl-ed,.pl-apply{margin-top:16px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--soft);display:grid;gap:6px}
+.pl-row{display:flex;gap:10px;flex-wrap:wrap}.pl-row>div{flex:1;min-width:140px;display:grid;gap:4px}
+.pl-allt{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px;margin:6px 0}
+.pl-tb{display:flex;gap:6px;align-items:center}.pl-tb input{flex:1}.pl-pick{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel)}
+.pl-ch{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px}.pl-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px}
+.pl-fs label{display:flex;gap:6px;align-items:center;font-size:12.5px;padding:5px 7px;border-radius:9px;cursor:pointer}.pl-fs label.on{background:var(--soft)}
+.pl-log{font-size:12.5px;margin-top:6px}
+.ark-planpill{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:linear-gradient(135deg,#f5b300,#ff7a00);color:#fff;margin-left:6px;white-space:nowrap}`;document.head.appendChild(st);
+
+Object.assign(TR,{"Planos":["Plans","Planes"],"Separe as ferramentas por plano. Quando a compra da Kiwify tem uma das palavras do plano no nome do produto, o cliente recebe o plano sozinho.":["Split tools by plan. When a Kiwify purchase has one of the plan's words in the product name, the client gets the plan automatically.","Separa las herramientas por plan. Cuando la compra en Kiwify tiene una de las palabras del plan en el nombre del producto, el cliente recibe el plan solo."],
+ "Novo plano":["New plan","Nuevo plan"],"todas, inclusive as novas":["all, including new ones","todas, incluso las nuevas"],"sem palavra — só manual":["no keyword — manual only","sin palabra — solo manual"],"clientes neste plano":["clients on this plan","clientes en este plan"],"Editar":["Edit","Editar"],"Nenhum plano ainda.":["No plans yet.","Aún no hay planes."],
+ "Editar plano":["Edit plan","Editar plan"],"Nome do plano":["Plan name","Nombre del plan"],"Preço (texto livre)":["Price (free text)","Precio (texto libre)"],"Ordem":["Order","Orden"],"Palavras do produto na Kiwify (separe com |)":["Kiwify product words (separate with |)","Palabras del producto en Kiwify (separa con |)"],
+ "Todas as ferramentas (inclui as que forem lançadas depois)":["All tools (including future ones)","Todas las herramientas (incluye las futuras)"],"Salvar plano":["Save plan","Guardar plan"],"Cancelar":["Cancel","Cancelar"],"Aplicar plano a clientes":["Apply plan to clients","Aplicar plan a clientes"],"E-mail(s) — um por linha":["E-mail(s) — one per line","Correo(s) — uno por línea"],
+ "Plano":["Plan","Plan"],"Aplicar plano":["Apply plan","Aplicar plan"],"Plano aplicado.":["Plan applied.","Plan aplicado."],"Plano salvo.":["Plan saved.","Plan guardado."],"Plano excluído.":["Plan deleted.","Plan eliminado."],"Excluir o plano":["Delete plan","Eliminar el plan"],"Os clientes continuam com as ferramentas que já têm.":["Clients keep the tools they already have.","Los clientes siguen con las herramientas que ya tienen."],
+ "Dê um nome ao plano.":["Name the plan.","Ponle un nombre al plan."],"Marque as ferramentas do plano ou escolha todas.":["Select the plan's tools or choose all.","Marca las herramientas del plan o elige todas."],"Use \"Aplicar plano\" para atualizar quem já está nele.":["Use \"Apply plan\" to update clients already on it.","Usa \"Aplicar plan\" para actualizar a quienes ya están en él."],
+ "Criei os 3 planos sugeridos: Essencial, Premium e Ultra Premium.":["Created the 3 suggested plans: Essential, Premium and Ultra Premium.","Creé los 3 planes sugeridos: Esencial, Premium y Ultra Premium."],"O servidor ainda não tem a função de planos. Publique a nova versão do Script.":["The server doesn't have plans yet. Publish the new Script version.","El servidor aún no tiene planes. Publica la nueva versión del Script."]});
+}catch(e){console.warn("[ArkLab] planos",e)}})();
+
+</script>
 <script id="v46-grant">
 /* v49.4 — LIBERAÇÃO RÁPIDA no painel do administrador: demonstração ou cliente em 1 clique, vários e-mails de uma vez,
    pacotes de ferramentas prontos e salvos, +tempo e "Tornar cliente" nas demonstrações, "+30 dias" nos clientes e mensagem pronta para o cliente.
@@ -10723,7 +10844,7 @@ const myPkgs=()=>{try{return JSON.parse(localStorage.getItem(PK_KEY)||"[]")}catc
 const savePkgs=l=>{try{localStorage.setItem(PK_KEY,JSON.stringify(l.slice(0,40)))}catch(e){}};
 /* pacotes prontos: cada categoria do app vira um pacote + combinações de venda */
 function builtins(){const C=cats(),by=re=>C.filter(c=>re.test(c.id+" "+c.name)).flatMap(c=>c.features.map(f=>f.id));
- const out=[{id:"all",icon:"✅",name:"Todas as ferramentas",ids:[]}];
+ const out=[{id:"all",icon:"✅",name:"Todas as ferramentas",ids:[]}];try{(window.ARK_PLANS?ARK_PLANS():[]).forEach(p=>out.push({id:"plan:"+p.id,icon:"💎",name:p.nome,ids:p.ferramentas||[],plan:p.id}))}catch(e){}
  const vid=by(/v[ií]deo|video|anima|reels/i);vid.length&&out.push({id:"b-video",icon:"🎬",name:"Vídeo + lip sync",ids:vid});
  const foto=by(/foto|photo|ensaio|retrat|produto|product/i);foto.length&&out.push({id:"b-foto",icon:"📸",name:"Fotos e ensaios",ids:foto});
  const mkt=by(/an[uú]ncio|ads|post|feed|carross|social|marketing|copy/i);mkt.length&&out.push({id:"b-mkt",icon:"📣",name:"Anúncios e posts",ids:mkt});
@@ -10742,7 +10863,7 @@ function picker(){const q=G.tq.toLowerCase();return cats().map(c=>{const fs=c.fe
 function message(r){const tools=r.ids.length?r.ids.slice(0,12).map(toolName).join(", ")+(r.ids.length>12?" +"+(r.ids.length-12):""):T("todas as ferramentas");
  const ola=r.nome?`${T("Olá")}, ${r.nome}! `:`${T("Olá")}! `;
  return r.kind==="demo"?`${ola}${T("Sua demonstração do ArkLab AI está liberada")} ✅\n\n📲 ${T("Acesse e instale o app:")} ${APP_LINK}\n📧 ${T("Entre com o e-mail:")} ${r.email}\n⏳ ${T("Válida até")} ${fmt(r.until)}\n🧰 ${T("Ferramentas:")} ${tools}\n\n${T("Qualquer dúvida, é só me chamar.")}`
- :`${ola}${T("Seu acesso ao ArkLab AI está liberado")} ✅\n\n📲 ${T("Acesse e instale o app:")} ${APP_LINK}\n📧 ${T("Entre com o e-mail:")} ${r.email}\n📅 ${T("Acesso válido até")} ${fmtD(r.until)}\n🧰 ${T("Ferramentas:")} ${tools}\n\n${T("Bem-vindo(a)! Qualquer dúvida, é só me chamar.")}`}
+ :`${ola}${T("Seu acesso ao ArkLab AI está liberado")} ✅${r.plan?" · 💎 "+T("Plano")+" "+r.plan:""}\n\n📲 ${T("Acesse e instale o app:")} ${APP_LINK}\n📧 ${T("Entre com o e-mail:")} ${r.email}\n📅 ${T("Acesso válido até")} ${fmtD(r.until)}\n🧰 ${T("Ferramentas:")} ${tools}\n\n${T("Bem-vindo(a)! Qualquer dúvida, é só me chamar.")}`}
 
 function html(){const P=pkgList(),ids=curIds(),n=parseEmails(G.emails).length;
  if(!G.open)return`<div class="qg-bar"><b>⚡ ${E(T("Liberação rápida"))}</b><span>${E(T("Demonstração ou cliente em 1 clique, com pacote de ferramentas e mensagem pronta."))}</span><button class="btn" data-qgopen="1">⚡ ${E(T("Liberar acesso"))}</button></div>`;
@@ -10777,7 +10898,7 @@ async function grantOne(email,ids){const nome=G.nome&&parseEmails(G.emails).leng
   const r=await adminCall("admin_demo_set",{email,nome,minutos:G.dur,ferramentas:ids});return{email,nome:nome||(ex&&ex.nome)||"",kind:"demo",until:r.expira,ids}}
  const ex=client(email)||{},val=G.date||ymd(Date.now()+G.days*864e5),nm=nome||ex.nome||"";
  await adminCall("admin_upsert",{email,nome:nm,limite:ex.limite||999,validade:val,obs:ex.obs&&!/^Demonstração até/.test(ex.obs)?ex.obs:T("Liberado pela liberação rápida")});
- await adminCall("admin_perm_set",{email,ferramentas:ids.length>=allIds().length?[]:ids});return{email,nome:nm,kind:"client",until:val,ids}}
+ const pk=pkgList().find(x=>x.id===G.pkg);if(pk&&pk.plan)await adminCall("admin_plan_apply",{email,id:pk.plan});else await adminCall("admin_perm_set",{email,ferramentas:ids.length>=allIds().length?[]:ids});return{email,nome:nm,kind:"client",until:val,ids,plan:pk&&pk.plan?pk.name:""}}
 
 async function run(){const list=parseEmails(G.emails);if(!list.length||G.busy)return;const ids=curIds();G.busy=!0;G.log=[];G.msg="";paint();const done=[];
  for(const em of list){try{const r=await grantOne(em,ids);done.push(r);G.log.push({ok:1,email:em,txt:r.kind==="demo"?T("demonstração até")+" "+fmt(r.until):T("cliente até")+" "+fmtD(r.until)})}catch(e){G.log.push({ok:0,email:em,txt:String(e&&e.message||e)})}paint()}
@@ -10788,7 +10909,7 @@ async function run(){const list=parseEmails(G.emails);if(!list.length||G.busy)re
 document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("#ark-grant [data-qgopen],#ark-grant [data-qgkind],#ark-grant [data-qgdur],#ark-grant [data-qgdays],#ark-grant [data-qgpkg],#ark-grant [data-qgdel],#ark-grant [data-qgcat],#ark-grant [data-qgnone],#ark-grant [data-qgsavepk],#ark-grant [data-qggo],#ark-grant [data-qgcopy]");if(!t)return;
  e.preventDefault();e.stopPropagation();const d=t.dataset;
  if(d.qgdel){if(confirm(T("Apagar este pacote?"))){savePkgs(myPkgs().filter(p=>p.id!==d.qgdel));G.pkg===d.qgdel&&(G.pkg="all");paint()}return}
- if(d.qgopen!=null){G.open=d.qgopen==="1";paint();return}
+ if(d.qgopen!=null){G.open=d.qgopen==="1";paint();if(G.open&&window.ARK_PLANSLOAD&&!(ARK_PLANS()||[]).length)ARK_PLANSLOAD().then(()=>paint()).catch(()=>{});return}
  if(d.qgkind){G.kind=d.qgkind;paint();return}
  if(d.qgdur){G.dur=+d.qgdur;paint();return}
  if(d.qgdays){G.days=+d.qgdays;G.date="";paint();return}
@@ -10857,11 +10978,567 @@ Object.assign(TR,{"Liberação rápida":["Quick access","Acceso rápido"],"Demon
 }catch(e){console.warn("[ArkLab] liberação rápida",e)}})();
 
 </script>
+<script id="v46-dark">
+/* v49.5 — VÍDEOS DARK: biblioteca com 64 nichos (YouTube longo, Shorts, TikTok e Instagram) + aba "Tendências Dark" com busca diária ao vivo
+   (Busca Google pela IA do Gemini) dos vídeos, canais e perfis que estão monetizando com vídeo dark — e "Criar parecido" que leva direto ao Guia de Canal Dark. */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
+/* [nome, categoria, plataformas, CPM US$ mín, máx, por que funciona] — CPM/RPM são estimativas de mercado para canais médios; variam por país, idioma e época */
+const N=[
+["Mistérios não resolvidos","Mistério & Terror","yt,short,tiktok",4,9,"Alta retenção, curiosidade e maratona de episódios."],
+["Casos reais de true crime","Mistério & Terror","yt,tiktok",5,12,"Público fiel, vídeos longos e muita discussão nos comentários."],
+["Lendas urbanas pelo mundo","Mistério & Terror","yt,short,tiktok",3,7,"Narrativa forte e fácil de produzir com imagens de IA."],
+["Histórias de terror narradas (creepypasta)","Mistério & Terror","yt,tiktok",2,6,"Vídeos longos para ouvir à noite, muito watch time."],
+["Lugares abandonados e proibidos","Mistério & Terror","yt,short,insta",4,8,"Visual impactante e curiosidade geográfica."],
+["Desaparecimentos misteriosos","Mistério & Terror","yt,tiktok",5,10,"Gancho emocional forte e séries de casos."],
+["Fatos sombrios da história","História","yt,short,tiktok",5,11,"Mistura curiosidade e educação, público adulto."],
+["Impérios e civilizações antigas","História","yt",6,13,"Documentário de alta retenção, CPM educacional."],
+["Segunda Guerra em detalhes","História","yt",7,14,"Público masculino adulto com alto valor para anunciantes."],
+["Biografias de bilionários","Dinheiro & Negócios","yt,short",10,22,"Nicho financeiro: CPM entre os mais altos."],
+["Como as empresas ganham dinheiro","Dinheiro & Negócios","yt,short,insta",12,25,"Business explicado: anunciantes de finanças e software."],
+["Finanças pessoais e investimentos","Dinheiro & Negócios","yt,short,insta",14,30,"Um dos CPMs mais altos do YouTube."],
+["Renda extra e trabalho online","Dinheiro & Negócios","yt,short,tiktok",9,20,"Alta busca e afiliados para monetizar além do AdSense."],
+["Cripto e economia explicada","Dinheiro & Negócios","yt,short",10,24,"Público investidor, picos de busca com o mercado."],
+["Luxo e estilo de vida dos ricos","Dinheiro & Negócios","yt,short,insta",7,16,"Visual aspiracional, ótimo para Shorts e Reels."],
+["Golpes e fraudes famosas","Dinheiro & Negócios","yt,tiktok",8,17,"Mistura true crime e finanças, CPM alto."],
+["Motivação e mentalidade","Desenvolvimento pessoal","yt,short,tiktok,insta",4,10,"Viraliza em vertical, fácil de produzir em série."],
+["Estoicismo e filosofia prática","Desenvolvimento pessoal","yt,short,tiktok,insta",5,11,"Tendência forte, público jovem e fiel."],
+["Psicologia e comportamento humano","Desenvolvimento pessoal","yt,short,tiktok,insta",6,13,"Curiosidade sobre si mesmo: compartilhamento alto."],
+["Hábitos de pessoas de sucesso","Desenvolvimento pessoal","yt,short,insta",6,12,"Listas rápidas que funcionam em todas as redes."],
+["Produtividade e foco","Desenvolvimento pessoal","yt,short",8,16,"Público profissional, anunciantes de software."],
+["Relacionamentos e sinais de comportamento","Desenvolvimento pessoal","short,tiktok,insta",3,8,"Engajamento enorme em comentários e salvamentos."],
+["Curiosidades científicas","Ciência & Tecnologia","yt,short,tiktok,insta",5,11,"Conteúdo evergreen que gera views por anos."],
+["Espaço, planetas e universo","Ciência & Tecnologia","yt,short,tiktok",5,12,"Imagens de IA espetaculares e alta retenção."],
+["Inteligência artificial e futuro","Ciência & Tecnologia","yt,short,insta",9,20,"Assunto em alta com anunciantes de tecnologia."],
+["Tecnologia explicada","Ciência & Tecnologia","yt,short",8,18,"Público com alto poder de compra."],
+["Engenharia e megaestruturas","Ciência & Tecnologia","yt,short",6,13,"Visual grandioso, ótimo para documentário."],
+["Corpo humano e saúde (curiosidades)","Saúde & Bem-estar","yt,short,tiktok,insta",7,15,"Busca constante; evite promessas médicas."],
+["Sono, meditação e sons relaxantes","Saúde & Bem-estar","yt",2,5,"Vídeos de horas com watch time gigante."],
+["Receitas antigas e saudáveis","Saúde & Bem-estar","yt,short,insta",4,9,"Vertical simples, público feminino forte."],
+["Animais selvagens e curiosidades","Natureza & Animais","yt,short,tiktok,insta",3,8,"Altamente compartilhável e para toda a família."],
+["Oceano profundo e criaturas","Natureza & Animais","yt,short,tiktok",4,9,"Mistério + natureza: retenção alta."],
+["Desastres naturais documentados","Natureza & Animais","yt,short",5,10,"Picos de busca em eventos reais."],
+["Geografia e países curiosos","Viagem & Geografia","yt,short,tiktok",5,11,"Listas e mapas animados com IA."],
+["Cidades e lugares mais ricos do mundo","Viagem & Geografia","yt,short,insta",6,13,"Aspiracional, ótimo para Reels."],
+["Bíblia e histórias bíblicas","Religião & Espiritualidade","yt,short,tiktok,insta",3,8,"Público enorme no Brasil e muito fiel."],
+["Orações e mensagens de fé","Religião & Espiritualidade","yt,short,tiktok,insta",2,6,"Recorrência diária e alto compartilhamento."],
+["Mitologia grega, nórdica e egípcia","Religião & Espiritualidade","yt,short,tiktok",4,9,"Histórias épicas, visual forte com IA."],
+["Profecias e fim dos tempos","Religião & Espiritualidade","yt,tiktok",3,7,"Curiosidade e debate; trate com cuidado."],
+["Resumo de filmes e séries","Entretenimento","yt,short,tiktok",3,7,"Volume enorme de busca; use só narração e imagens próprias."],
+["Bastidores de Hollywood e celebridades","Entretenimento","yt,short,tiktok,insta",4,9,"Curiosidade sobre famosos, vertical forte."],
+["Top 10 e rankings","Entretenimento","yt,short,tiktok",4,9,"Formato que segura até o fim do vídeo."],
+["Futebol: histórias e curiosidades","Esportes","yt,short,tiktok,insta",3,8,"Paixão nacional; evite imagens oficiais de ligas."],
+["Lutadores e histórias de superação no esporte","Esportes","yt,short,tiktok",4,9,"Emoção e motivação juntas."],
+["Carros de luxo e máquinas","Carros & Motores","yt,short,insta",7,15,"Anunciantes automotivos pagam bem."],
+["Aviões, navios e trens gigantes","Carros & Motores","yt,short",6,12,"Engenharia visual com alta retenção."],
+["Histórias de reddit narradas","Histórias narradas","yt,short,tiktok",3,8,"Narração + gameplay ou imagens: viral em vertical."],
+["Contos e histórias com lição de moral","Histórias narradas","yt,short,tiktok,insta",3,7,"Fácil de produzir e muito compartilhado."],
+["Histórias infantis animadas","Infantil","yt",1,4,"Watch time alto; marque como conteúdo para crianças."],
+["Músicas e cantigas infantis com IA","Infantil","yt",1,3,"Repetição de visualizações; use músicas originais."],
+["Quiz e testes de conhecimento","Educação","yt,short,tiktok,insta",3,8,"Interação alta: comentários com respostas."],
+["Idiomas: inglês e espanhol rápido","Educação","yt,short,tiktok,insta",6,13,"Público que busca aprender, anunciantes de cursos."],
+["Explicações de economia e política mundial","Educação","yt,short",8,17,"Público adulto qualificado; mantenha neutralidade."],
+["Marketing digital e redes sociais","Educação","yt,short,insta",11,24,"CPM alto e afiliados de ferramentas."],
+["Dicas de casa, organização e limpeza","Casa & Lifestyle","short,tiktok,insta",4,9,"Vertical com alto salvamento."],
+["Decoração e arquitetura","Casa & Lifestyle","yt,short,insta",6,12,"Visual bonito, anunciantes de casa e móveis."],
+["Imóveis e mansões","Casa & Lifestyle","yt,short,insta",8,17,"Luxo + mercado imobiliário."],
+["Astrologia e signos","Esoterismo","short,tiktok,insta",3,7,"Recorrência diária e público muito engajado."],
+["Tarot e mensagens do universo","Esoterismo","yt,short,tiktok",3,7,"Lives e vídeos recorrentes; evite promessas."],
+["ASMR com imagens de IA","Relaxamento","yt,short",2,5,"Vídeos longos e público fiel."],
+["Paisagens e música ambiente (lo-fi)","Relaxamento","yt",2,5,"Horas de reprodução em segundo plano."],
+["Notícias de tecnologia e games","Games & Geek","yt,short,tiktok",5,11,"Ciclo diário de notícias."],
+["Curiosidades de games","Games & Geek","yt,short,tiktok",4,9,"Público jovem e enorme."],
+["Fatos que parecem mentira","Curiosidades","yt,short,tiktok,insta",4,9,"O formato mais compartilhável de todos."]];
+const PLAT={yt:"YouTube longo",short:"YouTube Shorts",tiktok:"TikTok",insta:"Instagram Reels"};
+window.ARK_DARKNICHES=N;
+const LIB={open:!1,cat:"",plat:"",q:""};
+function libHTML(){const cats=[...new Set(N.map(n=>n[1]))],q=LIB.q.toLowerCase(),list=N.filter(n=>(!LIB.cat||n[1]===LIB.cat)&&(!LIB.plat||n[2].split(",").includes(LIB.plat))&&(!q||(n[0]+" "+n[1]+" "+n[5]).toLowerCase().includes(q)));
+ return`<div class="dk-lib"><div class="dk-lh"><b>📚 ${E(T("Biblioteca de nichos dark"))} <small>${N.length}</small></b><button class="ark-btn sec" data-dklib="toggle">${E(T(LIB.open?"Fechar":"Ver nichos prontos"))}</button></div>
+ ${LIB.open?`<div class="dk-fil"><input data-dkq placeholder="🔎 ${E(T("Buscar nicho"))}" value="${E(LIB.q)}"><select data-dkcat><option value="">${E(T("Todas as categorias"))}</option>${cats.map(c=>`<option ${c===LIB.cat?"selected":""}>${E(c)}</option>`).join("")}</select><select data-dkplat><option value="">${E(T("Todas as plataformas"))}</option>${Object.entries(PLAT).map(([k,v])=>`<option value="${k}" ${k===LIB.plat?"selected":""}>${E(T(v))}</option>`).join("")}</select></div>
+ <div class="dk-grid">${list.map(n=>{const i=N.indexOf(n);return`<button class="dk-n" data-dkpick="${i}"><b>${E(T(n[0]))}</b><small>${E(T(n[1]))} · ${n[2].split(",").map(p=>({yt:"▶️",short:"📱",tiktok:"🎵",insta:"📸"})[p]).join(" ")}</small><span>💰 CPM ${E(T("est."))} US$ ${n[3]}–${n[4]}</span><p>${E(T(n[5]))}</p></button>`}).join("")||`<p class="ark-note">${E(T("Nenhum nicho com esse filtro."))}</p>`}</div>
+ <p class="ark-note">${E(T("CPM = quanto os anunciantes pagam por mil visualizações (estimativa para canais médios; o canal recebe cerca de 55% no YouTube). Varia por país, idioma e época do ano."))}</p>`:""}</div>`}
+function pickNiche(i){const n=N[i],DG=window.ARK_DG&&ARK_DG();if(!n||!DG)return;const nn={name:T(n[0]),why:T(n[5]),cpm:n[3]+"–"+n[4],month:T("varia"),format:n[2].split(",").map(p=>T(PLAT[p])).join(", "),lib:1};
+ DG.niches=[nn].concat((DG.niches||[]).filter(x=>x.name!==nn.name)).slice(0,14);window.ARK_DGREFRESH&&ARK_DGREFRESH();setTimeout(()=>{const b=document.querySelector('#main [data-dgniche="0"]');b?b.click():toast("✅ "+nn.name)},60)}
+function injectLib(){try{if(typeof route==="undefined"||route!=="dark-guide")return;const DG=window.ARK_DG&&ARK_DG();if(!DG||DG.step!==0)return;const card=document.querySelector("#main .ark-pg .ark-card");if(!card)return;let b=card.querySelector(".dk-libbox");if(!b){b=document.createElement("div");b.className="dk-libbox";const acts=card.querySelector(".ark-acts");acts?acts.after(b):card.appendChild(b)}const h=libHTML();b.dataset.h!==h&&(b.innerHTML=h,b.dataset.h=h)}catch(e){}}
+/* tendências do dia também dentro do Guia de Canal Dark */
+function todayTr(){try{const c=JSON.parse(localStorage.getItem("ark_dtrends_v1")||"{}"),d=new Date().toISOString().slice(0,10),k=Object.keys(c).filter(k=>k.startsWith(d)).pop();return k?c[k]:null}catch(e){return null}}
+function trBox(){try{if(typeof route==="undefined"||route!=="dark-guide")return;const pg=document.querySelector("#main .ark-pg");if(!pg)return;const st=pg.querySelector(".ark-steps");if(!st)return;let b=pg.querySelector(".dk-trbox");if(!b){b=document.createElement("div");b.className="dk-trbox";st.before(b)}
+ const d=todayTr(),ni=d&&(d.niches||[]).slice(0,3),vi=d&&(d.videos||[]).slice(0,3);
+ const h=`<div class="dk-trh"><b>📈 ${E(T("Tendências dark de hoje"))}</b><button class="ark-btn sec" data-go="dark-trends">${E(T(d?"Ver todas":"Buscar as tendências de hoje"))} →</button></div>${d?`<div class="dk-trg">${(ni||[]).map((n,i)=>`<div class="dk-tri"><b>🔥 ${E(n.name)}</b><small>💰 CPM ${E(n.cpm||"")} · ${E(n.growth||"")}</small><button class="ark-copy" data-dktrn="${i}">🌑 ${E(T("Usar este nicho"))}</button></div>`).join("")}${(vi||[]).map((v,i)=>`<div class="dk-tri"><b>🎬 ${E(v.title)}</b><small>${E(v.platform||"")}${v.views?" · 👁️ "+E(v.views):""}</small><button class="ark-copy" data-dktrv="${i}">📡 ${E(T("Pôr no radar"))}</button></div>`).join("")}</div>`:`<p class="ark-note">${E(T("Veja os vídeos, nichos e perfis sem rosto que estão crescendo hoje no YouTube, TikTok e Instagram e use direto no seu canal."))}</p>`}`;
+ b.dataset.h!==h&&(b.innerHTML=h,b.dataset.h=h)}catch(e){}}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-dktrn],[data-dktrv]");if(!t)return;e.preventDefault();e.stopPropagation();const d=todayTr(),DG=window.ARK_DG&&ARK_DG();if(!d||!DG)return;
+ if(t.dataset.dktrn!=null){const n=(d.niches||[])[+t.dataset.dktrn];if(!n)return;DG.step=0;DG.niches=[{name:n.name,why:n.why||"",cpm:String(n.cpm||"").replace(/US\$\s*/,""),month:T("varia")}].concat((DG.niches||[]).filter(x=>x.name!==n.name)).slice(0,14);window.ARK_DGREFRESH&&ARK_DGREFRESH();setTimeout(()=>{const b=document.querySelector('#main [data-dgniche="0"]');b&&b.click()},80);return}
+ const v=(d.videos||[])[+t.dataset.dktrv];if(!v)return;DG.radar=[{title:v.title,hook:v.hook||v.replicate||"",ts:Date.now()}].concat((DG.radar||[]).filter(r=>r.title!==v.title)).slice(0,40);window.ARK_DGREFRESH&&ARK_DGREFRESH();toast("📡 "+T("Ideia enviada para o Radar do Guia de Canal Dark."))},!0);
+let it=null;new MutationObserver(()=>{clearTimeout(it);it=setTimeout(()=>{injectLib();trBox()},60)}).observe(document.body,{childList:!0,subtree:!0});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-dklib],[data-dkpick]");if(!t)return;e.preventDefault();e.stopPropagation();if(t.dataset.dklib){LIB.open=!LIB.open;injectLib();return}pickNiche(+t.dataset.dkpick)},!0);
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.matches&&t.matches("[data-dkq]")){LIB.q=t.value;clearTimeout(t.__t);t.__t=setTimeout(()=>{injectLib();const q=document.querySelector("[data-dkq]");q&&(q.focus(),q.setSelectionRange(q.value.length,q.value.length))},250)}});
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.matches)return;if(t.matches("[data-dkcat]")){LIB.cat=t.value;injectLib()}else if(t.matches("[data-dkplat]")){LIB.plat=t.value;injectLib()}});
+
+/* ================= ABA "TENDÊNCIAS DARK" (busca diária) ================= */
+const ID="dark-trends",TK="ark_dtrends_v1";
+const TS={plat:"todas",lang:"Português (Brasil)",niche:"",busy:!1,err:"",data:null,tab:"videos"};
+const day=()=>new Date().toISOString().slice(0,10),ck=()=>[day(),TS.plat,TS.lang,TS.niche.trim().toLowerCase()].join("|");
+const cache=()=>{try{return JSON.parse(localStorage.getItem(TK)||"{}")}catch(e){return{}}};
+const putCache=(k,v)=>{try{const c=cache();c[k]=v;const ks=Object.keys(c).sort().slice(-24);const o={};ks.forEach(x=>o[x]=c[x]);localStorage.setItem(TK,JSON.stringify(o))}catch(e){}};
+const PL2={todas:"YouTube, TikTok e Instagram",youtube:"YouTube (vídeos longos e Shorts)",tiktok:"TikTok",instagram:"Instagram (Reels e perfis)"};
+function jparse(t){try{return JSON.parse(t)}catch(e){}const m=String(t||"").match(/\{[\s\S]*\}/);if(m)try{return JSON.parse(m[0])}catch(e){}return null}
+async function search(){if(TS.busy)return;TS.busy=!0;TS.err="";render();const today=new Date().toLocaleDateString("pt-BR");
+ const p=`Today is ${today}. Use Google Search to research what is trending RIGHT NOW (last 7–30 days) in FACELESS / "dark" content (videos made without showing a face: narration, AI images, stock footage, compilations) on ${PL2[TS.plat]}, for an audience that speaks ${TS.lang}${TS.niche?`, focused on the niche: "${TS.niche}"`:""}.
+Return ONLY valid JSON: {"summary":"3 sentences in ${TS.lang} about what is working this week","niches":[{"name":"","why":"","platforms":["YouTube"|"TikTok"|"Instagram"],"growth":"alta|média|estável","cpm":"estimated CPM range in US$","monetization":"how these channels make money (AdSense, afiliados, produtos, lives…)"}] (8 items),
+"videos":[{"platform":"YouTube|TikTok|Instagram","title":"real title","channel":"real channel or profile name","url":"real link found in the search (or empty)","views":"views if the source shows it, else empty","niche":"","format":"long|short|reels|carousel","hook":"why the first 3 seconds work","replicate":"how to make a similar ORIGINAL video with AI, without copying"}] (12 items),
+"profiles":[{"platform":"","name":"","url":"","niche":"","why":"what they do well to monetize"}] (8 items),
+"ideas":[{"title":"","hook":"","niche":""}] (10 original video ideas based on the trends)}
+Only include channels, profiles, titles and links that actually appear in the search results; never invent URLs. Write every text field in ${TS.lang}.`;
+ let j=null,srcs=[],live=!0;
+ try{const r=await withModels("text",CONFIG.textModels,async m=>{const d=await post(m,"generateContent",{contents:[{role:"user",parts:[{text:p}]}],tools:[{google_search:{}}]}),c=d&&d.candidates&&d.candidates[0],x=((c&&c.content&&c.content.parts)||[]).map(q=>q.text||"").join(""),gm=c&&c.groundingMetadata;srcs=((gm&&gm.groundingChunks)||[]).map(g=>g.web&&{t:g.web.title,u:g.web.uri}).filter(Boolean).slice(0,12);if(!x){const er=new Error("vazio");er.content=!0;throw er}return x});j=jparse(r)}catch(e){console.warn("[ArkLab] tendências (busca)",e)}
+ if(!j){live=!1;try{j=jparse(await genText([{role:"user",parts:[{text:p.replace("Use Google Search to research","Based on your knowledge, estimate")+"\nIf you are not sure about a real link, leave url empty."}]}],"You are a faceless-content market analyst. Valid JSON only."))}catch(e){TS.err=String(e&&e.message||e)}}
+ if(j){j.live=live;j.srcs=srcs;j.ts=Date.now();(j.videos||[]).forEach(v=>{if(v.url&&!/^https?:\/\//.test(v.url))v.url=""});(j.profiles||[]).forEach(v=>{if(v.url&&!/^https?:\/\//.test(v.url))v.url=""});TS.data=j;putCache(ck(),j)}
+ TS.busy=!1;render()}
+function makeLike(o){const DG=window.ARK_DG&&ARK_DG();if(DG){DG.interest=o.niche||DG.interest;DG.radar=[{title:o.title,hook:o.hook||o.replicate||""}].concat(DG.radar||[]).slice(0,30)}toast("📡 "+T("Ideia enviada para o Radar do Guia de Canal Dark."));try{go("dark-guide")}catch(e){}}
+function view(){const d=TS.data,tabs=[["videos","🎬","Vídeos em alta"],["niches","🔥","Nichos em alta"],["profiles","👤","Canais e perfis"],["ideas","💡","Ideias para você"]];
+ return`<div class="dk-hero"><div><h2>📈 ${E(T("Tendências Dark do dia"))}</h2><p>${E(T("Busca diária ao vivo no Google pelos vídeos, nichos e perfis sem rosto que estão crescendo e monetizando no YouTube, TikTok e Instagram."))}</p></div></div>
+ <div class="dk-fil"><select data-tsplat>${Object.entries({todas:"Todas as plataformas",youtube:"YouTube",tiktok:"TikTok",instagram:"Instagram"}).map(([k,v])=>`<option value="${k}" ${TS.plat===k?"selected":""}>${E(T(v))}</option>`).join("")}</select>
+ <select data-tslang>${["Português (Brasil)","English (US)","Español","Português (Portugal)"].map(l=>`<option ${TS.lang===l?"selected":""}>${E(l)}</option>`).join("")}</select><input data-tsniche placeholder="🔎 ${E(T("Nicho (opcional): ex. mistério, finanças, bíblia"))}" value="${E(TS.niche)}"><button class="ark-btn" data-tsgo="1" ${TS.busy?"disabled":""}>${TS.busy?"⏳ "+E(T("Buscando…")):"🔎 "+E(T("Buscar tendências de hoje"))}</button></div>
+ ${TS.err?`<p class="msg-err">${E(TS.err)}</p>`:""}
+ ${TS.busy?`<div class="ark-busy">⏳ ${E(T("A IA está pesquisando no Google o que está em alta hoje… (até 1 minuto)"))}</div>`:""}
+ ${d?`<div class="dk-meta">${d.live?`🟢 ${E(T("Busca ao vivo no Google"))}`:`🟡 ${E(T("Sem busca ao vivo agora: estimativas da IA — confira os links"))}`} · ${E(new Date(d.ts).toLocaleString())} · <button class="mini" data-tsgo="force">↻ ${E(T("Atualizar"))}</button></div>
+ ${d.summary?`<div class="dk-sum">📊 ${E(d.summary)}</div>`:""}
+ <div class="dk-tabs">${tabs.map(([k,ic,l])=>`<button data-tstab="${k}" class="${TS.tab===k?"on":""}">${ic} ${E(T(l))} <i>${(d[k]||[]).length}</i></button>`).join("")}</div>
+ <div class="dk-list">${TS.tab==="videos"?(d.videos||[]).map((v,i)=>`<div class="dk-it"><div class="dk-pf">${({YouTube:"▶️",TikTok:"🎵",Instagram:"📸"})[v.platform]||"🎬"}</div><div><b>${E(v.title)}</b><small>${E(v.channel||"")}${v.views?` · 👁️ ${E(v.views)}`:""}${v.niche?` · ${E(v.niche)}`:""}${v.format?` · ${E(v.format)}`:""}</small>${v.hook?`<p>🎣 ${E(v.hook)}</p>`:""}${v.replicate?`<p>🛠️ ${E(v.replicate)}</p>`:""}</div><div class="dk-acts">${v.url?`<a class="ark-btn sec" href="${E(v.url)}" target="_blank" rel="noopener">↗ ${E(T("Abrir"))}</a>`:""}<button class="ark-btn" data-tslike="v${i}">🎬 ${E(T("Criar parecido"))}</button></div></div>`).join("")
+ :TS.tab==="niches"?(d.niches||[]).map((n,i)=>`<div class="dk-it"><div class="dk-pf">🔥</div><div><b>${E(n.name)}</b><small>${E((n.platforms||[]).join(", "))} · ${E(T("crescimento"))}: ${E(n.growth||"")} · 💰 CPM ${E(n.cpm||"")}</small><p>${E(n.why||"")}</p>${n.monetization?`<p>💵 ${E(n.monetization)}</p>`:""}</div><div class="dk-acts"><button class="ark-btn" data-tsniche2="${i}">🌑 ${E(T("Criar canal neste nicho"))}</button></div></div>`).join("")
+ :TS.tab==="profiles"?(d.profiles||[]).map(p=>`<div class="dk-it"><div class="dk-pf">${({YouTube:"▶️",TikTok:"🎵",Instagram:"📸"})[p.platform]||"👤"}</div><div><b>${E(p.name)}</b><small>${E(p.platform||"")} · ${E(p.niche||"")}</small><p>${E(p.why||"")}</p></div><div class="dk-acts">${p.url?`<a class="ark-btn sec" href="${E(p.url)}" target="_blank" rel="noopener">↗ ${E(T("Abrir"))}</a>`:""}</div></div>`).join("")
+ :(d.ideas||[]).map((x,i)=>`<div class="dk-it"><div class="dk-pf">💡</div><div><b>${E(x.title)}</b><small>${E(x.niche||"")}</small>${x.hook?`<p>🎣 ${E(x.hook)}</p>`:""}</div><div class="dk-acts"><button class="ark-btn" data-tslike="i${i}">🎬 ${E(T("Criar este vídeo"))}</button></div></div>`).join("")}</div>
+ ${(d.srcs||[]).length?`<details class="dk-src"><summary>🔗 ${E(T("Fontes da busca"))} (${d.srcs.length})</summary>${d.srcs.map(s=>`<a href="${E(s.u)}" target="_blank" rel="noopener">${E(s.t||s.u)}</a>`).join("")}</details>`:""}
+ <p class="ark-note">${E(T("Use as tendências como inspiração: crie roteiros, imagens e narração originais. Não copie vídeos, músicas ou imagens de outros canais."))}</p>`
+ :TS.busy?"":`<div class="dk-empty">📈 ${E(T("Toque em \"Buscar tendências de hoje\". A busca do dia fica salva e é refeita automaticamente a cada novo dia."))}</div>`}`}
+function shell(){const w=document.querySelector("#main .px-wrap");if(!w)return null;[...w.children].forEach(c=>{if(/px-top|px-back|px-fhead/.test(c.className)||c.id==="dk1")return;c.style.display="none"});let b=w.querySelector("#dk1");if(!b){b=document.createElement("div");b.id="dk1";b.className="ark-pg";w.appendChild(b)}return b}
+function render(){if(typeof route==="undefined"||route!==ID)return;const b=shell();if(!b)return;b.innerHTML=view()}
+function enter(){TS.data=cache()[ck()]||null;render();if(!TS.data&&!TS.busy)search()}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#dk1 [data-tsgo],#dk1 [data-tstab],#dk1 [data-tslike],#dk1 [data-tsniche2]");if(!t)return;e.preventDefault();const d=t.dataset;
+ if(d.tsgo){search();return}if(d.tstab){TS.tab=d.tstab;render();return}
+ if(d.tslike){const D=TS.data||{},o=d.tslike[0]==="v"?(D.videos||[])[+d.tslike.slice(1)]:(D.ideas||[])[+d.tslike.slice(1)];o&&makeLike({title:o.title,hook:o.hook||o.replicate,niche:o.niche});return}
+ if(d.tsniche2){const n=((TS.data||{}).niches||[])[+d.tsniche2],DG=window.ARK_DG&&ARK_DG();if(n&&DG){DG.niches=[{name:n.name,why:n.why,cpm:String(n.cpm||"").replace(/US\$\s*/,""),month:T("varia")}].concat((DG.niches||[]).filter(x=>x.name!==n.name)).slice(0,14);DG.step=0;try{go("dark-guide")}catch(x){}setTimeout(()=>{const b=document.querySelector('#main [data-dgniche="0"]');b&&b.click()},500)}return}});
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#dk1"))return;if(t.matches("[data-tsplat]"))TS.plat=t.value;if(t.matches("[data-tslang]"))TS.lang=t.value;const c=cache()[ck()];c&&(TS.data=c,render())});
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.matches&&t.matches("#dk1 [data-tsniche]"))TS.niche=t.value});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.matches&&e.target.matches("#dk1 [data-tsniche]")){TS.niche=e.target.value;search()}});
+try{if(!ALL.some(x=>x.id===ID)){const base=ALL.find(x=>x.id==="dark-guide")||ALL[0];const F=Object.assign({},base,{id:ID,name:"Tendências Dark do Dia",icon:"📈",badge:"NOVO",desc:"Busca diária ao vivo dos vídeos, nichos, canais e perfis sem rosto que estão crescendo e monetizando no YouTube, TikTok e Instagram — com \"Criar parecido\".",inputs:[],counts:[1],cat:"video"});
+ const cat=CATEGORIES.find(c=>c.id==="video");if(cat){const i=cat.features.findIndex(f=>f.id==="dark-guide");cat.features.splice(i>=0?i+1:0,0,F)}ALL.push(F);try{renderSidebar()}catch(e){}}}catch(e){console.warn("[ArkLab] tendências registro",e)}
+const _rf=renderFeature;renderFeature=function(f){const r=_rf.apply(this,arguments);try{f&&f.id===ID&&setTimeout(()=>{typeof route!=="undefined"&&route===ID&&enter()},0)}catch(e){}return r};
+const st=document.createElement("style");st.textContent=`
+.dk-lib{margin-top:14px;padding:14px;border-radius:16px;border:1px dashed var(--line);background:var(--soft)}.dk-lh{display:flex;justify-content:space-between;align-items:center;gap:8px}.dk-lh small{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--px-grad,var(--brand));color:#fff;margin-left:4px}
+.dk-fil{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.dk-fil input{flex:1;min-width:180px}.dk-fil select{max-width:230px}
+.dk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;max-height:460px;overflow:auto}
+.dk-n{display:grid;gap:4px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text)}.dk-n:hover{border-color:var(--brand)}
+.dk-n small{color:var(--muted);font-size:11.5px}.dk-n span{font-size:11.5px;font-weight:700;color:#16a34a}.dk-n p{font-size:12px;color:var(--muted);margin:0}
+.dk-hero{padding:22px;border-radius:22px;background:linear-gradient(135deg,#0b0b14,#3b1d6e 60%,#7c3aed);color:#fff;margin-bottom:14px}.dk-hero p{color:#e9e3ff;font-size:13.5px}
+.dk-meta{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dk-sum{margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:13.5px}
+.dk-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.dk-tabs button{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:12.5px;color:var(--text)}.dk-tabs button.on{background:var(--px-grad,var(--brand));color:#fff;border-color:transparent}.dk-tabs i{font-style:normal;opacity:.75;margin-left:4px}
+.dk-list{display:grid;gap:8px}.dk-it{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}@media(max-width:700px){.dk-it{grid-template-columns:32px 1fr}.dk-acts{grid-column:1/-1}}
+.dk-pf{font-size:24px;text-align:center}.dk-it small{display:block;color:var(--muted);font-size:12px;margin:2px 0}.dk-it p{font-size:12.5px;margin:4px 0 0;color:var(--text)}.dk-acts{display:flex;gap:6px;flex-wrap:wrap}.dk-acts a{text-decoration:none}
+.dk-src{margin-top:12px;font-size:12.5px}.dk-src a{display:block;margin:4px 0;color:var(--brand);word-break:break-all}.dk-trbox{margin:0 0 14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,#7c3aed 10%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,#7c3aed 35%,var(--line))}.dk-trh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.dk-trg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px}.dk-tri{display:grid;gap:4px;padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.dk-tri b{font-size:12.5px}.dk-tri small{color:var(--muted);font-size:11.5px}.dk-tri .ark-copy{justify-self:start}.dk-empty{padding:30px;text-align:center;border-radius:16px;background:var(--soft);color:var(--muted)}`;document.head.appendChild(st);
+try{Object.assign(TR,{"Tendências dark de hoje":["Today's dark trends","Tendencias dark de hoy"],"Ver todas":["See all","Ver todas"],"Buscar as tendências de hoje":["Search today's trends","Buscar las tendencias de hoy"],"Usar este nicho":["Use this niche","Usar este nicho"],"Pôr no radar":["Add to radar","Poner en el radar"],"Veja os vídeos, nichos e perfis sem rosto que estão crescendo hoje no YouTube, TikTok e Instagram e use direto no seu canal.":["See the faceless videos, niches and profiles growing today on YouTube, TikTok and Instagram and use them in your channel.","Mira los videos, nichos y perfiles sin rostro que crecen hoy en YouTube, TikTok e Instagram y úsalos en tu canal."],"Tendências Dark do dia":["Today's Dark Trends","Tendencias Dark del día"],"Buscar tendências de hoje":["Search today's trends","Buscar tendencias de hoy"],"Criar parecido":["Create similar","Crear parecido"],"Biblioteca de nichos dark":["Dark niche library","Biblioteca de nichos dark"],"Ver nichos prontos":["See ready niches","Ver nichos listos"],"Ideia enviada para o Radar do Guia de Canal Dark.":["Idea sent to the Dark Channel Guide radar.","Idea enviada al Radar de la Guía de Canal Dark."]})}catch(e){}
+}catch(e){console.warn("[ArkLab] dark",e)}})();
+
+</script>
+<script id="v46-money">
+/* v49.5 — TENDÊNCIAS & DINHEIRO: seção própria no menu (Tendências Dark do Dia + Guia "Como ganhar dinheiro com o ArkLab")
+   e um destaque no Início que mostra o que está em alta hoje e os caminhos para faturar usando as ferramentas do app. */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
+const ID="money-guide",CAT="trends";
+/* caminhos de renda: [id, ícone, título, o que vender, para quem, faixa de referência, passos (texto, ferramenta)] */
+const P=[
+["dark","🌑","Canal Dark monetizado","Vídeos sem aparecer no YouTube, Shorts, TikTok e Reels","Quem quer renda com anúncios, afiliados e patrocínios","Renda por anúncios depende de views, nicho e país; cresce com constância",[["Veja o que está em alta hoje","dark-trends"],["Escolha o nicho e o nome do canal","dark-guide"],["Crie o vídeo com roteiro, voz e legenda","prompt-video"],["Faça 3 thumbnails e publique","thumbnail"]]],
+["ebook","📚","E-books, PLR e livros","E-books, planners, livros infantis e de receitas para vender","Hotmart, Kiwify, Amazon KDP e sua própria loja","Produtos digitais de R$ 19 a R$ 97 são comuns; venda ilimitada",[["Gere o e-book completo pelo pedido","prompt-ebook"],["Crie livros infantis ou de colorir","kids-book"],["Faça a capa e os anúncios","ad-angles"],["Monte a página de vendas","site-builder"]]],
+["social","📣","Social media para negócios locais","Pacotes mensais de posts, carrosséis, stories e anúncios","Restaurantes, clínicas, lojas, salões e prestadores de serviço","Pacotes mensais costumam ir de R$ 300 a R$ 1.500 por cliente",[["Crie posts e carrosséis da marca","feed-branding"],["Gere ângulos de anúncio","ad-angles"],["Escreva legendas e roteiros","captions"],["Entregue vídeos curtos","oneimg-video"]]],
+["produto","📸","Fotos de produto e UGC para lojas","Fotos de catálogo, cenários e vídeos estilo UGC","Lojas de Shopee, Mercado Livre, Instagram e e-commerce","Por foto ou pacote: de R$ 15 a R$ 60 por imagem é uma faixa comum",[["Fotos de produto em cenários","product-photo"],["Vídeos UGC e avaliações","ugc"],["Troque fundo e remova objetos","change-bg"],["Mockups para a vitrine","mockup"]]],
+["ensaio","🤵","Ensaios fotográficos com IA","Fotos profissionais, corporativas, de família, gestante e formatura","Profissionais liberais, LinkedIn, famílias e formandos","Pacotes de 10 a 20 fotos costumam sair de R$ 47 a R$ 197",[["Ensaio Business para LinkedIn","business-shoot"],["Retrato profissional","headshot"],["Ensaio de família","family"],["Ensaio de gestante","maternity"]]],
+["sites","🌐","Sites e landing pages","Sites de vendas e páginas para negócios, com SEO","Negócios locais, infoprodutores e prestadores de serviço","Sites simples costumam ir de R$ 500 a R$ 2.500, mais manutenção mensal",[["Crie o site de vendas","site-builder"],["Faça a landing page","landing-ai"],["Diagnóstico de SEO e GEO","seo-geo"]]],
+["apps","📱","Micro apps e SaaS","Apps e ferramentas online para vender ou assinar","Nichos com dor clara: agenda, orçamento, cardápio, quiz, calculadoras","Assinaturas pequenas (R$ 9 a R$ 49/mês) somam com muitos clientes",[["Escolha um dos 59 modelos e personalize","micro-apps"],["Faça a página de vendas","landing-ai"],["Crie os anúncios de lançamento","ad-angles"]]],
+["vsl","🎬","Vídeos de venda e anúncios para clientes","VSLs, vídeos de produto e anúncios em vídeo","Infoprodutores, lojas e negócios que anunciam","Por vídeo: de R$ 80 a R$ 500, conforme duração e complexidade",[["Roteiro e VSL completa","vsl"],["Vídeo com as fotos do cliente","photo-video"],["Vídeo de 1 imagem para marketplace","oneimg-video"]]]];
+const ex=id=>{try{return!!byId(id)}catch(e){return!1}};
+/* ---------- registro: seção própria no menu ---------- */
+try{let cat=CATEGORIES.find(c=>c.id===CAT);if(!cat){cat={id:CAT,name:"Tendências & Dinheiro",icon:"📈",features:[]};CATEGORIES.unshift(cat)}
+ const vc=CATEGORIES.find(c=>c.id==="video");if(vc){const i=vc.features.findIndex(f=>f.id==="dark-trends");if(i>=0){const f=vc.features.splice(i,1)[0];f.cat=CAT;cat.features.some(x=>x.id===f.id)||cat.features.push(f);const a=ALL.find(x=>x.id==="dark-trends");a&&(a.cat=CAT)}}
+ if(!ALL.some(x=>x.id===ID)){const base=ALL.find(x=>x.id==="dark-guide")||ALL[0];const F=Object.assign({},base,{id:ID,name:"Como ganhar dinheiro com o ArkLab",icon:"💰",badge:"NOVO",desc:"8 caminhos para faturar com as ferramentas do app: o que vender, para quem, faixa de preço e o passo a passo com os botões das ferramentas.",inputs:[],counts:[1],cat:CAT});cat.features.unshift(F);ALL.push(F)}
+ try{renderSidebar()}catch(e){}}catch(e){console.warn("[ArkLab] tendências & dinheiro registro",e)}
+/* ---------- página do guia ---------- */
+const G={open:"dark"};
+function page(){const p=P.find(x=>x[0]===G.open)||P[0];
+ return`<div class="mg-hero"><div><span class="mg-pill">💰 ${E(T("Guia de renda"))}</span><h2>${E(T("Como ganhar dinheiro com o ArkLab"))}</h2><p>${E(T("Escolha um caminho, siga o passo a passo e use os botões para abrir cada ferramenta. Comece com um caminho só e faça 7 dias seguidos."))}</p></div><button class="mg-cta" data-go="dark-trends">📈 ${E(T("Ver o que está em alta hoje"))}</button></div>
+ <div class="mg-paths">${P.map(x=>`<button class="mg-path ${x[0]===p[0]?"on":""}" data-mgp="${x[0]}"><span>${x[1]}</span><b>${E(T(x[2]))}</b></button>`).join("")}</div>
+ <div class="mg-card"><h3>${p[1]} ${E(T(p[2]))}</h3><div class="mg-grid"><div><small>🛍️ ${E(T("O que vender"))}</small><p>${E(T(p[3]))}</p></div><div><small>🎯 ${E(T("Para quem"))}</small><p>${E(T(p[4]))}</p></div><div><small>💵 ${E(T("Faixa de referência"))}</small><p>${E(T(p[5]))}</p></div></div>
+ <h4>🪜 ${E(T("Passo a passo"))}</h4><div class="mg-steps">${p[6].filter(s=>ex(s[1])).map((s,i)=>`<div class="mg-step"><i>${i+1}</i><span>${E(T(s[0]))}</span><button class="mg-go" data-go="${E(s[1])}">${E(T("Abrir"))} ↗</button></div>`).join("")}</div>
+ <h4>🗓️ ${E(T("Plano de 7 dias"))}</h4><ol class="mg-7"><li>${E(T("Dia 1: escolha o nicho ou o tipo de cliente e crie 3 exemplos para o seu portfólio."))}</li><li>${E(T("Dia 2: monte a oferta (o que entrega, prazo e preço) e uma página ou perfil simples."))}</li><li>${E(T("Dias 3 a 5: publique todos os dias ou ofereça para 10 possíveis clientes por dia."))}</li><li>${E(T("Dia 6: entregue o primeiro trabalho ou venda e peça um depoimento."))}</li><li>${E(T("Dia 7: veja o que funcionou e repita em escala com os modos automáticos do app."))}</li></ol>
+ <p class="ark-note">${E(T("As faixas de preço e de renda são referências de mercado e variam por região, nicho e qualidade da entrega. Não são garantia de ganho."))}</p></div>`}
+function shell(){const w=document.querySelector("#main .px-wrap");if(!w)return null;[...w.children].forEach(c=>{if(/px-top|px-back|px-fhead/.test(c.className)||c.id==="mg1")return;c.style.display="none"});let b=w.querySelector("#mg1");if(!b){b=document.createElement("div");b.id="mg1";b.className="ark-pg";w.appendChild(b)}return b}
+function render(){if(typeof route==="undefined"||route!==ID)return;const b=shell();b&&(b.innerHTML=page())}
+const _rf=renderFeature;renderFeature=function(f){const r=_rf.apply(this,arguments);try{f&&f.id===ID&&setTimeout(render,0)}catch(e){}return r};
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-mgp]");if(!t)return;e.preventDefault();G.open=t.dataset.mgp;render();document.querySelector("#mg1 .mg-card")?.scrollIntoView({behavior:"smooth",block:"nearest"})});
+/* ---------- destaque no Início (chamariz) ---------- */
+function trendsToday(){try{const c=JSON.parse(localStorage.getItem("ark_dtrends_v1")||"{}"),d=new Date().toISOString().slice(0,10),k=Object.keys(c).filter(k=>k.startsWith(d)).pop();return k?c[k]:null}catch(e){return null}}
+function hookHTML(){const tr=trendsToday(),vids=tr&&(tr.videos||[]).slice(0,3),nis=tr&&(tr.niches||[]).slice(0,3);
+ return`<div class="mg-hook"><div class="mg-hk mg-hk1"><span class="mg-pill">📈 ${E(T("Em alta hoje"))}</span><h3>${E(T("Os vídeos sem rosto que estão dando dinheiro agora"))}</h3>
+ ${vids&&vids.length?`<ul>${vids.map(v=>`<li><b>${E(v.title)}</b><small>${E(v.platform||"")}${v.views?" · 👁️ "+E(v.views):""}</small></li>`).join("")}</ul>`:nis&&nis.length?`<ul>${nis.map(n=>`<li><b>${E(n.name)}</b><small>💰 CPM ${E(n.cpm||"")}</small></li>`).join("")}</ul>`:`<p>${E(T("A IA pesquisa todo dia no Google os canais, perfis e nichos dark que estão crescendo no YouTube, TikTok e Instagram."))}</p>`}
+ <button class="mg-cta" data-go="dark-trends">${E(T(tr?"Ver todas as tendências":"Ver tendências de hoje"))} →</button></div>
+ <div class="mg-hk mg-hk2"><span class="mg-pill">💰 ${E(T("Guia de renda"))}</span><h3>${E(T("Como ganhar dinheiro com o ArkLab"))}</h3><div class="mg-mini">${P.slice(0,6).map(x=>`<button data-go="${ID}" data-mgp2="${x[0]}">${x[1]} ${E(T(x[2]))}</button>`).join("")}</div>
+ <button class="mg-cta" data-go="${ID}">${E(T("Ver o passo a passo"))} →</button></div></div>`}
+function hook(){try{if(typeof route==="undefined"||route!=="home")return;const hero=document.querySelector("#main .px-hero");if(!hero)return;let h=document.getElementById("mg-hook");if(!h){h=document.createElement("div");h.id="mg-hook";hero.after(h)}const x=hookHTML();h.dataset.h!==x&&(h.innerHTML=x,h.dataset.h=x)}catch(e){}}
+let ht=null;new MutationObserver(()=>{clearTimeout(ht);ht=setTimeout(hook,100)}).observe(document.body,{childList:!0,subtree:!0});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-mgp2]");t&&(G.open=t.dataset.mgp2)},!0);
+const st=document.createElement("style");st.textContent=`
+.mg-pill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:#ffffff26;color:#fff}
+.mg-cta{border:0;border-radius:12px;padding:11px 16px;font-weight:800;color:#111;background:#fff;cursor:pointer;white-space:nowrap}
+.mg-hook{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}@media(max-width:820px){.mg-hook{grid-template-columns:1fr}}
+.mg-hk{display:grid;gap:10px;align-content:start;padding:20px;border-radius:22px;color:#fff;box-shadow:0 18px 40px -24px #000a}.mg-hk h3{margin:0;font-size:18px;line-height:1.25}.mg-hk p{margin:0;color:#ffffffd9;font-size:13px}
+.mg-hk1{background:linear-gradient(135deg,#0b0b14,#3b1d6e 60%,#7c3aed)}.mg-hk2{background:linear-gradient(135deg,#065f46,#0f766e 55%,#ca8a04)}
+.mg-hk ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.mg-hk li{padding:8px 10px;border-radius:12px;background:#ffffff14}.mg-hk li b{display:block;font-size:13px}.mg-hk li small{color:#ffffffbf;font-size:11.5px}
+.mg-hk .mg-cta,.mg-hk .mg-pill{justify-self:start}.mg-mini{display:flex;flex-wrap:wrap;gap:6px}.mg-mini button{border:1px solid #ffffff40;background:#ffffff18;color:#fff;border-radius:999px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer}
+.mg-hero{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;padding:24px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#065f46,#0f766e 55%,#ca8a04);margin-bottom:14px}.mg-hero h2{margin:8px 0 4px}.mg-hero p{margin:0;color:#ffffffd9;max-width:640px}
+.mg-paths{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:14px}.mg-path{display:flex;gap:8px;align-items:center;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}.mg-path span{font-size:20px}.mg-path b{font-size:13px}.mg-path.on{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-color:transparent}
+.mg-card{padding:20px;border-radius:20px;border:1px solid var(--line);background:var(--panel)}.mg-card h3{margin:0 0 12px}.mg-card h4{margin:18px 0 8px}
+.mg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:760px){.mg-grid{grid-template-columns:1fr}}.mg-grid>div{padding:12px;border-radius:14px;background:var(--soft)}.mg-grid small{font-weight:800;color:var(--muted)}.mg-grid p{margin:4px 0 0;font-size:13px}
+.mg-steps{display:grid;gap:8px}.mg-step{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line)}.mg-step i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:800;font-size:12px;flex:none}.mg-step span{flex:1;font-size:13.5px}
+.mg-go{border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}.mg-7{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px}`;document.head.appendChild(st);
+Object.assign(TR,{"💰 Tendências e dinheiro":["💰 Trends and money","💰 Tendencias y dinero"],"Tendências & Dinheiro":["Trends & Money","Tendencias y Dinero"],"Como ganhar dinheiro com o ArkLab":["How to make money with ArkLab","Cómo ganar dinero con ArkLab"],"Guia de renda":["Income guide","Guía de ingresos"],"Em alta hoje":["Trending today","En tendencia hoy"],
+ "Os vídeos sem rosto que estão dando dinheiro agora":["The faceless videos making money right now","Los videos sin rostro que están dando dinero ahora"],"Ver todas as tendências":["See all trends","Ver todas las tendencias"],"Ver tendências de hoje":["See today's trends","Ver tendencias de hoy"],"Ver o passo a passo":["See the step-by-step","Ver el paso a paso"],
+ "Ver o que está em alta hoje":["See what's trending today","Ver lo que está en tendencia hoy"],"O que vender":["What to sell","Qué vender"],"Para quem":["For whom","Para quién"],"Faixa de referência":["Reference range","Rango de referencia"],"Passo a passo":["Step by step","Paso a paso"],"Plano de 7 dias":["7-day plan","Plan de 7 días"],"Abrir":["Open","Abrir"],
+ "A IA pesquisa todo dia no Google os canais, perfis e nichos dark que estão crescendo no YouTube, TikTok e Instagram.":["Every day the AI searches Google for the faceless channels, profiles and niches growing on YouTube, TikTok and Instagram.","Cada día la IA busca en Google los canales, perfiles y nichos dark que crecen en YouTube, TikTok e Instagram."],
+ "Escolha um caminho, siga o passo a passo e use os botões para abrir cada ferramenta. Comece com um caminho só e faça 7 dias seguidos.":["Pick a path, follow the steps and use the buttons to open each tool. Start with one path and do 7 days in a row.","Elige un camino, sigue el paso a paso y usa los botones para abrir cada herramienta. Empieza con un camino y haz 7 días seguidos."],
+ "As faixas de preço e de renda são referências de mercado e variam por região, nicho e qualidade da entrega. Não são garantia de ganho.":["Price and income ranges are market references and vary by region, niche and delivery quality. They are not a guarantee of earnings.","Los rangos de precio e ingresos son referencias de mercado y varían por región, nicho y calidad. No son garantía de ganancias."]});
+}catch(e){console.warn("[ArkLab] tendências & dinheiro",e)}})();
+
+</script>
+<script id="v46-dgsave">
+/* v49.5 — GUIA DE CANAL DARK: cada canal criado fica SALVO NA CONTA (nuvem do Google da conta do Gemini), além do navegador.
+   Salva sozinho a cada mudança, ao sair da página e no botão "💾 Salvar canal"; ao abrir o guia, os canais da conta voltam para "Meus canais". */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}};
+const user=()=>{try{return String(AUTH.session&&(AUTH.session.email||AUTH.session.user&&AUTH.session.user.email)||"").toLowerCase()}catch(e){return""}};
+const LK=()=>"ark_dg_lib_"+(user()||"anon"),lget=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const DC={async c(){try{const c=await withTimeout(CLOUD.init(),15e3);return c&&c.db?c:null}catch(e){return null}},col(c){return c.F.collection(c.db,...c.base,"arklab_dgchannels")}};
+const ST={last:"",at:0,err:"",pulled:0,busy:0};
+const has=o=>o&&(o.niche||o.name||(o.radar||[]).length);
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h+":"+s.length};
+function libPut(o){const k=LK(),L=(lget(k,[])||[]).filter(x=>x&&x.id&&x.id!==o.id);L.unshift(o);lset(k,L.slice(0,40));/* também guarda na lista "anon" se o e-mail não estiver disponível agora */if(user()){const a=lget("ark_dg_lib_anon",null);a&&a.length&&lset("ark_dg_lib_anon",a.filter(x=>x&&x.id!==o.id))}}
+async function push(force){const D=window.ARK_DG&&ARK_DG();if(!has(D)||ST.busy)return;const o=Object.assign({},D,{thumbs:[],owner:D.owner||user()}),js=JSON.stringify(o),h=hash(js);if(!force&&h===ST.last)return;ST.busy=1;
+ try{libPut(o);const c=await DC.c();if(!c){ST.err="local";return}await c.F.setDoc(c.F.doc(DC.col(c),o.id),{id:o.id,owner:user(),ts:Date.now(),name:String(o.name||(o.niche&&o.niche.name)||"").slice(0,120),data:js.slice(0,900000)});ST.last=h;ST.at=Date.now();ST.err=""}
+ catch(e){ST.err=String(e&&e.message||e);console.warn("[ArkLab] canal na nuvem",e)}finally{ST.busy=0;paint()}}
+async function pull(){const c=await DC.c();if(!c)return 0;let docs=[];try{const q=await withTimeout(c.F.getDocs(DC.col(c)),15e3);docs=q?q.docs.map(d=>d.data()):[]}catch(e){console.warn("[ArkLab] canais da conta",e);return 0}
+ const u=user(),k=LK(),L=(lget(k,[])||[]).filter(x=>x&&x.id);let ch=0;
+ docs.forEach(d=>{if(d.owner&&u&&d.owner!==u)return;let o=null;try{o=JSON.parse(d.data||"null")}catch(e){}if(!o||!o.id)return;o.ts=Math.max(o.ts||0,0);const i=L.findIndex(x=>x.id===o.id);if(i<0){L.push(o);ch++}else if((o.ts||0)>(L[i].ts||0)){L[i]=o;ch++}});
+ /* canais que só existiam na lista "anon" (e-mail indisponível na hora) passam para a conta */
+ if(u){(lget("ark_dg_lib_anon",[])||[]).forEach(o=>{o&&o.id&&!L.some(x=>x.id===o.id)&&(L.push(o),ch++)})}
+ if(ch){L.sort((a,b)=>(b.ts||0)-(a.ts||0));lset(k,L.slice(0,40))}
+ /* se o guia está vazio, abre o canal mais recente */
+ const D=window.ARK_DG&&ARK_DG();if(D&&!has(D)&&L[0]){lset("ark_dg",Object.assign({},L[0],{thumbs:[]}));window.ARK_DGRELOAD&&ARK_DGRELOAD()}
+ ST.pulled=Date.now();if(ch||D&&!has(D))window.ARK_DGREFRESH&&ARK_DGREFRESH();return ch}
+async function del(id){const c=await DC.c();if(!c||!id)return;try{await c.F.deleteDoc(c.F.doc(DC.col(c),id))}catch(e){}}
+/* indicador + botão salvar na barra "Meus canais" */
+function paint(){const n=document.querySelector("#main .ark-dglib .ark-dglib-n");if(!n)return;const D=window.ARK_DG&&ARK_DG();const t=ST.at?`☁️ ${T("Salvo na sua conta às")} ${new Date(ST.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`:ST.err==="local"?`💾 ${T("Salvo neste navegador")}`:has(D)?`⏳ ${T("Salvando…")}`:`☁️ ${T("Salvo neste navegador e na sua conta")}`;n.textContent!==t&&(n.textContent=t);
+ const lib=n.parentElement;if(lib&&!lib.querySelector("[data-dgsavenow]")&&has(D)){const b=document.createElement("button");b.className="ark-dgch";b.dataset.dgsavenow="1";b.textContent="💾 "+T("Salvar canal");n.before(b)}}
+let mt=null;new MutationObserver(()=>{if(typeof route==="undefined"||route!=="dark-guide")return;clearTimeout(mt);mt=setTimeout(paint,80)}).observe(document.body,{childList:!0,subtree:!0});
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-dgsavenow],[data-dgdel]");if(!t)return;
+ if(t.dataset.dgsavenow){e.preventDefault();e.stopPropagation();await push(!0);toast(ST.at&&!ST.err?"☁️ "+T("Canal salvo na sua conta."):"💾 "+T("Canal salvo neste navegador."));return}
+ if(t.dataset.dgdel&&t.classList.contains("arm")){const D=window.ARK_DG&&ARK_DG(),id=D&&D.id;setTimeout(()=>{const L=lget(LK(),[])||[];!L.some(x=>x.id===id)&&del(id)},600)}},!0);
+/* salva sozinho: a cada 4 s se algo mudou, ao esconder a página e ao sair */
+setInterval(()=>{push(!1)},4000);
+document.addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"&&push(!0)});window.addEventListener("pagehide",()=>push(!0));
+/* busca os canais da conta ao entrar no guia e logo depois do login */
+let pt=0;setInterval(()=>{try{if(!AUTH||!AUTH.session&&CONFIG.authUrl)return;const on=typeof route!=="undefined"&&route==="dark-guide";if(!ST.pulled||on&&Date.now()-ST.pulled>6e4&&Date.now()-pt>6e4){pt=Date.now();pull()}}catch(e){}},2500);
+window.ARK_DGCLOUD={push,pull,state:ST};
+Object.assign(TR,{"Salvo na sua conta às":["Saved to your account at","Guardado en tu cuenta a las"],"Salvo neste navegador":["Saved in this browser","Guardado en este navegador"],"Salvando…":["Saving…","Guardando…"],"Salvar canal":["Save channel","Guardar canal"],"Canal salvo na sua conta.":["Channel saved to your account.","Canal guardado en tu cuenta."],"Canal salvo neste navegador.":["Channel saved in this browser.","Canal guardado en este navegador."]});
+}catch(e){console.warn("[ArkLab] canais na nuvem",e)}})();
+
+</script>
+<script id="v46-resume">
+/* v49.5 — "CONTINUE DE ONDE PAROU" igual para VÍDEOS e CANAIS DARK: os dois ficam salvos na conta (nuvem) e aparecem no Início
+   num só cartão, com o botão para voltar exatamente onde parou — mesmo depois de a página recarregar, o computador desligar ou o navegador ser limpo. */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
+const VK="ark_vjob",user=()=>{try{return String(AUTH.session&&(AUTH.session.email||AUTH.session.user&&AUTH.session.user.email)||"").toLowerCase()}catch(e){return""}};
+const C={async c(){try{const c=await withTimeout(CLOUD.init(),15e3);return c&&c.db?c:null}catch(e){return null}},ref(c){return c.F.doc(c.db,...c.base,"arklab_resume","video")}};
+const lget=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+const R={video:null,vAt:0,lastV:""};
+/* 1) marca do vídeo em andamento também na conta */
+async function pushV(){const j=lget(VK),s=JSON.stringify(j||null);if(s===R.lastV)return;R.lastV=s;const c=await C.c();if(!c)return;try{await c.F.setDoc(C.ref(c),{owner:user(),data:s,ts:Date.now()})}catch(e){}}
+async function pullV(){const c=await C.c();if(!c)return;try{const d=await withTimeout(c.F.getDoc(C.ref(c)),12e3),o=d&&d.exists&&d.exists()?d.data():null;if(!o||o.owner&&user()&&o.owner!==user())return;const j=JSON.parse(o.data||"null");
+ if(j&&j.pid&&Date.now()-(j.beat||0)<7*864e5){R.video=j;if(!lget(VK))try{localStorage.setItem(VK,o.data);R.lastV=o.data}catch(e){}}else R.video=null}catch(e){}}
+setInterval(pushV,5000);
+/* 2) canais dark recentes (vêm de "Meus canais", que agora é sincronizado com a conta) */
+function channels(){try{const L=JSON.parse(localStorage.getItem("ark_dg_lib_"+(user()||"anon"))||"[]")||[];return L.filter(c=>c&&c.id&&(c.niche||c.name)).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,3)}catch(e){return[]}}
+const STEPS=["Nicho","Nome","Monetização","Vídeo","Thumbnail","Publicar"];
+function chStep(c){return c.pub?6:(c.thumbs&&c.thumbs.length)||(c.thumbIds||[]).length?5:c.idea?4:c.plan?3:c.name?2:c.niche?1:0}
+function cardHTML(){const v=R.video||lget(VK),chs=channels();if(!(v&&v.pid)&&!chs.length)return"";
+ const vtxt=v&&v.pid?(v.stage==="scenes"?`${T("Cenas criadas")}: ${v.done||0}/${v.total||"?"}`:v.stage==="render"?T("A gravação foi interrompida — tudo o que já foi criado está guardado"):T("O estúdio de vídeo estava aberto")):"";
+ return`<div class="rs-card"><div class="rs-h"><b>▶️ ${E(T("Continue de onde parou"))}</b><small>☁️ ${E(T("Salvo na sua conta"))}</small></div><div class="rs-list">
+ ${v&&v.pid?`<div class="rs-it"><span class="rs-ic">🎬</span><div><b>${E(v.title||T("Seu vídeo"))}</b><small>${E(vtxt)}</small></div><button data-rsgo="video">${E(T("Continuar vídeo"))} →</button></div>`:""}
+ ${chs.map(c=>{const n=chStep(c);return`<div class="rs-it"><span class="rs-ic">🌑</span><div><b>${E(c.name||(c.niche&&c.niche.name)||T("Canal sem nome"))}</b><small>${E(T("Canal dark"))} · ${n>=6?E(T("pronto para publicar")):`${E(T("etapa"))} ${Math.min(6,n+1)}/6: ${E(T(STEPS[Math.min(5,n)]))}`} · ${(c.radar||[]).length} 📡 · ${(c.made||[]).length} 🎬</small><div class="rs-bar"><i style="width:${Math.round(Math.min(6,n)/6*100)}%"></i></div></div><button data-rsch="${E(c.id)}">${E(T("Continuar canal"))} →</button></div>`}).join("")}</div></div>`}
+function paint(){try{if(typeof route==="undefined"||route!=="home")return;const anchor=document.getElementById("mg-hook")||document.querySelector("#main .px-hero");if(!anchor)return;let b=document.getElementById("rs-box");const h=cardHTML();if(!h){b&&b.remove();return}
+ if(!b){b=document.createElement("div");b.id="rs-box";anchor.after(b)}else if(b.previousElementSibling!==anchor)anchor.after(b);b.dataset.h!==h&&(b.innerHTML=h,b.dataset.h=h)}catch(e){}}
+let pt=null;new MutationObserver(()=>{clearTimeout(pt);pt=setTimeout(paint,150)}).observe(document.body,{childList:!0,subtree:!0});
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-rsgo],[data-rsch]");if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.rsch){const id=t.dataset.rsch,c=channels().find(x=>x.id===id);if(!c)return;try{localStorage.setItem("ark_dg",JSON.stringify(Object.assign({},c,{thumbs:[]})))}catch(x){}window.ARK_DGRELOAD&&ARK_DGRELOAD();try{go("dark-guide")}catch(x){}return}
+ const v=R.video||lget(VK);if(!v||!v.pid)return;t.disabled=!0;t.textContent="⏳";try{let p=window.ARK_PDB&&await ARK_PDB.get("projects",v.pid);if(!p&&window.ARK_VPROJ&&ARK_VPROJ.cloudPull){await ARK_VPROJ.cloudPull();p=await ARK_PDB.get("projects",v.pid)}
+  if(!p){toast(T("Não encontrei o projeto. Veja em Minhas criações › Projetos de vídeo."));return}document.getElementById("ark-resume")?.remove();await ARK_VPROJ.openProject(p);setTimeout(()=>toast(p.draft?T("Abri as cenas que já estavam prontas. Revise os blocos e clique em gerar o vídeo."):T("Projeto aberto como você deixou. Clique em gerar o vídeo para terminar.")),1500)}
+ catch(err){toast(String(err&&err.message||err))}finally{t.disabled=!1;t.textContent=T("Continuar vídeo")+" →"}},!0);
+/* busca na conta logo depois do login e a cada vez que volta ao Início */
+let last=0;setInterval(async()=>{try{if(!AUTH||!AUTH.session&&CONFIG.authUrl)return;const on=typeof route!=="undefined"&&route==="home";if(!last||on&&Date.now()-last>9e4){last=Date.now();await pullV();window.ARK_DGCLOUD&&await ARK_DGCLOUD.pull().catch(()=>0);paint()}}catch(e){}},2500);
+window.ARK_RESUME={pullV,pushV,state:R};
+const st=document.createElement("style");st.textContent=`
+.rs-card{margin:16px 0;padding:16px;border-radius:20px;border:1px solid color-mix(in srgb,#7c3aed 35%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,#7c3aed 8%,var(--panel)),var(--panel))}
+.rs-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.rs-h b{font-size:16px}.rs-h small{color:var(--muted);font-size:12px}
+.rs-list{display:grid;gap:8px}.rs-it{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.rs-ic{font-size:22px;text-align:center}.rs-it b{display:block;font-size:13.5px}.rs-it small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.rs-bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px;max-width:260px}.rs-bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#7c3aed)}
+.rs-it button{border:0;border-radius:12px;padding:9px 14px;font-weight:800;color:#fff;background:linear-gradient(90deg,#7c3aed,#db2777);cursor:pointer;white-space:nowrap}
+@media(max-width:600px){.rs-it{grid-template-columns:28px 1fr}.rs-it button{grid-column:1/-1}}`;document.head.appendChild(st);
+Object.assign(TR,{"Continue de onde parou":["Continue where you left off","Continúa donde lo dejaste"],"Salvo na sua conta":["Saved to your account","Guardado en tu cuenta"],"Cenas criadas":["Scenes created","Escenas creadas"],"A gravação foi interrompida — tudo o que já foi criado está guardado":["Recording was interrupted — everything created so far is saved","La grabación se interrumpió — todo lo creado está guardado"],
+ "O estúdio de vídeo estava aberto":["The video studio was open","El estudio de video estaba abierto"],"Continuar vídeo":["Continue video","Continuar video"],"Canal dark":["Dark channel","Canal dark"],"pronto para publicar":["ready to publish","listo para publicar"],"etapa":["step","paso"],"Continuar canal":["Continue channel","Continuar canal"]});
+}catch(e){console.warn("[ArkLab] continuar de onde parou",e)}})();
+
+</script>
+<script id="v46-vui">
+/* v49.5 — EDITOR DE VÍDEO: barra de etapas redesenhada, legendas maiores com novos motions (subir, cair, deslizar, zoom, desfoque, onda, karaokê),
+   12 estilos de legenda premium, 6 estilos de títulos animados e "✨ Editar com IA" (você escreve o que quer e a IA ajusta o editor). */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
+const K="ark_capx_v1",get=()=>{try{return Object.assign({size:1.15,anim:"auto",ov:"grad",pulse:!1},JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){return{size:1.15,anim:"auto",ov:"grad",pulse:!1}}},put=o=>{try{localStorage.setItem(K,JSON.stringify(Object.assign(get(),o)))}catch(e){}};
+window.ARK_CAPX=c=>{const g=get();return Object.assign({},c,{zs:g.size,anim:g.anim&&g.anim!=="auto"?g.anim:c.anim,pulse:g.pulse||c.pulse})};
+/* ---------- 12 estilos novos de legenda ---------- */
+const C=(name,o)=>({name,font:"Inter",w:900,size:1,up:!1,fill:"#ffffff",stroke:.18,sc:"#000000",hl:"color",hc:"#FFD60A",ht:"#000000",anim:"pop",pos:"low",max:5,...o});
+const NEW=[C("Premium dourado",{font:"Montserrat",w:900,stroke:.14,hc:"#f5c542",anim:"rise",max:4}),C("Kinetic gigante",{font:"Anton",w:400,up:!0,size:1.3,max:2,anim:"zoom",hc:"#22d3ee",pos:"mid"}),
+ C("Karaokê roxo",{font:"Poppins",w:800,stroke:.16,hl:"none",anim:"karaoke",hc:"#c084fc",max:6}),C("Onda neon",{font:"Montserrat",w:900,stroke:0,glow:"#22d3ee",hc:"#a5f3fc",anim:"wave"}),
+ C("Desfoque cinema",{font:"Bebas Neue",w:400,up:!0,stroke:0,shadow:!0,ls:.06,hl:"none",anim:"blur",size:1.2,max:5}),C("Subindo bold",{font:"Archivo Black",w:400,up:!0,hc:"#facc15",anim:"rise",max:3}),
+ C("Queda impacto",{font:"Anton",w:400,up:!0,hc:"#ef4444",anim:"drop",max:2,size:1.35}),C("Deslizar clean",{font:"Poppins",w:800,stroke:0,shadow:!0,hc:"#38bdf8",anim:"slide",max:5}),
+ C("Viral amarelo grande",{font:"Montserrat",w:900,up:!0,size:1.5,pos:"mid",max:2,hc:"#FFE600",pulse:!0}),C("Dark documentário",{font:"Oswald",w:600,up:!0,stroke:0,bar:"rgba(0,0,0,.6)",hl:"color",hc:"#f87171",anim:"blur",size:.95,max:6}),
+ C("Brilho dourado",{font:"Playfair Display",w:700,italic:!0,stroke:0,glow:"#f5b300",hc:"#fde68a",anim:"rise",max:5}),C("Podcast degradê",{w:900,stroke:0,box:"rgba(17,17,17,.85)",hl:"pill",hc:"grad",ht:"#ffffff",anim:"rise",max:4})];
+try{const L=window.ARK_VIDEO2&&ARK_VIDEO2.CAPS;if(L&&!L.some(c=>c.name==="Premium dourado"))L.push(...NEW)}catch(e){}
+/* ---------- estilos dos títulos animados ---------- */
+const OVS={grad:"Degradê ArkLab",neon:"Neon",glass:"Vidro",tape:"Fita amarela",d3:"Impacto 3D",min:"Minimalista",red:"Alerta vermelho"};
+window.ARK_OVSTYLE=(x,bx,by,sw,tw,lh,f2,lt,rr)=>{const s=get().ov;if(!s||s==="grad")return!1;const X=bx-f2*.4,Y=by-lh*.5,Wd=sw+f2*.8;
+ if(s==="neon"){x.shadowColor="#22d3ee";x.shadowBlur=f2*.7;x.strokeStyle="#22d3ee";x.lineWidth=Math.max(2,f2*.08);rr(X,Y,Wd,lh,f2*.25);x.stroke();x.fillStyle="rgba(8,12,30,.55)";x.fill();x.shadowBlur=f2*.5;x.fillStyle="#e0fbff";return!0}
+ if(s==="glass"){x.fillStyle="rgba(255,255,255,.2)";x.shadowColor="rgba(0,0,0,.3)";x.shadowBlur=f2*.5;rr(X,Y,Wd,lh,f2*.3);x.fill();x.shadowColor="transparent";x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=Math.max(1.5,f2*.04);x.stroke();x.fillStyle="#fff";x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=f2*.2;return!0}
+ if(s==="tape"){x.save();x.translate(bx+sw/2,by);x.rotate(.012);x.translate(-(bx+sw/2),-by);x.fillStyle="#FFE600";x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=f2*.3;x.shadowOffsetY=f2*.08;x.fillRect(X,Y,Wd,lh);x.restore();x.fillStyle="#111";return!0}
+ if(s==="d3"){for(let k=6;k>0;k--){x.fillStyle=`rgba(${60+k*10},20,${90+k*12},1)`;rr(X+k*f2*.035,Y+k*f2*.035,Wd,lh,f2*.2);x.fill()}const g=x.createLinearGradient(X,Y,X,Y+lh);g.addColorStop(0,"#fb7185");g.addColorStop(1,"#e11d48");x.fillStyle=g;rr(X,Y,Wd,lh,f2*.2);x.fill();x.fillStyle="#fff";return!0}
+ if(s==="min"){x.fillStyle="#fff";x.shadowColor="rgba(0,0,0,.7)";x.shadowBlur=f2*.35;x.shadowOffsetY=f2*.06;return!0}
+ if(s==="red"){const p=.85+.15*Math.sin(lt*8);x.fillStyle=`rgba(220,38,38,${p})`;x.shadowColor="rgba(220,38,38,.6)";x.shadowBlur=f2*.6;rr(X,Y,Wd,lh,f2*.12);x.fill();x.shadowColor="transparent";x.fillStyle="#fff";return!0}return!1};
+/* ---------- controles no passo "Legenda" ---------- */
+const SIZES=[[1,"M"],[1.15,"G"],[1.3,"GG"],[1.5,"XG"]],ANIMS=[["auto","Do estilo"],["pop","Pop"],["rise","Subir"],["drop","Cair"],["slide","Deslizar"],["zoom","Zoom"],["blur","Desfoque"],["wave","Onda"],["karaoke","Karaokê"],["reveal","Revelar"],["type","Digitando"]];
+function ctlHTML(){const g=get();return`<div class="vx-ctl"><div><label>🔠 ${E(T("Tamanho da legenda"))}</label><div class="vx-ch">${SIZES.map(([v,l])=>`<button type="button" data-vxsz="${v}" class="${Math.abs(g.size-v)<.01?"on":""}">${l}</button>`).join("")}</div></div>
+ <div><label>🎞️ ${E(T("Movimento da legenda"))}</label><div class="vx-ch">${ANIMS.map(([v,l])=>`<button type="button" data-vxan="${v}" class="${g.anim===v?"on":""}">${E(T(l))}</button>`).join("")}</div></div>
+ <div><label>🏷️ ${E(T("Estilo dos títulos animados"))}</label><div class="vx-ch">${Object.entries(OVS).map(([v,l])=>`<button type="button" data-vxov="${v}" class="${g.ov===v?"on":""}">${E(T(l))}</button>`).join("")}</div></div>
+ <label class="vx-pl"><input type="checkbox" data-vxpulse ${g.pulse?"checked":""}> ${E(T("Palavra falada pulsando"))}</label>
+ <div class="vx-prev" aria-hidden="true">${["Sua","legenda","em","movimento"].map((w,i)=>`<span style="animation-delay:${i*.18}s" class="vx-a-${g.anim==="auto"?"pop":g.anim}">${E(T(w))}</span>`).join(" ")}</div></div>`}
+function inject(){const box=document.querySelector(".arkv5 .arkv-caps");if(!box)return;const s5=box.closest(".s5");if(s5){const h=s5.querySelector("h4");h&&!h.dataset.vx&&(h.dataset.vx=1,h.innerHTML=h.innerHTML.replace(/\(30 /,"("+(30+NEW.length)+" "))}
+ let c=box.parentElement.querySelector(".vx-ctl-w");if(!c){c=document.createElement("div");c.className="vx-ctl-w";box.after(c)}const h2=ctlHTML();c.dataset.h!==h2&&(c.innerHTML=h2,c.dataset.h=h2);
+ /* ✨ editar com IA */
+ const m=document.querySelector(".arkv5"),nav=m&&m.querySelector(".stp5");if(m&&nav&&!m.querySelector(".vx-ai")){const a=document.createElement("div");a.className="vx-ai";a.innerHTML=`<span class="vx-spark">✨</span><input data-vxai placeholder="${E(T("Editar com IA: ex. \"legenda gigante amarela subindo, títulos neon, câmera mais dinâmica e cortes rápidos\""))}"><button type="button" data-vxgo>${E(T("Aplicar"))}</button>`;nav.after(a)}
+ /* barra de etapas: progresso */
+ if(nav){const bs=[...nav.querySelectorAll("[data-stp]:not([data-stp=all])")],i=bs.findIndex(b=>b.classList.contains("on")),all=nav.querySelector('[data-stp="all"]').classList.contains("on");const gc=`repeat(${bs.length},minmax(0,1fr)) auto`;window.innerWidth>640&&nav.style.gridTemplateColumns!==gc&&(nav.style.gridTemplateColumns=gc);let pr=nav.querySelector(".vx-pr");if(!pr){pr=document.createElement("div");pr.className="vx-pr";pr.innerHTML="<i></i>";nav.appendChild(pr)}pr.firstChild.style.width=(all?100:Math.round((i+1)/bs.length*100))+"%";
+  let lb=nav.querySelector(".vx-lb");if(!lb){lb=document.createElement("span");lb.className="vx-lb";nav.prepend(lb)}const txt=all?T("Todas as etapas"):`${T("Etapa")} ${i+1} ${T("de")} ${bs.length}`;lb.textContent!==txt&&(lb.textContent=txt)}}
+let tm=null;new MutationObserver(()=>{if(!document.querySelector(".arkv5"))return;clearTimeout(tm);tm=setTimeout(inject,60)}).observe(document.body,{childList:!0,subtree:!0,attributes:!0,attributeFilter:["class"]});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-vxsz],[data-vxan],[data-vxov]");if(!t)return;e.preventDefault();e.stopPropagation();const d=t.dataset;d.vxsz?put({size:+d.vxsz}):d.vxan?put({anim:d.vxan}):put({ov:d.vxov});inject()},!0);
+document.addEventListener("change",e=>{const t=e.target;t&&t.matches&&t.matches("[data-vxpulse]")&&(put({pulse:t.checked}),inject())},!0);
+/* ---------- ✨ Editar com IA: a IA lê os controles do editor e ajusta tudo pelo pedido ---------- */
+function controls(){const m=document.querySelector(".arkv5");if(!m)return[];return[...m.querySelectorAll("select[id],input[type=checkbox][id],input[type=range][id]")].map(el=>{const lab=(el.closest("label")&&el.closest("label").textContent||((el.parentElement&&el.parentElement.querySelector(".arkv-l"))||{}).textContent||el.id).trim().slice(0,60);
+ return el.tagName==="SELECT"?{id:el.id,label:lab,type:"select",value:el.value,options:[...el.options].map(o=>o.value).slice(0,60)}:el.type==="checkbox"?{id:el.id,label:lab,type:"checkbox",value:el.checked}:{id:el.id,label:lab,type:"range",value:el.value,min:el.min,max:el.max}})}
+async function aiEdit(req){const m=document.querySelector(".arkv5");if(!m||!req.trim())return;const btn=m.querySelector("[data-vxgo]");btn&&(btn.disabled=!0,btn.textContent="⏳");
+ const caps=(window.ARK_VIDEO2&&ARK_VIDEO2.CAPS||[]).map(c=>c.name),trs=[...m.querySelectorAll("[data-tr]")].map(b=>b.dataset.tr);
+ const p=`You edit a video editor UI for the user. User request (in any language): """${req}"""
+Current controls (JSON): ${JSON.stringify(controls())}
+Extra settings: caption style names: ${JSON.stringify(caps)}; caption size: [1,1.15,1.3,1.5]; caption motion: ${JSON.stringify(ANIMS.map(a=>a[0]))}; title style: ${JSON.stringify(Object.keys(OVS))}; transitions: ${JSON.stringify(trs)}; pulse: true/false.
+Return ONLY JSON: {"set":[{"id":"control id","value":"exact option value, true/false or number"}],"capStyle":"name or empty","capSize":number or null,"capAnim":"or empty","titleStyle":"or empty","transition":"or empty","pulse":true|false|null,"summary":["short list of what you changed, in the user's language"]}. Change only what the request asks for; use exact option values from the lists.`;
+ let j=null;try{const t=await genText([{role:"user",parts:[{text:p}]}],"You are a precise video-editing assistant. Valid JSON only.");j=JSON.parse((t.match(/\{[\s\S]*\}/)||[t])[0])}catch(e){toast("⚠️ "+T("Não consegui entender o pedido. Tente de outro jeito."))}
+ const done=[];if(j){(j.set||[]).forEach(s=>{const el=document.getElementById(s.id);if(!el||!m.contains(el))return;if(el.tagName==="SELECT"){const o=[...el.options].find(o=>o.value===String(s.value))||[...el.options].find(o=>o.value.toLowerCase().includes(String(s.value).toLowerCase()));if(o&&el.value!==o.value){el.value=o.value;el.dispatchEvent(new Event("change",{bubbles:!0}));done.push(s.id)}}else if(el.type==="checkbox"){const v=s.value===!0||s.value==="true";if(el.checked!==v){el.checked=v;el.dispatchEvent(new Event("change",{bubbles:!0}));done.push(s.id)}}else{el.value=s.value;el.dispatchEvent(new Event("input",{bubbles:!0}));el.dispatchEvent(new Event("change",{bubbles:!0}));done.push(s.id)}});
+  if(j.capStyle){const tl=[...m.querySelectorAll("[data-cap5]")].find(x=>x.dataset.cap5===j.capStyle);tl&&(tl.click(),done.push("cap"))}
+  if(j.transition){const tb=m.querySelector(`[data-tr="${CSS.escape(j.transition)}"]`);tb&&(tb.click(),done.push("tr"))}
+  const o={};j.capSize&&(o.size=+j.capSize);j.capAnim&&ANIMS.some(a=>a[0]===j.capAnim)&&(o.anim=j.capAnim);j.titleStyle&&OVS[j.titleStyle]&&(o.ov=j.titleStyle);typeof j.pulse==="boolean"&&(o.pulse=j.pulse);Object.keys(o).length&&(put(o),done.push("cx"));inject();
+  const sm=(j.summary||[]).slice(0,8);toast(done.length?"✨ "+(sm.join(" · ")||T("Editor ajustado.")):T("Nada para mudar com esse pedido."))}
+ btn&&(btn.disabled=!1,btn.textContent=T("Aplicar"))}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-vxgo]");if(!t)return;e.preventDefault();e.stopPropagation();const i=t.parentElement.querySelector("[data-vxai]");i&&aiEdit(i.value)},!0);
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.matches&&e.target.matches("[data-vxai]")){e.preventDefault();aiEdit(e.target.value)}},!0);
+const st=document.createElement("style");st.textContent=`
+/* barra de etapas redesenhada */
+.arkv5 .stp5{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:8px!important;align-items:stretch;padding:12px!important;margin:4px 0 14px!important;border:1px solid var(--line)!important;border-radius:18px;background:color-mix(in srgb,var(--card,#fff) 92%,transparent)!important;backdrop-filter:blur(10px);box-shadow:0 10px 30px -22px #0008;position:sticky;top:0}
+.arkv5 .stp5 .vx-lb{grid-column:1/-1;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 2px}
+.arkv5 .stp5 button{position:relative;flex-direction:column;justify-content:center;gap:5px!important;padding:10px 6px!important;border-radius:14px!important;min-height:64px;text-align:center;line-height:1.15;background:var(--bg)!important;border:1px solid var(--line)!important;transition:transform .15s,box-shadow .15s,background .2s}
+.arkv5 .stp5 button:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px #7c3aed88}
+.arkv5 .stp5 button span{font-size:12px;font-weight:700}
+.arkv5 .stp5 button i{width:26px!important;height:26px!important;font-size:12.5px!important;font-weight:800;background:var(--line)!important;color:var(--text)!important}
+.arkv5 .stp5 button.on{background:linear-gradient(135deg,#7c3aed,#db2777)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 12px 26px -12px #db2777aa}
+.arkv5 .stp5 button.on i{background:#ffffff33!important;color:#fff!important;box-shadow:0 0 0 3px #ffffff22}
+.arkv5 .stp5 button.done{border-color:#16a34a66!important}.arkv5 .stp5 button.done i{background:#16a34a!important;color:#fff!important;font-size:0!important}.arkv5 .stp5 button.done i:after{content:"✓";font-size:13px}
+.arkv5 .stp5 .stp5-all{margin:0!important;min-width:76px;flex-direction:column}
+.arkv5 .stp5 .vx-pr{grid-column:1/-1;height:5px;border-radius:9px;background:var(--line);overflow:hidden}.arkv5 .stp5 .vx-pr i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#16a34a,#7c3aed,#db2777);transition:width .35s ease}
+@media(max-width:640px){.arkv5 .stp5{grid-template-columns:repeat(6,minmax(78px,1fr));overflow-x:auto;scroll-snap-type:x mandatory}.arkv5 .stp5 button{scroll-snap-align:start;min-height:58px}}
+/* editar com IA */
+.vx-ai{display:flex;gap:8px;align-items:center;padding:8px 8px 8px 14px;margin:-4px 0 14px;border-radius:16px;border:1px solid color-mix(in srgb,#7c3aed 40%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,#7c3aed 9%,var(--card,#fff)),var(--card,#fff))}
+.vx-ai input{flex:1;border:0!important;background:transparent!important;font-size:13.5px;outline:none;min-width:0;color:var(--text)}.vx-ai button{border:0;border-radius:11px;padding:9px 16px;font-weight:800;color:#fff;background:linear-gradient(90deg,#7c3aed,#db2777);cursor:pointer}.vx-spark{font-size:18px}
+/* controles de legenda */
+.vx-ctl{display:grid;gap:10px;margin:12px 0;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}.vx-ctl label{font-size:12px;font-weight:800;color:var(--muted)}
+.vx-ch{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.vx-ch button{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card,#fff);color:var(--text);font-weight:700;font-size:12px;cursor:pointer}.vx-ch button.on{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;border-color:transparent}
+.vx-ctl .vx-pl{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;gap:8px;align-items:center;color:var(--text)!important;text-align:left;width:auto;grid-template-columns:none!important}.vx-ctl .vx-pl input{width:16px!important;height:16px;margin:0!important;flex:none}
+.vx-prev{padding:16px;border-radius:12px;background:linear-gradient(135deg,#0f172a,#312e81);text-align:center;font:900 22px Montserrat,Inter,sans-serif;color:#fff;text-transform:uppercase;overflow:hidden}
+.vx-prev span{display:inline-block;animation:vxin 2.4s infinite both;text-shadow:0 2px 0 #000,0 0 12px #0008}
+@keyframes vxin{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}18%,80%{opacity:1;transform:none}100%{opacity:0}}
+.vx-prev .vx-a-rise{animation-name:vxrise}@keyframes vxrise{0%{opacity:0;transform:translateY(60%)}15%,80%{opacity:1;transform:none}100%{opacity:0}}
+.vx-prev .vx-a-drop{animation-name:vxdrop}@keyframes vxdrop{0%{opacity:0;transform:translateY(-70%)}12%{opacity:1;transform:translateY(6%)}18%,80%{opacity:1;transform:none}100%{opacity:0}}
+.vx-prev .vx-a-slide{animation-name:vxslide}@keyframes vxslide{0%{opacity:0;transform:translateX(-60%)}15%,80%{opacity:1;transform:none}100%{opacity:0}}
+.vx-prev .vx-a-zoom{animation-name:vxzoom}@keyframes vxzoom{0%{opacity:0;transform:scale(1.8)}15%,80%{opacity:1;transform:none}100%{opacity:0}}
+.vx-prev .vx-a-blur{animation-name:vxblur}@keyframes vxblur{0%{opacity:0;filter:blur(8px)}18%,80%{opacity:1;filter:none}100%{opacity:0}}
+.vx-prev .vx-a-wave{animation-name:vxwave;animation-duration:1.2s}@keyframes vxwave{0%,100%{transform:translateY(0)}50%{transform:translateY(-18%)}}
+.vx-prev .vx-a-karaoke{animation-name:vxkar}@keyframes vxkar{0%,10%{color:#fff}25%,90%{color:#c084fc}100%{color:#fff}}
+.vx-prev .vx-a-reveal,.vx-prev .vx-a-type{animation-name:vxrev}@keyframes vxrev{0%,8%{opacity:0}12%,85%{opacity:1}100%{opacity:0}}`;document.head.appendChild(st);
+Object.assign(TR,{"Tamanho da legenda":["Caption size","Tamaño del subtítulo"],"Movimento da legenda":["Caption motion","Movimiento del subtítulo"],"Estilo dos títulos animados":["Animated title style","Estilo de los títulos animados"],"Palavra falada pulsando":["Pulse the spoken word","Palabra hablada pulsando"],
+ "Do estilo":["Style default","Del estilo"],"Subir":["Rise","Subir"],"Cair":["Drop","Caer"],"Deslizar":["Slide","Deslizar"],"Desfoque":["Blur","Desenfoque"],"Onda":["Wave","Onda"],"Karaokê":["Karaoke","Karaoke"],"Revelar":["Reveal","Revelar"],"Digitando":["Typing","Escribiendo"],
+ "Degradê ArkLab":["ArkLab gradient","Degradado ArkLab"],"Vidro":["Glass","Vidrio"],"Fita amarela":["Yellow tape","Cinta amarilla"],"Impacto 3D":["3D impact","Impacto 3D"],"Alerta vermelho":["Red alert","Alerta roja"],
+ "Sua":["Your","Tu"],"legenda":["caption","subtítulo"],"em":["in","en"],"movimento":["motion","movimiento"],"Aplicar":["Apply","Aplicar"],"Editor ajustado.":["Editor adjusted.","Editor ajustado."],"Nada para mudar com esse pedido.":["Nothing to change for that request.","Nada que cambiar con ese pedido."],
+ "Não consegui entender o pedido. Tente de outro jeito.":["I couldn't understand the request. Try another way.","No entendí el pedido. Intenta de otra forma."],"Etapa":["Step","Paso"],"de":["of","de"],"Todas as etapas":["All steps","Todos los pasos"],
+ "Editar com IA: ex. \"legenda gigante amarela subindo, títulos neon, câmera mais dinâmica e cortes rápidos\"":["Edit with AI: e.g. \"huge yellow rising captions, neon titles, more dynamic camera and fast cuts\"","Editar con IA: ej. \"subtítulo gigante amarillo subiendo, títulos neón, cámara más dinámica y cortes rápidos\""],
+ "Premium dourado":["Golden premium","Premium dorado"],"Kinetic gigante":["Giant kinetic","Kinetic gigante"],"Karaokê roxo":["Purple karaoke","Karaoke morado"],"Onda neon":["Neon wave","Onda neón"],"Desfoque cinema":["Cinema blur","Desenfoque cine"],"Subindo bold":["Bold rise","Subiendo bold"],"Queda impacto":["Impact drop","Caída impacto"],"Deslizar clean":["Clean slide","Deslizar clean"],"Viral amarelo grande":["Big yellow viral","Viral amarillo grande"],"Dark documentário":["Dark documentary","Dark documental"],"Brilho dourado":["Golden glow","Brillo dorado"],"Podcast degradê":["Gradient podcast","Podcast degradado"]});
+}catch(e){console.warn("[ArkLab] editor de vídeo",e)}})();
+
+</script>
+<script id="v46-bgvid">
+/* v49.5 — VÍDEO EM SEGUNDO PLANO: durante a montagem, fechar a janela (✕, fora dela ou "Continuar em segundo plano") só esconde a janela.
+   O vídeo continua sendo criado; um aviso flutuante mostra o progresso e avisa quando ficar pronto. Pode usar o resto do app enquanto isso. */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
+const JOBS=new Map();let seq=0;
+function dock(){let d=document.getElementById("ark-bgdock");if(!d){d=document.createElement("div");d.id="ark-bgdock";document.body.appendChild(d)}return d}
+function title(bgd){const t=bgd.querySelector(".arkv5 h3, .arkv5 h2");return(t&&t.textContent.trim().slice(0,40))||T("Seu vídeo")}
+function paint(){const d=dock();d.innerHTML=[...JOBS.values()].map(j=>{const st=j.bgd.querySelector("#v5-st"),bi=j.bgd.querySelector(".arkv-bar i"),pct=bi?parseInt(bi.style.width)||0:0,msg=st?st.textContent.trim():"";
+ const ico=j.state==="done"?"✅":j.state==="err"?"⚠️":"🎬",head=j.state==="done"?T("Seu vídeo ficou pronto!"):j.state==="err"?T("A criação do vídeo parou"):T("Criando o vídeo em segundo plano…");
+ return`<div class="bg-job ${j.state}" data-bgopen="${j.id}"><div class="bg-ic">${ico}</div><div class="bg-tx"><b>${E(head)}</b><small>${E(j.state==="run"?msg||T("Preparando…"):j.state==="err"?msg:T("Toque para ver e baixar"))}</small>${j.state==="run"?`<div class="bg-bar"><i style="width:${pct}%"></i></div>`:""}</div><span class="bg-go">${j.state==="run"?pct+"%":E(T("Ver"))}</span>${j.state!=="run"?`<button class="bg-x" data-bgx="${j.id}" title="${E(T("Fechar aviso"))}">✕</button>`:""}</div>`}).join("");d.style.display=JOBS.size?"":"none"}
+let tick=null;function loop(){clearInterval(tick);tick=setInterval(()=>{if(!JOBS.size){clearInterval(tick);tick=null;return}[...JOBS.values()].forEach(j=>{if(!j.bgd.isConnected)JOBS.delete(j.id)});paint()},600)}
+/* fecha a janela sem parar: chamado pelo close() do editor quando está gerando */
+window.ARK_BGVID=bgd=>{try{let j=[...JOBS.values()].find(x=>x.bgd===bgd);if(!j){j={id:"b"+(++seq),bgd,state:"run",ts:Date.now()};JOBS.set(j.id,j)}j.state=bgd.dataset.busy==="1"?"run":j.state;bgd.style.display="none";bgd.dataset.bg="1";try{bgd.querySelector("video")&&bgd.querySelectorAll("video").forEach(v=>v.pause())}catch(e){}paint();loop();
+ toast("🎬 "+T("O vídeo continua sendo criado em segundo plano. Pode usar o app normalmente — só não feche esta aba."));return!0}catch(e){return!1}};
+/* fim da montagem enquanto escondido: avisa */
+window.ARK_BGVIDSTATE=(bgd,on)=>{try{const bb=bgd.querySelector("[data-bgvidbtn]");if(on){addBtn(bgd);const b2=bgd.querySelector("[data-bgvidbtn]");b2&&(b2.disabled=!1,b2.style.display="");return}bb&&(bb.style.display="none");const j=[...JOBS.values()].find(x=>x.bgd===bgd);if(!j)return;const ok=!!bgd.querySelector("#v5-out video,#v5-out [data-dl5]");j.state=ok?"done":"err";paint();
+ if(bgd.style.display==="none"){toast(ok?"✅ "+T("Seu vídeo ficou pronto! Toque no aviso para ver e baixar."):"⚠️ "+T("A criação do vídeo parou. Toque no aviso para ver o motivo."));try{const o=document.title;document.title=(ok?"✅ ":"⚠️ ")+T(ok?"Vídeo pronto":"Vídeo parou");setTimeout(()=>document.title=o,8000)}catch(e){}}
+ else JOBS.delete(j.id),paint()}catch(e){}};
+window.ARK_BGVIDGONE=bgd=>{[...JOBS.values()].forEach(j=>j.bgd===bgd&&JOBS.delete(j.id));paint()};
+function addBtn(bgd){try{const stop=bgd.querySelector("[data-stop]");if(!stop||bgd.querySelector("[data-bgvidbtn]"))return;const b=document.createElement("button");b.type="button";b.className="bg-btn";b.dataset.bgvidbtn="1";b.innerHTML="🗗 "+E(T("Continuar em segundo plano"));stop.after(b)}catch(e){}}
+document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-bgx]");if(x){e.preventDefault();e.stopPropagation();const j=JOBS.get(x.dataset.bgx);if(j){JOBS.delete(j.id);if(j.state!=="run")try{j.bgd.remove()}catch(_){}}paint();return}
+ const o=e.target.closest&&e.target.closest("[data-bgopen]");if(o){e.preventDefault();const j=JOBS.get(o.dataset.bgopen);if(!j)return;j.bgd.style.display="";delete j.bgd.dataset.bg;if(j.state!=="run")JOBS.delete(j.id);paint();return}
+ const b=e.target.closest&&e.target.closest("[data-bgvidbtn]");if(b){e.preventDefault();e.stopPropagation();const bgd=[...document.querySelectorAll("[data-busy]")].find(z=>z.contains(b));bgd&&window.ARK_BGVID(bgd)}},!0);
+/* não deixar fechar a aba sem querer enquanto um vídeo é criado */
+window.addEventListener("beforeunload",e=>{if([...JOBS.values()].some(j=>j.state==="run")){e.preventDefault();e.returnValue="";return""}});
+const st=document.createElement("style");st.textContent=`
+#ark-bgdock{position:fixed;right:16px;bottom:16px;z-index:9998;display:grid;gap:8px;width:min(360px,calc(100vw - 32px))}
+.bg-job{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--panel,#fff);color:var(--text,#111);border:1px solid var(--line,#ddd);box-shadow:0 18px 40px -18px #0009;cursor:pointer;animation:bgin .3s ease}
+@keyframes bgin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bg-job.done{border-color:#16a34a}.bg-job.err{border-color:#dc2626}.bg-ic{font-size:22px}.bg-tx{flex:1;min-width:0}.bg-tx b{display:block;font-size:13px}.bg-tx small{display:block;font-size:11.5px;color:var(--muted,#666);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-bar{height:6px;border-radius:6px;background:var(--line,#eee);overflow:hidden;margin-top:6px}.bg-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#db2777);transition:width .4s}
+.bg-go{font-weight:800;font-size:12.5px;color:#7c3aed}.bg-x{border:0;background:transparent;color:var(--muted,#666);font-size:14px;cursor:pointer}
+.bg-btn{border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--text)!important;border-radius:12px!important;padding:10px 14px!important;font-weight:700!important}`;document.head.appendChild(st);
+Object.assign(TR,{"Seu vídeo":["Your video","Tu video"],"Seu vídeo ficou pronto!":["Your video is ready!","¡Tu video está listo!"],"A criação do vídeo parou":["Video creation stopped","La creación del video se detuvo"],"Criando o vídeo em segundo plano…":["Creating the video in the background…","Creando el video en segundo plano…"],
+ "Preparando…":["Preparing…","Preparando…"],"Toque para ver e baixar":["Tap to view and download","Toca para ver y descargar"],"Ver":["View","Ver"],"Fechar aviso":["Dismiss","Cerrar aviso"],"Continuar em segundo plano":["Continue in the background","Continuar en segundo plano"],
+ "O vídeo continua sendo criado em segundo plano. Pode usar o app normalmente — só não feche esta aba.":["The video keeps being created in the background. You can keep using the app — just don't close this tab.","El video sigue creándose en segundo plano. Puedes usar la app — solo no cierres esta pestaña."],
+ "Seu vídeo ficou pronto! Toque no aviso para ver e baixar.":["Your video is ready! Tap the notice to view and download.","¡Tu video está listo! Toca el aviso para verlo y descargarlo."],"A criação do vídeo parou. Toque no aviso para ver o motivo.":["Video creation stopped. Tap the notice to see why.","La creación del video se detuvo. Toca el aviso para ver el motivo."],"Vídeo pronto":["Video ready","Video listo"],"Vídeo parou":["Video stopped","Video detenido"]});
+}catch(e){console.warn("[ArkLab] vídeo em segundo plano",e)}})();
+
+</script>
+<script id="v46-brief">
+/* v49.5 — BRIEFING "MEU MENU": o cliente diz o que quer criar e o app mostra só as ferramentas que ele precisa (com opção de ver tudo a qualquer momento).
+   Não remove nada do app: só esconde do menu e do início o que não faz parte do objetivo escolhido. */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
+const GOALS=[
+ {id:"vender",icon:"🛍️",name:"Vender produtos (loja, e-commerce, marketplace)",ids:["product-photo","ugc","mockup","pov","fashion","food","sketch","ad-angles","quick-product-ad","quick-promo","feed-branding","carousel-angles","oneimg-video","change-bg","remove-object","packaging","captions","ad-script"]},
+ {id:"anuncios",icon:"📣",name:"Anúncios e posts para redes sociais",ids:["ad-angles","post-organic","carousel-angles","quick-product-ad","quick-promo","feed-branding","viral-real","branded-post","carousel","banner","thumbnail","captions","ad-script","content-ideas","ab-test"]},
+ {id:"videos",icon:"🎬",name:"Vídeos para Reels, TikTok e Shorts",ids:["photo-video","prompt-video","oneimg-video","vsl","video-sequence","ugc","viral-real","captions","ad-script"]},
+ {id:"dark",icon:"🌑",name:"Canal dark / vídeos sem aparecer",ids:["dark-guide","broll-dark","dark-trends","prompt-video","video-sequence","thumbnail","content-ideas","captions"]},
+ {id:"fotos",icon:"📸",name:"Fotos profissionais e ensaios",ids:["headshot","business-shoot","aesthetic","hair","expression","caricature","caricature-pro","podcast","family","newborn","maternity","kids-profession","wedding","graduation","birthday","beauty","restore","upscale"]},
+ {id:"ebooks",icon:"📚",name:"E-books, PLR e livros para vender",ids:["prompt-ebook","ebook-creator","dark-romance","hs-printables","content-book","edu-book","kids-book","activity-book","manga-creator","plr-recipes","kindle-book","poster"]},
+ {id:"sites",icon:"🌐",name:"Sites, landing pages e SEO",ids:["site-builder","landing-ai","seo-geo","seo","blog-post"]},
+ {id:"apps",icon:"📱",name:"Micro apps e SaaS para vender",ids:["micro-apps"]},
+ {id:"marca",icon:"🎨",name:"Marca, logo e design",ids:["brand-identity","logo","mascot","packaging","poster","banner","thumbnail","branded-post","carousel","sticker"]},
+ {id:"imoveis",icon:"🏠",name:"Imóveis, veículos e interiores",ids:["realestate-ad","vehicle-ad","vehicle","interior","feng-shui","change-bg","extend"]},
+ {id:"datas",icon:"🎉",name:"Datas especiais, festas e família",ids:["festive-studio","family","birthday","wedding","graduation","greeting","astro-studio","miniature"]},
+ {id:"varejo",icon:"🛒",name:"Supermercado, farmácia e ofertas",ids:["supermarket","retail-premium","pharmacy","quick-promo"]},
+ {id:"copy",icon:"✍️",name:"Textos, legendas e copy",ids:["blog-post","seo","captions","ad-script","content-ideas","ab-test"]},
+ {id:"edicao",icon:"🛠️",name:"Editar e melhorar imagens",ids:["recreate-ref","extract-prompt","editor","beauty","restore","remove-object","change-bg","extend","passport","angle","style-match","img2prompt","upscale"]}];
+const ALWAYS=["dark-trends","money-guide","watermark","upscale","create-model"];
+const key=()=>{try{return"ark_brief_v1:"+((AUTH.session&&AUTH.session.email)||"local")}catch(e){return"ark_brief_v1:local"}};
+const get=()=>{try{return JSON.parse(localStorage.getItem(key())||"null")}catch(e){return null}};
+const put=v=>{try{localStorage.setItem(key(),JSON.stringify(v))}catch(e){}};
+const exists=id=>{try{return!!byId(id)}catch(e){return!1}};
+function chosenIds(b){if(!b||!b.goals||!b.goals.length)return null;const set=new Set(ALWAYS);b.goals.forEach(g=>{const G=GOALS.find(x=>x.id===g);G&&G.ids.forEach(i=>set.add(i))});(b.extra||[]).forEach(i=>set.add(i));return new Set([...set].filter(exists))}
+const active=()=>{const b=get();return b&&b.on!==!1&&b.mode!=="all"?chosenIds(b):null};
+window.ARK_BRIEF={get,active,open:()=>openModal()};
+
+/* ---------- aplicar no menu e no início ---------- */
+let busy=0;function apply(){if(busy)return;busy=1;try{const set=active(),q=((document.getElementById("search")||{}).value||"").trim();document.body.classList.toggle("ark-brief-on",!!set);
+ document.querySelectorAll("#sb .px-it[data-go],#main .px-qc[data-go],#main .px-card[data-go],#main [data-go].px-tool").forEach(el=>{const id=el.dataset.go,hide=!!set&&!q&&exists(id)&&!set.has(id);el.classList.toggle("ark-bhide",hide)});
+ document.querySelectorAll("#sb .px-cat").forEach(c=>{const any=[...c.querySelectorAll(".px-it[data-go]")].some(x=>!x.classList.contains("ark-bhide"));c.classList.toggle("ark-bhide",!any)});
+ const sb=document.getElementById("sb");if(sb){let b=sb.querySelector(".ark-bbtn");if(!b){b=document.createElement("div");b.className="ark-bbtn";const s=sb.querySelector("#search");s?s.after(b):sb.prepend(b)}
+  const bb=get(),n=set?set.size:0,html=bb&&bb.goals&&bb.goals.length?`<button data-brief="open" title="${E(T("Mudar o que aparece no meu menu"))}">🎯 ${E(T("Meu menu"))}${set?` · ${n}`:""}</button><button data-brief="toggle" class="${set?"":"on"}">${E(set?T("Ver todas"):T("Só as minhas"))}</button>`:`<button data-brief="open" class="hl">🎯 ${E(T("Personalizar meu menu"))}</button>`;b.innerHTML!==html&&(b.innerHTML=html)}
+ /* destaque "Para você" no início */
+ const hero=document.querySelector("#main .px-hero");if(hero){let pv=document.getElementById("ark-foryou");const bb=get(),ids=bb&&bb.goals&&bb.goals.length?[...chosenIds(bb)].filter(i=>!ALWAYS.includes(i)).slice(0,10):[];
+  if(ids.length){if(!pv){pv=document.createElement("div");pv.id="ark-foryou";hero.after(pv)}const h=`<div class="px-sec-h"><div><h2>🎯 ${E(T("Para você"))}</h2><p>${E(T("As ferramentas do seu objetivo"))}</p></div><button class="mini" data-brief="open">${E(T("Mudar"))}</button></div><div class="px-quick">${ids.map(id=>{const f=byId(id);return f?`<button class="px-qc" data-go="${E(f.id)}"><span class="px-go">↗</span><span class="px-tile">${f.icon}</span><div><b>${E(T(f.name))}</b></div></button>`:""}).join("")}</div>`;pv.dataset.h!==h&&(pv.innerHTML=h,pv.dataset.h=h)}else pv&&pv.remove()}}catch(e){}busy=0}
+let tm=null;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(apply,120)}).observe(document.body,{childList:!0,subtree:!0});
+document.addEventListener("input",e=>{e.target&&e.target.id==="search"&&setTimeout(apply,30)});
+
+/* ---------- questionário ---------- */
+const ST={sel:new Set,mode:"mine",step:1};
+function modalHTML(){const n=chosenIds({goals:[...ST.sel]});const cnt=n?n.size:0;
+ return`<div class="ark-bm"><div class="ark-bh"><b>🎯 ${E(T("Monte o seu menu"))}</b><button data-brief="close" title="${E(T("Fechar"))}">✕</button></div>
+ ${ST.step===1?`<p class="ark-bp">${E(T("O que você quer criar com o ArkLab? Escolha um ou mais objetivos. O menu vai mostrar só as ferramentas que você precisa — nada é apagado, e você pode ver todas quando quiser."))}</p>
+ <div class="ark-bg">${GOALS.map(g=>`<button data-bgoal="${g.id}" class="${ST.sel.has(g.id)?"on":""}"><span>${g.icon}</span>${E(T(g.name))}</button>`).join("")}</div>
+ <div class="ark-bf"><button class="mini" data-brief="skip">${E(T("Pular — mostrar tudo"))}</button><span class="px-sp"></span><button class="btn" data-brief="next" ${ST.sel.size?"":"disabled"}>${E(T("Continuar"))} →</button></div>`
+ :`<p class="ark-bp">${E(T("Pronto! Seu menu terá"))} <b>${cnt} ${E(T("ferramentas"))}</b>. ${E(T("Como você prefere ver?"))}</p>
+ <div class="ark-bmode"><button data-bmode="mine" class="${ST.mode==="mine"?"on":""}"><b>🎯 ${E(T("Só as minhas ferramentas"))}</b><small>${E(T("Menu limpo, com o que você escolheu"))}</small></button><button data-bmode="all" class="${ST.mode==="all"?"on":""}"><b>🧰 ${E(T("Todas, com as minhas em destaque"))}</b><small>${E(T("Menu completo e um bloco 'Para você' no início"))}</small></button></div>
+ <div class="ark-bf"><button class="mini" data-brief="back">← ${E(T("Voltar"))}</button><span class="px-sp"></span><button class="btn" data-brief="save">✅ ${E(T("Salvar meu menu"))}</button></div>`}</div>`}
+function openModal(){const b=get();ST.sel=new Set(b&&b.goals||[]);ST.mode=b&&b.mode||"mine";ST.step=1;let o=document.getElementById("ark-brief");if(!o){o=document.createElement("div");o.id="ark-brief";document.body.appendChild(o)}o.innerHTML=modalHTML();o.classList.add("on")}
+function close(){const o=document.getElementById("ark-brief");o&&o.classList.remove("on")}
+function paintM(){const o=document.getElementById("ark-brief");o&&(o.innerHTML=modalHTML())}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-brief],[data-bgoal],[data-bmode]");if(!t)return;e.preventDefault();e.stopPropagation();const d=t.dataset;
+ if(d.bgoal){ST.sel.has(d.bgoal)?ST.sel.delete(d.bgoal):ST.sel.add(d.bgoal);paintM();return}
+ if(d.bmode){ST.mode=d.bmode;paintM();return}
+ const a=d.brief;if(a==="open")return openModal();if(a==="close"){const b=get();b||put({goals:[],on:!1,mode:"all",ts:Date.now()});close();apply();return}
+ if(a==="skip"){put({goals:[],on:!1,mode:"all",ts:Date.now()});close();apply();toast("🧰 "+T("Mostrando todas as ferramentas. Você pode personalizar em 🎯 Meu menu."));return}
+ if(a==="next"){ST.step=2;paintM();return}if(a==="back"){ST.step=1;paintM();return}
+ if(a==="save"){put({goals:[...ST.sel],mode:ST.mode,on:!0,ts:Date.now()});close();apply();toast("🎯 "+T("Menu personalizado!"));return}
+ if(a==="toggle"){const b=get();if(b){b.mode=b.mode==="all"?"mine":"all";put(b);apply()}return}},!0);
+/* primeira vez depois do login: mostra o briefing (uma vez por e-mail) */
+let asked=0;setInterval(()=>{try{const lg=document.querySelector("#login-email,#admin-pw");if(asked||!document.getElementById("sb")||document.querySelector(".admin")||lg&&lg.offsetParent)return;if(!AUTH||!AUTH.session&&CONFIG.authUrl)return;asked=1;if(!get())setTimeout(openModal,900)}catch(e){}},1500);
+
+const st=document.createElement("style");st.textContent=`
+.ark-bhide{display:none!important}
+.ark-bbtn{display:flex;gap:6px;margin:8px 0 6px}.ark-bbtn button{flex:1;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:12.5px;color:var(--text)}
+.ark-bbtn button.hl{background:var(--px-grad,var(--brand));color:#fff;border-color:transparent}.ark-bbtn button.on{outline:2px solid var(--brand)}
+#ark-brief{position:fixed;inset:0;z-index:9999;background:#0008;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}#ark-brief.on{display:flex}
+.ark-bm{width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--panel);color:var(--text);border-radius:22px;padding:22px;box-shadow:0 30px 80px -20px #000a;border:1px solid var(--line)}
+.ark-bh{display:flex;justify-content:space-between;align-items:center;font-size:18px}.ark-bh button{font-size:18px;color:var(--muted)}
+.ark-bp{color:var(--muted);font-size:13.5px;margin:8px 0 14px}
+.ark-bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ark-bg button{display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:13px;color:var(--text)}
+.ark-bg button span{font-size:20px}.ark-bg button.on{background:var(--px-grad,var(--brand));color:#fff;border-color:transparent}
+.ark-bmode{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.ark-bmode{grid-template-columns:1fr}}
+.ark-bmode button{text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--soft);color:var(--text)}.ark-bmode button small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
+.ark-bmode button.on{outline:2px solid var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--soft))}
+.ark-bf{display:flex;align-items:center;gap:8px;margin-top:16px}`;document.head.appendChild(st);
+
+Object.assign(TR,{"Meu menu":["My menu","Mi menú"],"Ver todas":["Show all","Ver todas"],"Só as minhas":["Only mine","Solo las mías"],"Personalizar meu menu":["Customize my menu","Personalizar mi menú"],"Mudar o que aparece no meu menu":["Change what shows in my menu","Cambiar lo que aparece en mi menú"],
+ "Para você":["For you","Para ti"],"As ferramentas do seu objetivo":["The tools for your goal","Las herramientas de tu objetivo"],"Mudar":["Change","Cambiar"],"Monte o seu menu":["Build your menu","Arma tu menú"],
+ "O que você quer criar com o ArkLab? Escolha um ou mais objetivos. O menu vai mostrar só as ferramentas que você precisa — nada é apagado, e você pode ver todas quando quiser.":["What do you want to create with ArkLab? Pick one or more goals. The menu will show only the tools you need — nothing is deleted, and you can see all of them anytime.","¿Qué quieres crear con ArkLab? Elige uno o más objetivos. El menú mostrará solo las herramientas que necesitas — nada se borra y puedes ver todas cuando quieras."],
+ "Pular — mostrar tudo":["Skip — show everything","Saltar — mostrar todo"],"Continuar":["Continue","Continuar"],"Pronto! Seu menu terá":["Done! Your menu will have","¡Listo! Tu menú tendrá"],"Como você prefere ver?":["How do you prefer to see it?","¿Cómo prefieres verlo?"],
+ "Só as minhas ferramentas":["Only my tools","Solo mis herramientas"],"Menu limpo, com o que você escolheu":["Clean menu with what you chose","Menú limpio con lo que elegiste"],"Todas, com as minhas em destaque":["All, with mine highlighted","Todas, con las mías destacadas"],"Menu completo e um bloco 'Para você' no início":["Full menu and a 'For you' block on the home page","Menú completo y un bloque 'Para ti' en el inicio"],
+ "Voltar":["Back","Volver"],"Salvar meu menu":["Save my menu","Guardar mi menú"],"Menu personalizado!":["Menu customized!","¡Menú personalizado!"],"Mostrando todas as ferramentas. Você pode personalizar em 🎯 Meu menu.":["Showing all tools. You can customize in 🎯 My menu.","Mostrando todas las herramientas. Puedes personalizar en 🎯 Mi menú."],
+ "Vender produtos (loja, e-commerce, marketplace)":["Sell products (store, e-commerce, marketplace)","Vender productos (tienda, e-commerce, marketplace)"],"Anúncios e posts para redes sociais":["Ads and social media posts","Anuncios y posts para redes sociales"],"Vídeos para Reels, TikTok e Shorts":["Videos for Reels, TikTok and Shorts","Videos para Reels, TikTok y Shorts"],"Canal dark / vídeos sem aparecer":["Faceless / dark channel videos","Canal dark / videos sin aparecer"],
+ "Fotos profissionais e ensaios":["Professional photos and shoots","Fotos profesionales y sesiones"],"E-books, PLR e livros para vender":["E-books, PLR and books to sell","E-books, PLR y libros para vender"],"Sites, landing pages e SEO":["Websites, landing pages and SEO","Sitios, landing pages y SEO"],"Micro apps e SaaS para vender":["Micro apps and SaaS to sell","Micro apps y SaaS para vender"],
+ "Marca, logo e design":["Brand, logo and design","Marca, logo y diseño"],"Imóveis, veículos e interiores":["Real estate, vehicles and interiors","Inmuebles, vehículos e interiores"],"Datas especiais, festas e família":["Special dates, parties and family","Fechas especiales, fiestas y familia"],"Supermercado, farmácia e ofertas":["Supermarket, pharmacy and deals","Supermercado, farmacia y ofertas"],"Textos, legendas e copy":["Texts, captions and copy","Textos, subtítulos y copy"],"Editar e melhorar imagens":["Edit and enhance images","Editar y mejorar imágenes"]});
+}catch(e){console.warn("[ArkLab] briefing",e)}})();
+
+</script>
 <script id="v46-main">
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v49.4";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v49.5";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
