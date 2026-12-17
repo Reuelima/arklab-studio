@@ -3220,7 +3220,7 @@ async function render(o){const ims=await loadAllSafe(o.srcs);D3.on=!1;await d3Pr
   case"jump":{const ph=(t*1.6+k*.37)%1,hop=Math.sin(Math.min(1,ph/.55)*Math.PI),land=ph>.55&&ph<.7?Math.sin((ph-.55)/.15*Math.PI):0;return{z:1.16+.02*e+.035*land,x:.004*Math.sin(t*3),y:-.045*hop+.012*land,r:.004*Math.sin(t*2.2)}}case"whip_in":{const q=p<.16?quart(p/.16):1;return{z:1.2+.05*e,x:.32*(1-q)*(k%2?-1:1),y:0,r:(1-q)*.05*(k%2?1:-1)}}case"zoom_pulse":{const bt=(t*2)%1,pk=Math.exp(-bt*7);return{z:1.12+.08*e+.045*pk,x:0,y:0,r:0}}case"spin_in":{const q=p<.3?quart(p/.3):1;return{z:1.45-.27*q+.03*e,x:0,y:0,r:(1-q)*(k%2?-.16:.16)}}case"drift":return{z:1.14+.05*e,x:.035-.07*e,y:.012*Math.sin(p*Math.PI),r:0};case"doc_push":return{z:1.06+.16*e,x:.02*(k%2?1:-1)*(1-e),y:-.015*e,r:0};case"rise":return{z:1.22+.04*e,x:0,y:.06-.12*e,r:0};
   default:return{z:1.02+.26*e,x:.01*Math.sin(t*.4),y:-.012*e,r:0}}}
  function drawScene(k,t,c){const s=P.scenes[k];if(!s.live||!s.liveAlts||!s.liveAlts.length||o.keep&&!s.eyesN)return drawScene0(k,t,c);let L=window.ARK_LIVEMIX?ARK_LIVEMIX(s,t,k):null;if(o.keep&&L&&!L.blink){s.img=s.liveBase!=null?s.liveBase:s.img;L=null}if(!L||L.a<.01||L.b==null){s.img=L?L.base:s.liveBase;return drawScene0(k,t,c)}const LV=render.__lv||(render.__lv=document.createElement("canvas"));if(LV.width!==W||LV.height!==H){LV.width=W;LV.height=H}s.img=L.base;drawScene0(k,t,c);s.img=L.b;const lx=LV.getContext("2d");lx.setTransform(1,0,0,1,0,0);lx.clearRect(0,0,W,H);drawScene0(k,t,lx);let wiped=!1;if(L.blink&&s.eyesN&&window.ARK_BLINKWIPE&&s.__m&&typeof ambMap==="function"){try{const mp=ambMap(s,s.__m),E2=s.eyesN;wiped=!!(mp&&ARK_BLINKWIPE(c,LV,mp.box([E2.x,E2.y,Math.min(1,E2.x+E2.w),Math.min(1,E2.y+E2.h)]),L.a))}catch(e){}}if(!wiped){c.save();c.globalAlpha=L.a;c.drawImage(LV,0,0);c.restore()}s.img=L.base}
- function drawScene0(k,t,c){const s=P.scenes[k];if(s.alts&&s.alts.length){s.img0==null&&(s.img0=s.img);const al=[s.img0,...s.alts],sg=Math.max(.6,(s.t1-s.t0)/al.length);s.img=al[Math.min(al.length-1,Math.floor(Math.max(0,t-s.t0)/sg))]}const p=cl((t-s.t0+.35)/(s.dur+.7)),im=(D3.on&&!s.lips&&d3Frame(ims[s.img],p,k,t))||ims[s.img],m=focusCam(cam(s.motion||MK[k%MK.length],p,t,k),s,t,k);s.__m=m;if(o.keep){m.z=1;m.x=0;m.y=0;m.r=0;m.spk=0}if(o.copy){m.z=1+Math.min(.07,Math.max(0,m.z-1)*.3);m.x*=.25;m.y*=.25;m.r=0}c.save();
+ function drawScene0(k,t,c){const s=P.scenes[k];if(s.alts&&s.alts.length){s.img0==null&&(s.img0=s.img);const al=[s.img0,...s.alts],sg=Math.max(.6,(s.t1-s.t0)/al.length);s.img=al[Math.min(al.length-1,Math.floor(Math.max(0,t-s.t0)/sg))]}const p=cl((t-s.t0+.35)/(s.dur+.7)),im=(D3.on&&!s.lips&&d3Frame(ims[s.img],p,k,t))||ims[s.img],m=focusCam(cam(s.lipOnly&&(window.ARK_LIPCAM||{})[s.motion||MK[k%MK.length]]||s.motion||MK[k%MK.length],p,t,k),s,t,k);if(s.lipOnly){m.r=0;m.spk=0}s.__m=m;if(o.keep){m.z=1;m.x=0;m.y=0;m.r=0;m.spk=0}if(o.copy){m.z=1+Math.min(.07,Math.max(0,m.z-1)*.3);m.x*=.25;m.y*=.25;m.r=0}c.save();
   if(fill){const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight)*m.z,w=im.naturalWidth*sc,h=im.naturalHeight*sc;c.translate(W/2+m.x*W,H/2+m.y*H);c.rotate(m.r);c.drawImage(im,-w/2,-h/2,w,h)}
   else{c.drawImage(blurs[s.img],0,0,W,H);const fit=Math.min(W/im.naturalWidth,H/im.naturalHeight),bw=im.naturalWidth*fit,bh=im.naturalHeight*fit,bx=(W-bw)/2,by=(H-bh)*(reel?.42:.5);c.beginPath();c.rect(bx,by,bw,bh);c.clip();
    const sc=fit*m.z,w=im.naturalWidth*sc,h=im.naturalHeight*sc;c.translate(bx+bw/2+m.x*bw,by+bh/2+m.y*bh);c.rotate(m.r);c.drawImage(im,-w/2,-h/2,w,h)}
@@ -3531,7 +3531,7 @@ function ambient0(c,s,t,m,mode,PX){if(o.look==="ugc")return;const a=s.amb||{};
   try{caption(t)}catch(e){window.__caperr||(window.__caperr=1,console.warn("[ArkLab] legenda",e))}try{ovText(t)}catch(e){}try{ctaCard(t)}catch(e){}
   if(o.dots&&n>1){x.fillStyle="rgba(255,255,255,.9)";for(let dd=0;dd<n;dd++){x.beginPath();x.arc(W/2+(dd-(n-1)/2)*W*.03,H*.96,dd===k?W*.009:W*.006,0,7);x.fill()}}}
  const audio=o.audio;
- if(o.offline!==!1){for(const sw of[0,1]){try{OFF5=!0;const r5=await encodeOffline({cv,W,H,total,frame,seek:ims.some(v=>v&&v.__vid)?seekVids:null,audio,onProgress:o.onProgress,cancel:o.cancel,sw});if(r5)return r5}catch(e){console.warn("offline encode",sw?"(software)":"",e)}finally{OFF5=!1}if(o.cancel&&o.cancel.on)throw new Error(T("Parado."))}console.warn("[ArkLab] exportação rápida indisponível; gravando em tempo real",window.__ARKENC)}
+ if(o.offline!==!1){for(const sw of[0,1]){try{OFF5=!0;const r5=await encodeOffline({cv,W,H,total,frame,seek:ims.some(v=>v&&v.__vid)?seekVids:null,audio,onProgress:o.onProgress,cancel:o.cancel,sw,fps:P.scenes.some(s=>s.lipOnly)&&!window.ARK_MOB?60:30});if(r5)return r5}catch(e){console.warn("offline encode",sw?"(software)":"",e)}finally{OFF5=!1}if(o.cancel&&o.cancel.on)throw new Error(T("Parado."))}console.warn("[ArkLab] exportação rápida indisponível; gravando em tempo real",window.__ARKENC)}
  const vm=audio?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm"];
  const mime=vm.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m));if(!mime)throw new Error(T("Este navegador não consegue gravar vídeo."));
  let vs=cv.captureStream(0),vtr=vs.getVideoTracks()[0];const canReq=!!(vtr&&typeof vtr.requestFrame==="function");if(!canReq){vs=cv.captureStream(30);vtr=vs.getVideoTracks()[0]}const tracks=[vtr];let ac=null,src=null;
@@ -3565,8 +3565,8 @@ function mp4Mux(V,A){const u32=v=>[v>>>24&255,v>>>16&255,v>>>8&255,v&255],u16=v=
  const mdatH=new Uint8Array([...u32(8+dataLen.reduce((a,b)=>a+b,0)),...s4("mdat")]);
  return new Blob([ftyp,moov(offs),mdatH,...Ts.flatMap(T=>T.data)],{type:"video/mp4"})}
 async function encodeOffline(a){if(!window.VideoEncoder||!window.VideoFrame||!window.isSecureContext&&location.protocol!=="file:")return null;
- const {cv,W,H,total,frame,seek,audio,onProgress,cancel}=a,FPS=30;let vcfg=null,acfg=null;
- HWL:for(const hw of a.sw?["prefer-software","no-preference"]:["prefer-hardware","no-preference","prefer-software"])for(const c of["avc1.640028","avc1.4d0028","avc1.42E028","avc1.42001f"]){const t={hardwareAcceleration:hw,codec:c,width:W,height:H,bitrate:total>300?4e6:total>120?6e6:W*H>1.5e6?12e6:9e6,framerate:FPS,avc:{format:"avc"}};try{if((await VideoEncoder.isConfigSupported(t)).supported){vcfg=t;break HWL}}catch(e){}}window.__ARKENC=vcfg?vcfg.hardwareAcceleration+" "+vcfg.codec:"none";
+ const {cv,W,H,total,frame,seek,audio,onProgress,cancel}=a,FPS=a.fps===60?60:30;let vcfg=null,acfg=null;
+ HWL:for(const hw of a.sw?["prefer-software","no-preference"]:["prefer-hardware","no-preference","prefer-software"])for(const c of["avc1.640028","avc1.4d0028","avc1.42E028","avc1.42001f"]){const t={hardwareAcceleration:hw,codec:c,width:W,height:H,bitrate:(total>300?4e6:total>120?6e6:W*H>1.5e6?12e6:9e6)*(FPS===60?1.5:1),framerate:FPS,avc:{format:"avc"}};try{if((await VideoEncoder.isConfigSupported(t)).supported){vcfg=t;break HWL}}catch(e){}}window.__ARKENC=vcfg?vcfg.hardwareAcceleration+" "+vcfg.codec:"none";
  if(!vcfg)return null;const R=48000;
  if(audio){if(!window.AudioEncoder||!window.AudioData)return null;for(const c of["mp4a.40.2","opus"]){const t={codec:c,sampleRate:R,numberOfChannels:1,bitrate:c==="opus"?128000:160000};try{if((await AudioEncoder.isConfigSupported(t)).supported){acfg=t;break}}catch(e){}}if(!acfg)return null}
  let err=null,vdesc=null,adesc=null;const vc=[],ac=[];
@@ -8523,7 +8523,7 @@ window.ARK_LIVE=async function(scs,srcs,g,st,cancel,kind,vidset){
  let per=scs.map(s=>okImg(s.img)?mode:"");
  let BX=null,SPK=null;if(mode==="auto"){per=await autoPick(scs,srcs,okImg,st,cancel);BX=per.boxes;SPK=per.spk;if(cancel&&cancel.on)return}else{try{const ap=await autoPick(scs,srcs,okImg,st,cancel);BX=ap.boxes;SPK=ap.spk}catch(e){}if(cancel&&cancel.on)return}
  scs.forEach(s=>{const b=BX&&BX.get(s.img);if(b&&okImg(s.img))s.lmo={face:b.face,body:b.body,ph:(s.img*1.37)%6.28}});
- const jobs=[],seen=new Set();scs.forEach((s,k)=>{const m=per[k];if(!m||!VAR[m])return;const key=s.img+"|"+m;if(!seen.has(key)){seen.add(key);jobs.push([s.img,m])}});
+ const jobs=[],seen=new Set();scs.forEach((s,k)=>{const m=per[k];if(!m||!VAR[m]||m==="talk"||mode==="talk"||mode==="auto"&&SPK&&SPK[k]&&/^(alive|blink|talk|gesture|smile)$/.test(m))return;const key=s.img+"|"+m;if(!seen.has(key)){seen.add(key);jobs.push([s.img,m])}});
  const lim=mode==="auto"?8:12,todo=jobs.slice(0,lim),made={};let n=0;
  const LD=window.__ARKLD||(window.__ARKLD=new Map());
  for(const[i,m]of todo){if(cancel&&cancel.on)return;n++;st&&st(`🧍 ${T("Dando vida ao personagem")} ${n}/${todo.length}…`);
@@ -8547,7 +8547,8 @@ window.ARK_LIVE=async function(scs,srcs,g,st,cancel,kind,vidset){
  scs.forEach(s=>{const e=EYES.get(s.img);if(e&&(s.live==="blink"||s.live==="alive"||s.live==="talkw"||s.live==="talk"))s.eyesN=e});
  let nLip=0,nMulti=0;scs.forEach((s,k)=>{if(!wantLip[k]||!LIPS.has(s.img))return;s.lips=LIPS.get(s.img);nLip++;
   const F=FACES.get(s.img);if(F&&s.segs&&s.segs.some(g=>g&&g.who)){s.mouths=F.map(o=>Object.assign({},o));if(s.cpos)Object.entries(s.cpos).forEach(([nm,pos])=>{if(!Array.isArray(pos)||s.mouths.some(o=>o.name&&o.name.toLowerCase()===nm.toLowerCase()))return;let best=null,bd=9;s.mouths.forEach(o=>{if(o.name)return;const d=Math.abs(o.cx-(+pos[0]))+Math.abs(o.y-(+pos[1]))*.5;d<bd&&(bd=d,best=o)});best&&(best.name=nm)});s.mouths.length>1&&nMulti++}
-  if(per[k]==="talk"||!s.live){s.live="talkw";s.liveBase=s.img;const a=made[s.img+"|talk"];s.liveAlts=a&&a.length?a:[]}const e=EYES.get(s.img);e&&(s.eyesN=e)});
+  /* v49.4 REGRA: cena com sincronia labial = SÓ a boca se mexe. Sem piscar, sem trocar a foto por versões da IA, sem balanço de cabeça/respiração e sem tremor de câmera — nada que deforme o rosto */
+  s.live="lip";s.liveBase=s.img;s.liveAlts=[];s.eyesN=null;s.lmo=null;s.lipOnly=1});
  const lmN=LM.session(nLip);window.__ARKLIP={scenes:scs.length,lip:nLip,multi:nMulti,faces:[...FACES.values()].reduce((q,f)=>Math.max(q,f.length),0),learned:lmN};console.info("[ArkLab] sincronia labial:",window.__ARKLIP);nLip&&st&&st(`🗣️ ${T("Sincronia labial pronta em")} ${nLip} ${T(nLip===1?"cena":"cenas")} · 🧠 ${T("modelo treinado com")} ${lmN} ${T(lmN===1?"vídeo":"vídeos")}`)};
 /* v48.9: sincronia labial com os lábios da PRÓPRIA foto — a IA só localiza a boca e os olhos; o movimento é feito na própria imagem (sem colar boca de outra foto) */
 const nb01=b=>{if(!b)return null;if(b.box_2d)b=b.box_2d;if(Array.isArray(b)&&b.length===4){let[y0,x0,y1,x1]=b.map(Number);const s=Math.max(y0,x0,y1,x1)>1.5?1000:1;b={x:x0/s,y:y0/s,w:(x1-x0)/s,h:(y1-y0)/s}}let x=+b.x,y=+b.y,w=+b.w,h=+b.h;if([x,y,w,h].some(v=>!isFinite(v)))return null;if(Math.max(x,y,w,h)>1.5){x/=1000;y/=1000;w/=1000;h/=1000}return w>0&&h>0&&w<.6&&h<.4&&x>=0&&y>=0&&x+w<=1.01&&y+h<=1.01?{x,y,w:Math.min(w,1-x),h:Math.min(h,1-y)}:null};
@@ -8614,7 +8615,7 @@ window.ARK_VISEME=function(s,t,M){const rel=t-(s.aStart!=null?s.aStart:s.t0||0);
  if(M&&s.mouths&&s.segs&&s.segs.length){const g=s.segs.find(g=>g&&rel>=g.t0-.06&&rel<=g.t1+.08);if(!g)return CLOSED;const who=String(g.who||"").toLowerCase().trim();let mine;
   if(!who)mine=!!M.prim;else if(M.name){const nm=M.name.toLowerCase().trim();mine=nm===who||nm.length>2&&(who.includes(nm)||nm.includes(who))}else{const ord=s.__spo||(s.__spo=[...new Set(s.segs.map(x=>String(x&&x.who||"").toLowerCase().trim()).filter(Boolean))]);mine=ord.indexOf(who)===M.idx}
   if(!mine)return CLOSED;key="g"+s.segs.indexOf(g);tx=g.text||"";w0=g.t0;w1=g.t1}
- const FR=frameTrack(s,key,tx,w0,w1);if(!FR)return null;const fi=(rel-FR.t0)*60;if(fi<0||fi>=FR.n-1)return CLOSED;const i=fi|0,f=fi-i,L2=(A)=>A[i]*(1-f)+A[i+1]*f;
+ const FR=frameTrack(s,key,tx,w0,w1);if(!FR)return null;/* leitura com interpolação cúbica (Catmull-Rom) entre as amostras de 120 por segundo: movimento sem degraus em qualquer taxa de quadros */const fi=(rel-FR.t0)*(FR.hz||60);if(fi<0||fi>=FR.n-1)return CLOSED;const i=fi|0,f=fi-i,f2=f*f,f3=f2*f,L2=(A)=>{const p0=A[Math.max(0,i-1)],p1=A[i],p2=A[i+1],p3=A[Math.min(FR.n-1,i+2)];return .5*(2*p1+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f2+(-p0+3*p1-3*p2+p3)*f3)};
  return{open:Math.max(0,L2(FR.o)),round:L2(FR.r),teeth:Math.max(0,L2(FR.th)),press:Math.max(0,L2(FR.p))}};
 /* v49.3: trilha de boca QUADRO A QUADRO (60 por segundo) — antecipação, transição entre sons (coarticulação), suavização física em duas passadas (sem atraso) com inércia própria de cada parte: mandíbula, lábios, dentes e fechamento m/b/p; microvariação natural enquanto fala */
 /* v49.3: MODELO DE APRENDIZADO DO LIP SYNC — a cada sincronização feita o software mede o próprio resultado (atraso boca × voz, abertura da boca, posição da linha dos lábios) e ajusta o modelo salvo neste navegador; a próxima sincronização já sai mais precisa */
@@ -8628,18 +8629,19 @@ const LM=(()=>{const K="ark_lipmodel_v1",D={v:1,n:0,tracks:0,lag:0,gain:1,det:{n
    m.tracks++;m.hist.push({t:Date.now(),lag:+m.lag.toFixed(4),gain:+m.gain.toFixed(3),res:+(best+2).toFixed(2)});m.hist=m.hist.slice(-40);save()},
   learnDet(ly,hr){const d=m.det,a=al(d.n);d.ly=d.ly*(1-a)+ly*a;d.hr=d.hr*(1-a)+hr*a;d.n++;save()},
   session(nLip){if(nLip>0){m.n++;save()}return m.n}}})();window.ARK_LIPMODEL=LM;
+/* v49.4: nas cenas com sincronia labial a câmera continua em movimento, mas só com movimentos suaves (tremidos, giros e trancos viram avanço/flutuação suave) */window.ARK_LIPCAM={handheld:"push_in",shake_hit:"push_in",jump:"face_push",whip_in:"push_in",snap_zoom:"face_push",zoom_pulse:"face_push",spin_in:"push_in",roll:"push_in",ugc:"float",orbit:"push_in",dolly_zoom:"push_in",breath:"face_push",arc_left:"pan_left",arc_right:"pan_right"};
 function frameTrack(s,key,tx,w0,w1){s.__ft=s.__ft||{};if(key in s.__ft)return s.__ft[key];const tr=visTrack(s,key,tx,w0,w1),e=lipEnv(s);if(!tr||!e)return s.__ft[key]=null;
- const T0=Math.max(0,(isFinite(w0)?w0:0)-.2),T1=Math.min(e.length/60,(isFinite(w1)&&w1<1e8?w1:e.length/60)+.25),n=Math.max(2,Math.ceil((T1-T0)*60)+1);
+ const HZ=120,T0=Math.max(0,(isFinite(w0)?w0:0)-.2),T1=Math.min(e.length/60,(isFinite(w1)&&w1<1e8?w1:e.length/60)+.25),n=Math.max(4,Math.ceil((T1-T0)*HZ)+1);
  const O=new Float32Array(n),Rn=new Float32Array(n),TH=new Float32Array(n),P=new Float32Array(n),RAW=new Float32Array(n),MDL=LM.get(),LAG=MDL.lag||0,GN=MDL.gain||1;let ui=0;
- for(let k=0;k<n;k++){const tt=T0+k/60+.035+LAG;while(ui<tr.length-1&&tr[ui].t1<tt)ui++;const u=tr[ui];let v=VSH.X;
-  if(u&&tt>=u.t0-.02&&tt<=u.t1+.02){const a=VSH[u.c]||VSH.X,nx=tr[ui+1]&&tr[ui+1].t0-u.t1<.12?VSH[tr[ui+1].c]||VSH.X:VSH.X,d=Math.max(.001,u.t1-u.t0),q=Math.max(0,Math.min(1,((tt-u.t0)/d-.55)/.45)),w=q*q*(3-2*q)*.6;v={o:a.o*(1-w)+nx.o*w,r:a.r*(1-w)+nx.r*w,t:a.t*(1-w)+nx.t*w,p:a.p*(1-w)+(nx.p||0)*w}}
-  const ef=Math.min(e.length-1,Math.max(0,Math.round((T0+k/60)*60))),lv=e[ef]||0,gate=Math.min(1,lv*3.2),loud=.7+.3*Math.min(1,lv*1.4);
+ for(let k=0;k<n;k++){const tt=T0+k/HZ+.035+LAG;while(ui<tr.length-1&&tr[ui].t1<tt)ui++;const u=tr[ui];let v=VSH.X;
+  if(u&&tt>=u.t0-.02&&tt<=u.t1+.02){const a=VSH[u.c]||VSH.X,nx=tr[ui+1]&&tr[ui+1].t0-u.t1<.12?VSH[tr[ui+1].c]||VSH.X:VSH.X,d=Math.max(.001,u.t1-u.t0),q=Math.max(0,Math.min(1,((tt-u.t0)/d-.5)/.5)),w=q*q*(3-2*q)*.65;v={o:a.o*(1-w)+nx.o*w,r:a.r*(1-w)+nx.r*w,t:a.t*(1-w)+nx.t*w,p:a.p*(1-w)+(nx.p||0)*w}}
+  const ep=Math.min(e.length-1.001,Math.max(0,(T0+k/HZ)*60)),ei=ep|0,lv=(e[ei]||0)*(1-(ep-ei))+(e[ei+1]||e[ei]||0)*(ep-ei),gate=Math.min(1,lv*3.2),loud=.7+.3*Math.min(1,lv*1.4);
   RAW[k]=v.o;O[k]=Math.min(1.15,v.o*gate*loud*GN);Rn[k]=v.r*Math.min(1,gate*1.6);TH[k]=v.t*Math.min(1,gate*1.5);P[k]=v.p*Math.min(1,gate*2)}
- const smooth=(A,tau)=>{const al=1-Math.exp(-1/(60*tau));let y=A[0];for(let k=0;k<n;k++){y+=(A[k]-y)*al;A[k]=y}y=A[n-1];for(let k=n-1;k>=0;k--){y+=(A[k]-y)*al;A[k]=y}};
- smooth(O,.042);smooth(Rn,.06);smooth(TH,.05);smooth(P,.022);
- for(let k=0;k<n;k++){if(O[k]>.04){const j=Math.sin(k*.37+key.length)*.5+Math.sin(k*.113+1.7)*.5;O[k]*=1+.07*j}P[k]=Math.min(1,P[k]*1.6);if(P[k]>.25)O[k]*=1-Math.min(1,(P[k]-.25)*1.6)}
- try{LM.learnTrack(RAW,e,T0,O)}catch(x){}
- return s.__ft[key]={t0:T0,n,o:O,r:Rn,th:TH,p:P}}
+ const smooth=(A,tau)=>{const al=1-Math.exp(-1/(HZ*tau));let y=A[0];for(let k=0;k<n;k++){y+=(A[k]-y)*al;A[k]=y}y=A[n-1];for(let k=n-1;k>=0;k--){y+=(A[k]-y)*al;A[k]=y}};
+ smooth(O,.05);smooth(Rn,.075);smooth(TH,.06);smooth(P,.026);smooth(O,.018);
+ for(let k=0;k<n;k++){if(O[k]>.04){const kk=k*60/HZ,j=Math.sin(kk*.37+key.length)*.5+Math.sin(kk*.113+1.7)*.5;O[k]*=1+.07*j}P[k]=Math.min(1,P[k]*1.6);if(P[k]>.25)O[k]*=1-Math.min(1,(P[k]-.25)*1.6)}
+ try{const d2=A=>A.filter((_,k)=>k%2===0);LM.learnTrack(d2(RAW),e,T0,d2(O))}catch(x){}
+ return s.__ft[key]={t0:T0,n,hz:HZ,o:O,r:Rn,th:TH,p:P}}
 const LPG={};
 window.ARK_LIPWARP=function(c,s,t,box,W,H,M){if(LPG.bad||!box)return;const VZ=window.ARK_VISEME?ARK_VISEME(s,t,M):null;if(M&&s.mouths&&VZ===CLOSED)return;const lv=window.ARK_LIPLEVEL?ARK_LIPLEVEL(s,t):0,on=VZ?Math.min(1,VZ.open):Math.pow(Math.min(1,lv*1.15),.85),tth=VZ?VZ.teeth:0,prs=VZ?VZ.press:0;if(on<.02&&prs<.05&&tth<.05)return;try{
  if(!LPG.gl){const cv=document.createElement("canvas"),gl=cv.getContext("webgl",{preserveDrawingBuffer:!0,premultipliedAlpha:!1,antialias:!1});if(!gl){LPG.bad=1;return}
@@ -10703,11 +10705,163 @@ try{Object.assign(TR,{"Fotos do produto":["Product photos","Fotos del producto"]
 }catch(e){console.warn("[ArkLab] oferta premium",e)}})();
 
 </script>
+<script id="v46-grant">
+/* v49.4 — LIBERAÇÃO RÁPIDA no painel do administrador: demonstração ou cliente em 1 clique, vários e-mails de uma vez,
+   pacotes de ferramentas prontos e salvos, +tempo e "Tornar cliente" nas demonstrações, "+30 dias" nos clientes e mensagem pronta para o cliente.
+   Usa só as ações que o servidor já tem (admin_demo_set, admin_upsert, admin_perm_set, admin_list, admin_users). */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
+const APP_LINK="https://reuelima.github.io/arklab-studio/";
+const PK_KEY="ark_pkgs_v1";
+const G={open:!1,kind:"demo",dur:60,days:30,date:"",pkg:"all",sel:new Set,tq:"",picker:!1,busy:!1,log:[],msg:"",emails:"",nome:""};
+const DURS=[[30,"30 min"],[60,"1 h"],[120,"2 h"],[1440,"24 h"],[4320,"3 dias"],[10080,"7 dias"]];
+const DAYS=[[7,"7 dias"],[30,"30 dias"],[90,"90 dias"],[180,"6 meses"],[365,"1 ano"]];
+const cats=()=>(typeof CATEGORIES!=="undefined"?CATEGORIES:[]).filter(c=>c.features&&c.features.length);
+const allIds=()=>cats().flatMap(c=>c.features.map(f=>f.id));
+const toolName=id=>{for(const c of cats())for(const f of c.features)if(f.id===id)return T(f.name);return id};
+const myPkgs=()=>{try{return JSON.parse(localStorage.getItem(PK_KEY)||"[]")}catch(e){return[]}};
+const savePkgs=l=>{try{localStorage.setItem(PK_KEY,JSON.stringify(l.slice(0,40)))}catch(e){}};
+/* pacotes prontos: cada categoria do app vira um pacote + combinações de venda */
+function builtins(){const C=cats(),by=re=>C.filter(c=>re.test(c.id+" "+c.name)).flatMap(c=>c.features.map(f=>f.id));
+ const out=[{id:"all",icon:"✅",name:"Todas as ferramentas",ids:[]}];
+ const vid=by(/v[ií]deo|video|anima|reels/i);vid.length&&out.push({id:"b-video",icon:"🎬",name:"Vídeo + lip sync",ids:vid});
+ const foto=by(/foto|photo|ensaio|retrat|produto|product/i);foto.length&&out.push({id:"b-foto",icon:"📸",name:"Fotos e ensaios",ids:foto});
+ const mkt=by(/an[uú]ncio|ads|post|feed|carross|social|marketing|copy/i);mkt.length&&out.push({id:"b-mkt",icon:"📣",name:"Anúncios e posts",ids:mkt});
+ C.forEach(c=>out.push({id:"c-"+c.id,icon:c.icon||"•",name:c.name,ids:c.features.map(f=>f.id)}));return out}
+function pkgList(){return builtins().concat(myPkgs().map(p=>Object.assign({mine:1},p)))}
+function curIds(){if(G.pkg==="custom")return[...G.sel];const p=pkgList().find(x=>x.id===G.pkg);return p?p.ids.slice():[]}
+const fmt=d=>{try{return new Date(d).toLocaleString(I18N.lang==="en"?"en-US":I18N.lang==="es"?"es-ES":"pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return String(d)}};
+const fmtD=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString(I18N.lang==="en"?"en-US":I18N.lang==="es"?"es-ES":"pt-BR")}catch(e){return d}};
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const parseEmails=s=>[...new Set(String(s||"").toLowerCase().split(/[\s,;]+/).map(x=>x.trim()).filter(x=>/^\S+@\S+\.\S+$/.test(x)))];
+const AC=()=>{try{return adminClients||[]}catch(e){return[]}},client=e=>AC().find(c=>c.email===e);
+
+function picker(){const q=G.tq.toLowerCase();return cats().map(c=>{const fs=c.features.filter(f=>!q||(f.name+" "+T(f.name)+" "+f.id).toLowerCase().includes(q));if(!fs.length)return"";const all=fs.every(f=>G.sel.has(f.id));
+ return`<div class="qg-cat"><div class="qg-ch"><b>${E(c.icon||"")} ${E(T(c.name))}</b><button class="mini" data-qgcat="${E(c.id)}">${E(T(all?"Desmarcar":"Marcar todas"))}</button></div><div class="qg-fs">${fs.map(f=>`<label class="${G.sel.has(f.id)?"on":""}"><input type="checkbox" data-qgf="${E(f.id)}" ${G.sel.has(f.id)?"checked":""}> ${E(f.icon||"•")} ${E(T(f.name))}</label>`).join("")}</div></div>`}).join("")}
+
+function message(r){const tools=r.ids.length?r.ids.slice(0,12).map(toolName).join(", ")+(r.ids.length>12?" +"+(r.ids.length-12):""):T("todas as ferramentas");
+ const ola=r.nome?`${T("Olá")}, ${r.nome}! `:`${T("Olá")}! `;
+ return r.kind==="demo"?`${ola}${T("Sua demonstração do ArkLab AI está liberada")} ✅\n\n📲 ${T("Acesse e instale o app:")} ${APP_LINK}\n📧 ${T("Entre com o e-mail:")} ${r.email}\n⏳ ${T("Válida até")} ${fmt(r.until)}\n🧰 ${T("Ferramentas:")} ${tools}\n\n${T("Qualquer dúvida, é só me chamar.")}`
+ :`${ola}${T("Seu acesso ao ArkLab AI está liberado")} ✅\n\n📲 ${T("Acesse e instale o app:")} ${APP_LINK}\n📧 ${T("Entre com o e-mail:")} ${r.email}\n📅 ${T("Acesso válido até")} ${fmtD(r.until)}\n🧰 ${T("Ferramentas:")} ${tools}\n\n${T("Bem-vindo(a)! Qualquer dúvida, é só me chamar.")}`}
+
+function html(){const P=pkgList(),ids=curIds(),n=parseEmails(G.emails).length;
+ if(!G.open)return`<div class="qg-bar"><b>⚡ ${E(T("Liberação rápida"))}</b><span>${E(T("Demonstração ou cliente em 1 clique, com pacote de ferramentas e mensagem pronta."))}</span><button class="btn" data-qgopen="1">⚡ ${E(T("Liberar acesso"))}</button></div>`;
+ return`<div class="qg-head"><b>⚡ ${E(T("Liberação rápida"))}</b><button class="mini" data-qgopen="0">✕ ${E(T("Fechar"))}</button></div>
+ <div class="qg-grid"><div class="qg-col">
+  <label class="ark-lab">${E(T("E-mail(s) — pode colar vários, um por linha"))}</label><textarea id="qg-emails" rows="3" placeholder="cliente@email.com">${E(G.emails)}</textarea>
+  <label class="ark-lab">${E(T("Nome (opcional, para 1 e-mail)"))}</label><input id="qg-nome" value="${E(G.nome)}">
+  <label class="ark-lab">${E(T("Tipo de acesso"))}</label><div class="qg-seg"><button data-qgkind="demo" class="${G.kind==="demo"?"on":""}">⏳ ${E(T("Demonstração"))}</button><button data-qgkind="client" class="${G.kind==="client"?"on":""}">✅ ${E(T("Cliente"))}</button></div>
+  ${G.kind==="demo"?`<label class="ark-lab">${E(T("Tempo de teste"))}</label><div class="qg-chips">${DURS.map(([m,l])=>`<button data-qgdur="${m}" class="${G.dur===m?"on":""}">${E(T(l))}</button>`).join("")}</div>`
+  :`<label class="ark-lab">${E(T("Validade do acesso"))}</label><div class="qg-chips">${DAYS.map(([d,l])=>`<button data-qgdays="${d}" class="${!G.date&&G.days===d?"on":""}">${E(T(l))}</button>`).join("")}<input type="date" id="qg-date" value="${E(G.date)}" title="${E(T("Data personalizada"))}"></div>
+   <p class="ark-note">${E(T("Se o e-mail estiver em demonstração, ele vira cliente na hora e a demonstração deixa de limitar."))}</p>`}
+ </div><div class="qg-col">
+  <label class="ark-lab">${E(T("Pacote de ferramentas"))} · <b>${ids.length?ids.length+" "+E(T("ferramentas")):E(T("todas"))}</b></label>
+  <div class="qg-pk">${P.map(p=>`<button data-qgpkg="${E(p.id)}" class="${G.pkg===p.id?"on":""}" title="${E(p.ids.length?p.ids.length+" "+T("ferramentas"):T("todas"))}">${E(p.icon||"📦")} ${E(T(p.name))}${p.ids.length?` <i>${p.ids.length}</i>`:""}${p.mine?`<span data-qgdel="${E(p.id)}" title="${E(T("Apagar pacote"))}">✕</span>`:""}</button>`).join("")}<button data-qgpkg="custom" class="${G.pkg==="custom"?"on":""}">🛠️ ${E(T("Personalizar"))}</button></div>
+  ${G.pkg==="custom"?`<div class="qg-tb"><input id="qg-tq" placeholder="🔎 ${E(T("Buscar ferramenta"))}" value="${E(G.tq)}"><button class="mini" data-qgnone="1">${E(T("Limpar"))}</button><button class="mini" data-qgsavepk="1">💾 ${E(T("Salvar como pacote"))}</button></div><div class="qg-pick" id="qg-pick">${picker()}</div>`:""}
+ </div></div>
+ <div class="qg-go"><button class="btn" data-qggo="1" ${G.busy||!n?"disabled":""}>${G.busy?"⏳":"⚡"} ${E(G.kind==="demo"?T("Liberar demonstração"):T("Liberar como cliente"))}${n>1?" · "+n+" "+E(T("e-mails")):""}</button><span class="ark-note">${n?"":E(T("Digite pelo menos um e-mail válido."))}</span></div>
+ ${G.log.length?`<div class="qg-log">${G.log.map(l=>`<div class="${l.ok?"ok":"err"}">${l.ok?"✅":"⚠️"} <b>${E(l.email)}</b> — ${E(l.txt)}</div>`).join("")}</div>`:""}
+ ${G.msg?`<label class="ark-lab">${E(T("Mensagem pronta para o cliente (pode editar)"))}</label><textarea id="qg-msg" rows="8">${E(G.msg)}</textarea><div class="qg-acts"><button class="mini" data-qgcopy="1">📋 ${E(T("Copiar mensagem"))}</button><a class="mini" target="_blank" rel="noopener" id="qg-wa" href="https://wa.me/?text=${encodeURIComponent(G.msg)}">💬 WhatsApp</a></div>`:""}`}
+
+function paint(){const p=document.getElementById("ark-grant");if(!p)return;const pk=p.querySelector("#qg-pick"),y=pk?pk.scrollTop:0;p.innerHTML=html();const k=p.querySelector("#qg-pick");k&&(k.scrollTop=y)}
+function mount(){const a=document.querySelector(".admin");if(!a)return;let p=a.querySelector("#ark-grant");if(!p){p=document.createElement("div");p.id="ark-grant";p.className="panel admin-top ark-grant";const bar=a.querySelector(".ark-adtabs"),top=a.querySelector(".admin-top");(bar||top)?(bar||top).after(p):a.prepend(p);paint()}decorate()}
+
+/* + tempo / Tornar cliente nas demonstrações; +30 dias nos clientes */
+let DEMOS=null,DT=0;async function demos(force){if(DEMOS&&!force&&Date.now()-DT<6e4)return DEMOS;try{DEMOS=(await adminCall("admin_users")).demos||[];DT=Date.now()}catch(e){DEMOS=DEMOS||[]}return DEMOS}
+function decorate(){document.querySelectorAll(".admin .ark-dcard2").forEach(c=>{if(c.querySelector("[data-qgx]"))return;const b=c.querySelector("[data-admend],[data-admredo]");if(!b)return;const em=b.dataset.admend||b.dataset.admredo,box=document.createElement("span");box.className="qg-x";
+  box.innerHTML=`<button class="mini" data-qgx="30" data-em="${E(em)}">+30 min</button><button class="mini" data-qgx="1440" data-em="${E(em)}">+1 ${E(T("dia"))}</button><button class="mini" data-qgconv="${E(em)}">✅ ${E(T("Tornar cliente"))}</button>`;b.before(box)});
+ document.querySelectorAll('.admin [data-act="admin-edit"]').forEach(b=>{if(b.parentNode.querySelector("[data-qgren]"))return;const x=document.createElement("button");x.className=b.className||"mini";x.dataset.qgren=b.dataset.email;x.title=T("Renovar o acesso por mais 30 dias");x.textContent="🔁 +30 "+T("dias");b.after(x)})}
+
+async function grantOne(email,ids){const nome=G.nome&&parseEmails(G.emails).length===1?G.nome:"";
+ if(G.kind==="demo"){const ex=client(email);if(ex&&ex.validade&&new Date(ex.validade+"T23:59:59")>Date.now()+2*864e5)throw new Error(T("já é cliente com acesso ativo — use \"Cliente\" para não limitar o acesso dele."));
+  const r=await adminCall("admin_demo_set",{email,nome,minutos:G.dur,ferramentas:ids});return{email,nome:nome||(ex&&ex.nome)||"",kind:"demo",until:r.expira,ids}}
+ const ex=client(email)||{},val=G.date||ymd(Date.now()+G.days*864e5),nm=nome||ex.nome||"";
+ await adminCall("admin_upsert",{email,nome:nm,limite:ex.limite||999,validade:val,obs:ex.obs&&!/^Demonstração até/.test(ex.obs)?ex.obs:T("Liberado pela liberação rápida")});
+ await adminCall("admin_perm_set",{email,ferramentas:ids.length>=allIds().length?[]:ids});return{email,nome:nm,kind:"client",until:val,ids}}
+
+async function run(){const list=parseEmails(G.emails);if(!list.length||G.busy)return;const ids=curIds();G.busy=!0;G.log=[];G.msg="";paint();const done=[];
+ for(const em of list){try{const r=await grantOne(em,ids);done.push(r);G.log.push({ok:1,email:em,txt:r.kind==="demo"?T("demonstração até")+" "+fmt(r.until):T("cliente até")+" "+fmtD(r.until)})}catch(e){G.log.push({ok:0,email:em,txt:String(e&&e.message||e)})}paint()}
+ G.msg=done.length===1?message(done[0]):done.length?message(Object.assign({},done[0],{email:T("o seu e-mail cadastrado"),nome:""})):"";G.busy=!1;
+ try{const l=(await adminCall("admin_list")).clients;l&&(adminClients=l)}catch(e){}DEMOS=null;paint();
+ done.length&&toast("✅ "+done.length+" "+T(done.length===1?"acesso liberado":"acessos liberados"))}
+
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("#ark-grant [data-qgopen],#ark-grant [data-qgkind],#ark-grant [data-qgdur],#ark-grant [data-qgdays],#ark-grant [data-qgpkg],#ark-grant [data-qgdel],#ark-grant [data-qgcat],#ark-grant [data-qgnone],#ark-grant [data-qgsavepk],#ark-grant [data-qggo],#ark-grant [data-qgcopy]");if(!t)return;
+ e.preventDefault();e.stopPropagation();const d=t.dataset;
+ if(d.qgdel){if(confirm(T("Apagar este pacote?"))){savePkgs(myPkgs().filter(p=>p.id!==d.qgdel));G.pkg===d.qgdel&&(G.pkg="all");paint()}return}
+ if(d.qgopen!=null){G.open=d.qgopen==="1";paint();return}
+ if(d.qgkind){G.kind=d.qgkind;paint();return}
+ if(d.qgdur){G.dur=+d.qgdur;paint();return}
+ if(d.qgdays){G.days=+d.qgdays;G.date="";paint();return}
+ if(d.qgpkg){if(d.qgpkg==="custom"&&G.pkg!=="custom")G.sel=new Set(curIds());G.pkg=d.qgpkg;paint();return}
+ if(d.qgcat){const c=cats().find(x=>x.id===d.qgcat);if(c){const all=c.features.every(f=>G.sel.has(f.id));c.features.forEach(f=>all?G.sel.delete(f.id):G.sel.add(f.id))}paint();return}
+ if(d.qgnone){G.sel=new Set;paint();return}
+ if(d.qgsavepk){if(!G.sel.size)return toast(T("Marque as ferramentas do pacote primeiro."));const nm=(prompt(T("Nome do pacote:"))||"").trim();if(!nm)return;const l=myPkgs(),id="m-"+Date.now().toString(36);l.push({id,icon:"📦",name:nm,ids:[...G.sel]});savePkgs(l);G.pkg=id;toast("💾 "+T("Pacote salvo:")+" "+nm);paint();return}
+ if(d.qggo){run();return}
+ if(d.qgcopy){const v=(document.getElementById("qg-msg")||{}).value||G.msg;try{await navigator.clipboard.writeText(v);toast("📋 "+T("Mensagem copiada."))}catch(x){const ta=document.getElementById("qg-msg");ta&&(ta.select(),document.execCommand("copy"),toast("📋 "+T("Mensagem copiada.")))}return}},!0);
+
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest(".admin [data-qgx],.admin [data-qgconv],.admin [data-qgren]");if(!t)return;e.preventDefault();e.stopPropagation();const d=t.dataset;
+ if(d.qgx){const em=d.em,D=(await demos(!0)).find(x=>x.email===em);if(!D)return toast("⚠️ "+T("Demonstração não encontrada."));const left=Math.max(0,Math.round((new Date(D.expira)-Date.now())/6e4)),min=Math.min(43200,left+ +d.qgx);
+  t.disabled=!0;try{const r=await adminCall("admin_demo_set",{email:em,minutos:min,ferramentas:D.ferramentas||[]});toast("⏳ "+T("Demonstração estendida até")+" "+fmt(r.expira));DEMOS=null;document.querySelector('.admin [data-admreload]')?.click()}catch(x){toast("⚠️ "+x.message)}t.disabled=!1;return}
+ if(d.qgconv){const em=d.qgconv,D=(await demos()).find(x=>x.email===em);G.open=!0;G.kind="client";G.emails=em;G.nome=(client(em)||{}).nome||"";G.days=30;G.date="";if(D&&D.ferramentas&&D.ferramentas.length){G.pkg="custom";G.sel=new Set(D.ferramentas)}else G.pkg="all";G.log=[];G.msg="";paint();document.getElementById("ark-grant")?.scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(d.qgren){const em=d.qgren,c=client(em);if(!c)return;const base=c.validade&&new Date(c.validade+"T23:59:59")>Date.now()?new Date(c.validade+"T12:00:00").getTime():Date.now(),val=ymd(base+30*864e5);
+  if(!confirm(T("Renovar")+" "+em+" "+T("até")+" "+fmtD(val)+"?"))return;t.disabled=!0;try{await adminCall("admin_upsert",{email:em,nome:c.nome||"",limite:c.limite||999,validade:val,obs:c.obs||""});toast("🔁 "+T("Acesso renovado até")+" "+fmtD(val));await adminLoad()}catch(x){toast("⚠️ "+x.message);t.disabled=!1}}},!0);
+
+document.addEventListener("input",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#ark-grant"))return;
+ if(t.id==="qg-emails"){G.emails=t.value;const n=parseEmails(G.emails).length,b=document.querySelector("#ark-grant [data-qggo]");if(b){b.disabled=G.busy||!n;b.innerHTML=`⚡ ${E(G.kind==="demo"?T("Liberar demonstração"):T("Liberar como cliente"))}${n>1?" · "+n+" "+E(T("e-mails")):""}`}const no=document.querySelector("#ark-grant .qg-go .ark-note");no&&(no.textContent=n?"":T("Digite pelo menos um e-mail válido."))}
+ if(t.id==="qg-nome")G.nome=t.value;
+ if(t.id==="qg-msg"){G.msg=t.value;const a=document.getElementById("qg-wa");a&&(a.href="https://wa.me/?text="+encodeURIComponent(G.msg))}
+ if(t.id==="qg-tq"){G.tq=t.value;const k=document.getElementById("qg-pick");k&&(k.innerHTML=picker())}});
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#ark-grant"))return;
+ if(t.id==="qg-date"){G.date=t.value;paint();return}
+ if(t.dataset&&t.dataset.qgf){t.checked?G.sel.add(t.dataset.qgf):G.sel.delete(t.dataset.qgf);t.closest("label").classList.toggle("on",t.checked);const l=document.querySelector("#ark-grant .ark-lab b");l&&(l.textContent=G.sel.size?G.sel.size+" "+T("ferramentas"):T("todas"))}});
+
+const _ra=renderAdmin;renderAdmin=function(){const r=_ra.apply(this,arguments);try{setTimeout(mount,500)}catch(e){}return r};
+new MutationObserver(()=>{if(document.querySelector(".admin")){const p=document.getElementById("ark-grant");p?decorate():mount()}}).observe(document.body,{childList:!0,subtree:!0});
+
+const st=document.createElement("style");st.textContent=`
+.ark-grant.admin-top{display:block!important;margin:0 0 16px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 9%,var(--panel)),var(--panel))}
+.qg-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qg-bar span{flex:1;color:var(--muted);font-size:12.5px;min-width:200px}
+.qg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:15px}
+.qg-grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.3fr);gap:18px}@media(max-width:820px){.qg-grid{grid-template-columns:1fr}}
+.qg-col{display:grid;gap:6px;align-content:start}.qg-col textarea,.qg-col input:not([type=checkbox]){width:100%}
+.qg-seg,.qg-chips,.qg-pk{display:flex;gap:6px;flex-wrap:wrap}
+.qg-seg button,.qg-chips button,.qg-pk button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:12.5px;color:var(--text)}
+.qg-seg button{flex:1;border-radius:12px;padding:10px}
+.qg-seg button.on,.qg-chips button.on,.qg-pk button.on{background:var(--px-grad,var(--brand));color:#fff;border-color:transparent}
+.qg-pk button i{font-style:normal;font-size:10.5px;opacity:.8;margin-left:2px}.qg-pk button span{margin-left:6px;opacity:.7}
+.qg-chips input[type=date]{width:auto!important;padding:6px 8px;border-radius:10px}
+.qg-tb{display:flex;gap:6px;margin-top:6px}.qg-tb input{flex:1}
+.qg-pick{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:6px}
+.qg-ch{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px}.qg-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px}
+.qg-fs label{display:flex;gap:6px;align-items:center;font-size:12.5px;padding:5px 7px;border-radius:9px;cursor:pointer}.qg-fs label.on{background:var(--soft)}
+.qg-go{display:flex;gap:10px;align-items:center;margin:14px 0 6px}
+.qg-log{display:grid;gap:4px;margin:8px 0;font-size:12.5px}.qg-log .err{color:#e5484d}
+.qg-acts{display:flex;gap:8px;margin-top:6px}.qg-acts a{text-decoration:none}
+.qg-x{display:inline-flex;gap:6px;flex-wrap:wrap;margin-right:6px}`;document.head.appendChild(st);
+
+Object.assign(TR,{"Liberação rápida":["Quick access","Acceso rápido"],"Demonstração ou cliente em 1 clique, com pacote de ferramentas e mensagem pronta.":["Demo or client in 1 click, with a tool package and a ready message.","Demostración o cliente en 1 clic, con paquete de herramientas y mensaje listo."],"Liberar acesso":["Grant access","Liberar acceso"],
+ "E-mail(s) — pode colar vários, um por linha":["E-mail(s) — paste several, one per line","Correo(s) — puedes pegar varios, uno por línea"],"Nome (opcional, para 1 e-mail)":["Name (optional, for 1 e-mail)","Nombre (opcional, para 1 correo)"],"Tipo de acesso":["Access type","Tipo de acceso"],"Cliente":["Client","Cliente"],
+ "Validade do acesso":["Access valid for","Validez del acceso"],"30 dias":["30 days","30 días"],"90 dias":["90 days","90 días"],"6 meses":["6 months","6 meses"],"1 ano":["1 year","1 año"],"Data personalizada":["Custom date","Fecha personalizada"],
+ "Se o e-mail estiver em demonstração, ele vira cliente na hora e a demonstração deixa de limitar.":["If the e-mail is in a demo, it becomes a client right away and the demo stops limiting it.","Si el correo está en demostración, pasa a ser cliente al instante y la demostración deja de limitarlo."],
+ "Pacote de ferramentas":["Tool package","Paquete de herramientas"],"Todas as ferramentas":["All tools","Todas las herramientas"],"Vídeo + lip sync":["Video + lip sync","Video + lip sync"],"Fotos e ensaios":["Photos and shoots","Fotos y sesiones"],"Anúncios e posts":["Ads and posts","Anuncios y posts"],"Personalizar":["Customize","Personalizar"],"Apagar pacote":["Delete package","Borrar paquete"],"Apagar este pacote?":["Delete this package?","¿Borrar este paquete?"],
+ "Salvar como pacote":["Save as package","Guardar como paquete"],"Nome do pacote:":["Package name:","Nombre del paquete:"],"Pacote salvo:":["Package saved:","Paquete guardado:"],"Marque as ferramentas do pacote primeiro.":["Select the package tools first.","Marca primero las herramientas del paquete."],
+ "Liberar como cliente":["Grant as client","Liberar como cliente"],"e-mails":["e-mails","correos"],"Digite pelo menos um e-mail válido.":["Type at least one valid e-mail.","Escribe al menos un correo válido."],
+ "Mensagem pronta para o cliente (pode editar)":["Ready message for the client (editable)","Mensaje listo para el cliente (editable)"],"Copiar mensagem":["Copy message","Copiar mensaje"],"Mensagem copiada.":["Message copied.","Mensaje copiado."],
+ "demonstração até":["demo until","demostración hasta"],"cliente até":["client until","cliente hasta"],"acesso liberado":["access granted","acceso liberado"],"acessos liberados":["accesses granted","accesos liberados"],
+ "já é cliente com acesso ativo — use \"Cliente\" para não limitar o acesso dele.":["is already an active client — use \"Client\" so their access isn't limited.","ya es cliente con acceso activo — usa \"Cliente\" para no limitar su acceso."],
+ "Liberado pela liberação rápida":["Granted via quick access","Liberado por acceso rápido"],"Tornar cliente":["Make client","Hacer cliente"],"dia":["day","día"],"dias":["days","días"],"Renovar o acesso por mais 30 dias":["Renew access for 30 more days","Renovar el acceso por 30 días más"],"Renovar":["Renew","Renovar"],"até":["until","hasta"],
+ "Acesso renovado até":["Access renewed until","Acceso renovado hasta"],"Demonstração estendida até":["Demo extended until","Demostración extendida hasta"],"Demonstração não encontrada.":["Demo not found.","Demostración no encontrada."],
+ "Olá":["Hi","Hola"],"Sua demonstração do ArkLab AI está liberada":["Your ArkLab AI demo is ready","Tu demostración de ArkLab AI está liberada"],"Seu acesso ao ArkLab AI está liberado":["Your ArkLab AI access is ready","Tu acceso a ArkLab AI está liberado"],
+ "Acesse e instale o app:":["Open and install the app:","Accede e instala la app:"],"Entre com o e-mail:":["Sign in with the e-mail:","Entra con el correo:"],"Válida até":["Valid until","Válida hasta"],"Acesso válido até":["Access valid until","Acceso válido hasta"],"Ferramentas:":["Tools:","Herramientas:"],"todas as ferramentas":["all tools","todas las herramientas"],
+ "Qualquer dúvida, é só me chamar.":["Any questions, just message me.","Cualquier duda, escríbeme."],"Bem-vindo(a)! Qualquer dúvida, é só me chamar.":["Welcome! Any questions, just message me.","¡Bienvenido(a)! Cualquier duda, escríbeme."],"o seu e-mail cadastrado":["your registered e-mail","tu correo registrado"]});
+}catch(e){console.warn("[ArkLab] liberação rápida",e)}})();
+
+</script>
 <script id="v46-main">
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v49.3";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v49.4";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
