@@ -39,9 +39,12 @@ small{display:block;margin-top:16px;color:#a78bfa;font-size:12px}
 </div>
 <script>
 var APP="https://gemini.google.com/share/bce7656e25c9d43eaee73f7752f2c2bd";
+var UA0=navigator.userAgent||"",IPAD=/Macintosh/.test(UA0)&&(navigator.maxTouchPoints||0)>1,IPH=/iPhone|iPod/i.test(UA0)||/iPad/i.test(UA0)&&!/CriOS/.test(UA0),AND=/Android/i.test(UA0),CHR=/CriOS|Chrome\//.test(UA0);
+function go(){if(AND){location.href="intent://"+APP.replace(/^https:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(APP)+";end"}else if(IPH&&!IPAD){var t0=Date.now();location.href="googlechromes://"+APP.replace(/^https:\/\//,"");setTimeout(function(){if(Date.now()-t0<2500)location.replace(APP)},1600)}else location.replace(APP)}
 document.getElementById("open").href=APP;document.getElementById("go2").href=APP;
+document.getElementById("open").addEventListener("click",function(e){if(AND||IPH&&!IPAD){e.preventDefault();go()}});document.getElementById("go2").addEventListener("click",function(e){if(AND||IPH&&!IPAD){e.preventDefault();go()}});
 var sa=window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: window-controls-overlay)").matches||matchMedia("(display-mode: minimal-ui)").matches)||navigator.standalone===true;
-if(sa){document.getElementById("main").style.display="none";document.getElementById("launch").style.display="";setTimeout(function(){location.replace(APP)},350)}
+if(sa){document.getElementById("main").style.display="none";document.getElementById("launch").style.display="";setTimeout(go,350)}
 var ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&"ontouchend"in document),and=/Android/i.test(ua),crios=/CriOS/i.test(ua),how=document.getElementById("how");
 how.innerHTML=ios?'<b>📱 No iPhone / iPad</b><ol><li>Abra esta página no <b style="display:inline">Chrome</b> ou no <b style="display:inline">Safari</b>.</li><li>Toque em <b style="display:inline">Compartilhar</b> (o quadrado com a seta).</li><li>Escolha <b style="display:inline">Adicionar à Tela de Início</b> e toque em <b style="display:inline">Adicionar</b>.</li></ol>'
  :and?'<b>🤖 No Android</b><ol><li>Abra esta página no <b style="display:inline">Google Chrome</b>.</li><li>Toque no botão <b style="display:inline">Instalar o app</b> acima, ou no menu <b style="display:inline">⋮</b> › <b style="display:inline">Instalar app</b> / <b style="display:inline">Adicionar à tela inicial</b>.</li><li>Abra pelo ícone ArkLab AI.</li></ol>'
