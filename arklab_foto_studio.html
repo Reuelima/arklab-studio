@@ -12830,9 +12830,23 @@ const isAudio=b=>{try{return JSON.stringify(b&&b.generationConfig||{}).includes(
 const keyOf=b=>{try{return"v1:"+h53(JSON.stringify([b.contents,b.generationConfig&&b.generationConfig.speechConfig,b.systemInstruction||null]))}catch(e){return null}};
 const hasAudio=r=>{try{return(r.candidates[0].content.parts||[]).some(p=>p.inlineData&&p.inlineData.data&&/audio/i.test(p.inlineData.mimeType||"audio"))}catch(e){return!1}};
 async function prune(){try{const d=await db();if(!d)return;const n=await tx("readonly",s=>s.count());if(!n||n<=MAX)return;const del=n-MAX+50;await new Promise(res=>{const t=d.transaction(ST,"readwrite"),ix=t.objectStore(ST).index("ts");let k=0;ix.openCursor().onsuccess=e=>{const c=e.target.result;if(c&&k<del){c.delete();k++;c.continue()}};t.oncomplete=res;t.onerror=res})}catch(e){}}
+/* v49.18 — LOCUÇÃO MAIS RÁPIDA: no máximo 5 pedidos de voz ao mesmo tempo (evita o "espere" do Google, erro 429)
+   e, se um trecho demorar bem mais que os outros, dispara uma 2ª tentativa em paralelo e usa a que chegar primeiro (cancela a outra).
+   Antes um trecho travado podia segurar a locução inteira por vários minutos. */
+const LAT=[];const med=()=>{if(LAT.length<2)return 0;const a=LAT.slice().sort((x,y)=>x-y);return a[a.length>>1]};
+const hedgeMs=()=>{const m=med();return m?Math.max(12e3,Math.min(55e3,m*1.9)):30e3};
+let RUN=0;const Q=[];const MAXC=()=>window.ARK_VMAXC||6;
+const acquire=()=>new Promise(r=>{if(RUN<MAXC()){RUN++;r()}else Q.push(r)});const release=()=>{const n=Q.shift();n?n():RUN--};
+function callWith(_p,self,args,ctl){const save=window.ARK_VABORT;window.ARK_VABORT=ctl;let pr;try{pr=_p.apply(self,args)}finally{window.ARK_VABORT=save}return pr}
+async function hedged(_p,self,args){const parent=window.ARK_VABORT;if(parent&&parent.signal.aborted){const se=new Error("Geração parada.");se.content=!0;se.stopped=!0;throw se}
+ const ctls=[],mk=()=>{const c=new AbortController();parent&&parent.signal.addEventListener("abort",()=>c.abort(),{once:!0});ctls.push(c);return c};
+ const t0=performance.now();return await new Promise((resolve,reject)=>{let done=!1,fails=0,started=0,lastErr=null,tm=null;
+  const fin=(ok,v,i)=>{if(done)return;if(ok){done=!0;clearTimeout(tm);LAT.push(performance.now()-t0);LAT.length>40&&LAT.shift();ctls.forEach((c,j)=>j!==i&&c.abort());resolve(v)}else{fails++;lastErr=lastErr&&!lastErr.stopped?lastErr:v;if(v&&v.stopped&&parent&&parent.signal.aborted){done=!0;clearTimeout(tm);reject(v);return}if(fails>=started){done=!0;clearTimeout(tm);reject(lastErr)}}};
+  const launch=()=>{if(done||started>=2)return;const i=started++,c=mk();callWith(_p,self,args,c).then(v=>fin(!0,v,i),e=>fin(!1,e,i));if(started<2){const t1=performance.now(),chk=()=>{if(done||started>=2)return;if(performance.now()-t1>=hedgeMs()){window.__VOHEDGE=(window.__VOHEDGE||0)+1;launch()}else tm=setTimeout(chk,1500)};tm=setTimeout(chk,1500)}};
+  launch()})}
 function hook(){if(typeof post!=="function"||post.__vv)return!1;const _p=post;post=async function(model,method,body){if(method!=="generateContent"||!isAudio(body))return _p.apply(this,arguments);const k=keyOf(body);
   if(k){const hit=await tx("readonly",s=>s.get(k));if(hit&&hit.r&&hasAudio(hit.r)){window.__VOREUSE=(window.__VOREUSE||0)+1;window.__VOHITS=(window.__VOHITS||0)+1;tx("readwrite",s=>s.put(Object.assign(hit,{ts:Date.now()})));return JSON.parse(JSON.stringify(hit.r))}}
-  const r=await _p.apply(this,arguments);if(k&&hasAudio(r)){tx("readwrite",s=>s.put({k,r,ts:Date.now()})).then(()=>Math.random()<.1&&prune())}return r};post.__vv=1;return!0}
+  await acquire();let r;try{r=await hedged(_p,this,arguments)}finally{release()}if(k&&hasAudio(r)){tx("readwrite",s=>s.put({k,r,ts:Date.now()})).then(()=>Math.random()<.1&&prune())}return r};post.__vv=1;return!0}
 if(!hook()){const iv=setInterval(()=>{hook()&&clearInterval(iv)},300);setTimeout(()=>clearInterval(iv),3e4)}
 window.ARK_VOICECACHE={count:()=>tx("readonly",s=>s.count()),clear:()=>tx("readwrite",s=>s.clear())};
 }catch(e){console.warn("[ArkLab] vvoice",e)}})();
@@ -12842,7 +12856,7 @@ window.ARK_VOICECACHE={count:()=>tx("readonly",s=>s.count()),clear:()=>tx("readw
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v49.17";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v49.18";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
