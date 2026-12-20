@@ -13075,7 +13075,8 @@ try{Object.assign(TR,{"Parecidas":["Similar","Parecidas"]})}catch(e){}
 
 </script>
 <script id="v46-trendvid">
-/* v49.27 — paletas com seleção visível, 11 formatos virais novos (TikTok/Instagram) e busca dos formatos virais da semana.
+/* v49.28 — baixar todos os MP4, variar música por vídeo, várias músicas enviadas, música nova por anúncio, novo ângulo/escolher ângulo e nova imagem com IA no popup.
+   v49.27 — paletas com seleção visível, 11 formatos virais novos (TikTok/Instagram) e busca dos formatos virais da semana.
    v49.26 — MP4 salvo em Minhas criações (nuvem/Drive), fotos com IA salvas, projeto salvo e restaurado, botão Novo projeto.
    v49.25 — escolha de fonte, cores e paletas, MAIÚSCULAS, emojis (IA e seletor rápido) e botão Parar geração.
    v49.24 — phonk original (Brasileiro, Drift, Montagem, Dark) com variação normal/acelerada/slowed+reverb e melodia diferente por anúncio.
@@ -13128,7 +13129,7 @@ const FORMATS=[["mix","🎲 Variar os formatos",""],["lista","📋 Lista da trop
 const ANGLES=["Curiosidade","Prova social","Polêmica","Eu vs. você","Erro comum","Segredo / bastidor","Resultado rápido","Contra o senso comum","Identificação","Oportunidade","Antes e depois","Medo de ficar de fora","Objeção quebrada","Humor / meme","Desafio","Mito x verdade","Atalho / jeito fácil","Rotina real","Pergunta direta","Comparação","Urgência leve","Autoridade","História rápida","Dor do público","Ironia / deboche"];
 const BEATS=[["tamborzao","🥁 Funk Tamborzão (clássico)",130],["mandelao","🔊 Funk Mandelão (grave pesado)",130],["automotivo","🚗 Funk Automotivo",135],["rave","💥 Beat de Rave / BH",140],["melody","💖 Funk Melody",125],["phonkbr","🐮 Phonk Brasileiro (cowbell)",130],["drift","🏎️ Drift Phonk",125],["montagem","🔁 Montagem Phonk",128],["darkphonk","🌑 Phonk Dark / Memphis",120],["file","🎵 Minha música (arquivo)",0],["none","🔇 Sem música",0]];
 const STYLES=[["tiktok","Branco com contorno (TikTok)"],["caixa","Caixa preta (legenda)"],["amarelo","Destaque amarelo"],["vermelho","Destaque vermelho"],["verde","Destaque verde-limão"],["sombra","Branco com sombra"]];
-const S={vfm:[],vsrc:[],cfmt:null,font:"Montserrat",upper:0,emo:"poucos",col:{txt:"#ffffff",out:"#000000",hl:"#ffe14d",lab:"#e11d2e"},stopped:0,langs:[(()=>{try{return["pt","en","es"].includes(I18N.lang)?I18N.lang:"pt"}catch(e){return"pt"}})()],fL:"all",fS:"all",open:-1,secs:{},fx:"normal",imgMode:"ambos",pulse:0,photos:[],ai:[],gGl:"escuro",gBg:"ceu",gEx:"confiante",gN:4,dark:.35,vig:1,pos:"auto",off:0,size:1,curve:0,safe:1,bpm:0,trend:"",trends:[],tsrc:[],tbusy:"",proof:null,offer:"",aud:"",fmt:"lista",n:4,dur:8,beat:"tamborzao",vol:.85,style:"tiktok",reveal:"tudo",label:"",music:null,vars:[],busy:"",outs:[],seed:Date.now()%99991};
+const S={mvary:0,musics:[],vfm:[],vsrc:[],cfmt:null,font:"Montserrat",upper:0,emo:"poucos",col:{txt:"#ffffff",out:"#000000",hl:"#ffe14d",lab:"#e11d2e"},stopped:0,langs:[(()=>{try{return["pt","en","es"].includes(I18N.lang)?I18N.lang:"pt"}catch(e){return"pt"}})()],fL:"all",fS:"all",open:-1,secs:{},fx:"normal",imgMode:"ambos",pulse:0,photos:[],ai:[],gGl:"escuro",gBg:"ceu",gEx:"confiante",gN:4,dark:.35,vig:1,pos:"auto",off:0,size:1,curve:0,safe:1,bpm:0,trend:"",trends:[],tsrc:[],tbusy:"",proof:null,offer:"",aud:"",fmt:"lista",n:4,dur:8,beat:"tamborzao",vol:.85,style:"tiktok",reveal:"tudo",label:"",music:null,vars:[],busy:"",outs:[],seed:Date.now()%99991};
 
 /* ================= BATIDA DE FUNK ORIGINAL ================= */
 function noiseBuf(oc,sec){const b=oc.createBuffer(1,Math.ceil(oc.sampleRate*sec),oc.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
@@ -13233,7 +13234,7 @@ async function renderOne(V,k){let W=1080,H=1920;const q=window.ARK_XSCALE?ARK_XS
  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
  try{await setFont(FONT)}catch(e){}
  const pI=V.aiSrc?S.photos.indexOf(V.aiSrc):V.pi,ims=[];if(pI!=null&&pI>=0)ims[pI]=await loadImg(S.photos[pI]);else{const L=await Promise.all(S.photos.filter(p=>!S.ai.includes(p)).map(loadImg));L.forEach((m,i)=>ims[i]=m)}const proof=S.proof&&S.fmt==="prova"?await loadImg(S.proof):S.proof?await loadImg(S.proof):null;
- let mus=null;if(S.beat==="file"&&S.music)mus=await fileAudio(S.music,S.dur);else if(S.beat!=="none"&&S.beat!=="file")mus=await funk(S.beat,S.dur,S.seed+k*977,S.bpm);
+ const bs=beatFor(V,k);let mus=null;if(bs.file)mus=await fileAudio(bs.file,S.dur);else if(bs.beat&&bs.beat!=="none"&&bs.beat!=="file")mus=await funk(bs.beat,S.dur,S.seed+k*977,bs.own?0:S.bpm);
  if(mus){for(let i=0;i<mus.pcm.length;i++)mus.pcm[i]*=S.vol}
  const kicks=mus?mus.kicks:[];const ENC=window.ARK_ENCODE||(typeof encodeOffline==="function"?encodeOffline:null);if(!ENC)throw new Error(T("Exportador de vídeo indisponível. Atualize a página."));const r=await ENC({cv,W,H,total:S.dur,fps:window.ARK_XFPS?ARK_XFPS(30,null):30,frame:t=>{if(S.stopped){const e=new Error(T("Geração parada."));e.stopped=1;throw e}draw(x,W,H,t,V,ims,proof,kicks,S.dur)},audio:mus?{pcm:mus.pcm,rate:mus.rate}:null,onProgress:p=>{const b=document.querySelector(`[data-tvprog="${k}"]`);b&&(b.style.width=Math.round(p*100)+"%")}});
  if(!r)throw new Error(T("Este navegador não exporta MP4. Use o Chrome atualizado no computador ou no Android."));
@@ -13309,6 +13310,30 @@ const DEF=JSON.parse(JSON.stringify(Object.fromEntries(PKEYS.filter(k=>k!=="phot
 (async()=>{try{const o=await PDB.get();if(o&&typeof o==="object"){PKEYS.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});S.vars=(S.vars||[]).map(V=>Object.assign(V,{pending:0}));S.outs=[];S.open=-1;try{S.font&&setFont(S.font)}catch(e){}}}catch(e){}RESTORED=1;try{route===ID&&render()}catch(e){}})();
 async function newProject(){Object.assign(S,JSON.parse(JSON.stringify(DEF)),{photos:[],ai:[],proof:null,vars:[],outs:[],open:-1,busy:"",trends:[],tsrc:[]});try{await PDB.del()}catch(e){}render()}
 
+/* ================= v49.28: MÚSICA POR VÍDEO, NOVO ÂNGULO, NOVA IMAGEM, BAIXAR TODOS ================= */
+const BPOOL=()=>BEATS.filter(b=>b[0]!=="file"&&b[0]!=="none").map(b=>b[0]);
+function beatFor(V,k){if(V.mfile)return{file:V.mfile,own:1};if(V.beat){if(V.beat.startsWith("up:")){const f=S.musics[+V.beat.slice(3)];if(f)return{file:f,own:1}}else return{beat:V.beat,own:1}}
+ if(S.mvary){const pool=S.musics.length?S.musics.map((f,i)=>"up:"+i).concat(S.beat==="file"?[]:BPOOL()):BPOOL(),x=pool[((V.n??k)+k)%pool.length];return x.startsWith("up:")?{file:S.musics[+x.slice(3)]}:{beat:x}}
+ if(S.beat==="file")return{file:S.musics[(V.n??k)%Math.max(1,S.musics.length)]||S.music};return{beat:S.beat}}
+function beatName(V,k){const b=beatFor(V,k);if(b.file)return"🎵 "+(b.file.name||T("Minha música"));const o=BEATS.find(x=>x[0]===b.beat);return o?o[1]:T("Sem música")}
+function fmtNow(){let fm=S.fmt==="custom"&&S.cfmt?["custom",S.cfmt.name,`modeled on the viral format "${S.cfmt.name}": ${S.cfmt.how}. Write it as short on-screen text lines in that structure`]:FORMATS.find(f=>f[0]===S.fmt)||FORMATS[0];if(fm[0]==="mix"){const L=FORMATS.filter(f=>f[0]!=="mix"&&f[0]!=="prova");fm=L[Math.floor(Math.random()*L.length)]}return fm}
+async function regenAd(k,ang){const V=S.vars[k];if(!V)return;const fm=fmtNow(),L=LN(V.lang||S.langs[0]||"pt")[2],emo=S.emo==="sem"?"No emojis in the on-screen text.":S.emo==="muitos"?"Use 3 to 5 fitting emojis in the on-screen text.":"Use 1 or 2 fitting emojis in the on-screen text, at line ends.";
+ const r=await genText([{role:"user",parts:[{text:`Create 1 NEW short vertical video ad (Reels/TikTok/Shorts) with big on-screen text over the creator's photo.
+Offer: ${S.offer}
+Audience: ${S.aud||"-"}
+Marketing angle (mandatory): ${ang}
+On-screen text format: ${fm[2]}
+Language: ${L}, natural native internet language. Short words, no hashtags in the on-screen text. ${emo}
+It must be clearly different from this previous hook: "${V.hook}".
+Never promise guaranteed earnings, never invent numbers, results or testimonials.
+Fields: "angle", "hook" (the first line), "overlay" (all on-screen lines separated by \\n, max 6 lines), "label" (optional red top label, max 3 words, or empty), "caption" (1 to 6 words, mocking/curious), "cta" (max 3 words), "keywords" (5 to 8 search keywords), "hashtags" (3 to 5), "alt" (1 sentence).
+Return ONLY {"ads":[{"angle":"","hook":"","overlay":"","label":"","caption":"","cta":"","keywords":[],"hashtags":[],"alt":""}]}`}]}],"You are a top Brazilian direct-response creator who makes viral short-form ads. You answer with valid JSON only.");
+ const a=(js(r).ads||[])[0];if(!a||!a.overlay)throw new Error(T("A IA não respondeu. Tente de novo."));
+ Object.assign(V,{angle:String(a.angle||ang),hook:String(a.hook||""),overlay:String(a.overlay).replace(/\\n/g,"\n"),label:S.label||String(a.label||""),caption:String(a.caption||V.caption),cta:String(a.cta||V.cta),keywords:(Array.isArray(a.keywords)?a.keywords:[]).map(String).slice(0,8),hashtags:(Array.isArray(a.hashtags)?a.hashtags:[]).map(x=>String(x).replace(/^#?/,"#")).slice(0,5),alt:String(a.alt||""),saved:0});V.lines=V.overlay.split("\n").length;S.outs[k]=null}
+async function newImg(k){const V=S.vars[k];if(!V)return;if(!S.photos.length)throw new Error(T("Envie a sua foto primeiro."));const ref=await refOf(S.photos.find(p=>!S.ai.includes(p))||S.photos[0]);const sm=await aiShot(ref,Math.floor(Math.random()*997)+7);S.photos.push(sm);S.ai.push(sm);saveImg(sm,V.hook);V.aiSrc=sm;V.src="ia";V.fail="";V.saved=0;S.outs[k]=null}
+async function dlAll(){const ks=visible().filter(k=>S.outs[k]);if(!ks.length)return toast(T("Gere os MP4 primeiro."));toast("⬇ "+T("Baixando")+` ${ks.length} `+T("vídeos… Se o navegador perguntar, permita vários downloads."));
+ for(const k of ks){const V=S.vars[k],a=document.createElement("a");a.href=S.outs[k];a.download=`${slug(V.hook||S.offer)}${V.lang?"-"+V.lang:""}-${k+1}.mp4`;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,900))}}
+
 /* ================= TELA ================= */
 function shell(){const w=document.querySelector("#main .px-wrap");if(!w)return null;[...w.children].forEach(c=>{if(/px-top|px-back|px-fhead|rel-bar/.test(c.className)||c.id==="tv1")return;c.style.display="none"});let b=w.querySelector("#tv1");if(!b){b=document.createElement("div");b.id="tv1";w.appendChild(b)}return b}
 function chips(name,list,cur){return`<div class="tv-chips">${list.map(([k,l])=>`<button type="button" data-tv${name}="${E(k)}" class="${String(cur)===String(k)?"on":""}">${E(T(l))}</button>`).join("")}</div>`}
@@ -13332,10 +13357,12 @@ function view(){return`<div class="tv-hero"><span>${E(T("NOVO · ANÚNCIOS QUE M
   <input data-tvlabel value="${E(S.label)}" placeholder="${E(T("Etiqueta vermelha no topo (opcional). Ex.: Claude + Zap + Ebook"))}"></div>
  <div class="tv-card"><b>4 · ${E(T("Música e duração"))}</b>${chips("beat",BEATS.map(b=>[b[0],b[1]]),S.beat)}
   ${PHK[S.beat]?`<div class="tv-row"><span>${E(T("Variação"))}</span>${chips("fx",[["normal","Normal"],["sped","⚡ Acelerada (sped up)"],["slowed","🌫️ Slowed + reverb"]],S.fx)}</div><small class="tv-note">${E(T("Cada anúncio ganha uma melodia de phonk diferente, composta na hora pelo ArkLab: é sua e pode ser usada em anúncios e vendas."))}</small>`:""}
-  ${S.beat==="file"?`<label class="tv-mini">🎵 ${E(S.music?S.music.name:T("Enviar música (só use músicas que você tem direito de usar)"))}<input type="file" accept="audio/*" data-tvmusic hidden></label>`:""}
+  ${S.beat==="file"?`<label class="tv-mini">🎵 ${E(S.music?S.music.name:T("Enviar música (só use músicas que você tem direito de usar)"))}<input type="file" accept="audio/*" multiple data-tvmusic hidden></label>`:""}
   <div class="tv-row"><span>${E(T("Duração"))}</span>${chips("dur",[[6,"6 s"],[8,"8 s"],[10,"10 s"],[12,"12 s"],[15,"15 s"]],S.dur)}</div>
   <div class="tv-row"><span>${E(T("Volume"))}</span><input type="range" min="0.2" max="1" step="0.05" value="${S.vol}" data-tvvol></div>
   ${S.bpm?`<div class="tv-row"><span>BPM</span><b>${S.bpm}</b>${S.trend?`<i class="tv-tr">📈 ${E(S.trend)}</i>`:""}<button type="button" class="tv-mini" data-tvbpm0>✕ ${E(T("Voltar ao padrão"))}</button></div>`:""}
+  <div class="tv-row"><span>${E(T("Em cada vídeo"))}</span>${chips("mvary",[[0,"Mesma música"],[1,"🎲 Variar a música"]],S.mvary)}</div>
+  ${S.musics.length>1?`<small class="tv-note">🎵 ${S.musics.length} ${E(T("músicas enviadas — elas se alternam entre os vídeos."))}</small>`:""}
   <button type="button" class="tv-b" data-tvplay>▶ ${E(T("Ouvir a batida"))}</button>
   <button type="button" class="tv-b" data-tvtrends ${S.tbusy?"disabled":""}>📈 ${E(T(S.tbusy||"Ver trends do YouTube Shorts que estão viralizando"))}</button>
   ${S.trends.length?`<div class="tv-trends">${S.trends.map((x,i)=>`<div class="tv-trend"><div><b>${E(x.name)}</b>${x.artist?` <small>· ${E(x.artist)}</small>`:""}<br><small>${E(x.why)}</small><br><small>${x.bpm?`~${x.bpm} BPM · `:""}${E(x.kind)}</small></div><div class="tv-acts"><a class="tv-mini" href="${ytURL(x.query)}" target="_blank" rel="noopener">▶ YouTube</a><button type="button" class="tv-mini" data-tvtuse="${i}">🎛️ ${E(T("Usar o ritmo"))}</button></div></div>`).join("")}
@@ -13365,7 +13392,7 @@ function view(){return`<div class="tv-hero"><span>${E(T("NOVO · ANÚNCIOS QUE M
 </div><div class="tv-col">
  ${S.vars.length?`<div class="tv-bar"><b>${S.vars.length} ${E(T("anúncios"))}</b>${S.langs.length>1?`<div class="tv-chips">${[["all",T("Todos os idiomas")],...S.langs.map(c=>[c,LN(c)[1]])].map(([c,l])=>`<button type="button" data-tvfl="${c}" class="${S.fL===c?"on":""}">${E(l)}</button>`).join("")}</div>`:""}
   ${S.vars.some(V=>V.src==="ia")&&S.vars.some(V=>V.src==="orig")?`<div class="tv-chips">${[["all","Todas as imagens"],["orig","📸 Original"],["ia","🪄 IA"]].map(([c,l])=>`<button type="button" data-tvfs="${c}" class="${S.fS===c?"on":""}">${E(T(l))}</button>`).join("")}</div>`:""}
-  <button type="button" class="tv-b" data-tvnew>🆕 ${E(T(S._arm?"Toque de novo para apagar":"Novo projeto"))}</button><button type="button" class="tv-b pri" data-tvall>🎬 ${E(T("Gerar todos os MP4"))} (${visible().length})</button></div>
+  <button type="button" class="tv-b" data-tvnew>🆕 ${E(T(S._arm?"Toque de novo para apagar":"Novo projeto"))}</button>${S.outs.some(Boolean)?`<button type="button" class="tv-b" data-tvdlall>⬇ ${E(T("Baixar todos os MP4"))} (${visible().filter(k=>S.outs[k]).length})</button>`:""}<button type="button" class="tv-b pri" data-tvall>🎬 ${E(T("Gerar todos os MP4"))} (${visible().length})</button></div>
   <div class="tv-cards">${visible().map(k=>{const V=S.vars[k];return`<div class="tv-cardad" data-tvopen="${k}"><canvas data-tvcv="${k}" width="180" height="320"></canvas>
    <div class="tv-cbadges">${V.lang?`<i>${flag(V.lang)}</i>`:""}${V.src?`<i class="tv-src ${V.src}">${V.src==="ia"?"🪄":"📸"}</i>`:""}${V.pending?"<i>⏳</i>":""}${V.fail?"<i class='tv-fail'>⚠️</i>":""}${S.outs[k]?"<i>✅ MP4</i>":""}${V.saved?"<i>💾</i>":""}</div>
    <div class="tv-ctxt"><small>#${(V.n||0)+1} · ${E(V.angle)}</small><span>${E(V.hook)}</span></div></div>`}).join("")}</div>`
@@ -13377,6 +13404,12 @@ function modal(k){const V=S.vars[k],vis=visible(),pos=vis.indexOf(k);return`<div
  <div class="tv-mbody"><div class="tv-prev">${S.outs[k]&&S.cvMode!==k?`<video src="${S.outs[k]}" controls autoplay playsinline loop></video>`:`<canvas data-tvcv="${k}" data-tvbig="1" width="360" height="640"></canvas>`}</div>
   <div class="tv-ed"><div class="tv-tags">${V.lang?`<i>${E(LN(V.lang)[1])}</i>`:""}${V.src?`<i class="tv-src ${V.src}">${V.src==="ia"?"🪄 "+E(T("Imagem com IA")):"📸 "+E(T("Foto original"))}</i>`:""}${V.pending?`<i>⏳ ${E(T("gerando imagem…"))}</i>`:""}${V.fail?`<i class="tv-fail" title="${E(V.fail)}">⚠️ ${E(T("IA falhou"))}: ${E(String(V.fail).slice(0,90))}</i><button type="button" class="tv-mini" data-tvretry="${k}">🔁 ${E(T("Tentar de novo"))}</button>`:""}<i>🎯 ${E(V.angle)}</i><i>🪝 ${E(V.hook)}</i></div>
    <textarea data-tvov="${k}" rows="6">${E(V.overlay)}</textarea><div class="tv-emos">${EMOS.map(x=>`<button type="button" data-tvemo="${k}" data-e="${x}">${x}</button>`).join("")}</div><input data-tvlb="${k}" value="${E(V.label)}" placeholder="${E(T("Etiqueta (opcional)"))}">
+   <div class="tv-tools">
+    <div class="tv-row"><span>🎯 ${E(T("Ângulo"))}</span><select data-tvangsel="${k}">${ANGLES.map(a=>`<option ${a===V.angle?"selected":""}>${E(a)}</option>`).join("")}${ANGLES.includes(V.angle)?"":`<option selected>${E(V.angle)}</option>`}</select><button type="button" class="tv-mini" data-tvregen="${k}" ${S.busy?"disabled":""}>✅ ${E(T("Gerar com este ângulo"))}</button><button type="button" class="tv-mini" data-tvrand="${k}" ${S.busy?"disabled":""}>🔄 ${E(T("Outro ângulo novo"))}</button></div>
+    <div class="tv-row"><span>🖼️ ${E(T("Imagem"))}</span><button type="button" class="tv-mini" data-tvnimg="${k}" ${S.busy?"disabled":""}>🪄 ${E(T("Gerar nova imagem com IA"))}</button></div>
+    <div class="tv-row"><span>🎵 ${E(T("Música"))}</span><b class="tv-mname">${E(beatName(V,k))}</b></div>
+    <div class="tv-chips">${BPOOL().map(b=>`<button type="button" data-tvvm="${k}" data-b="${b}" class="${V.beat===b&&!V.mfile?"on":""}">${E(T((BEATS.find(x=>x[0]===b)||[])[1]||b))}</button>`).join("")}${S.musics.map((f,i)=>`<button type="button" data-tvvm="${k}" data-b="up:${i}" class="${V.beat==="up:"+i&&!V.mfile?"on":""}">🎵 ${E(String(f.name).slice(0,22))}</button>`).join("")}<button type="button" data-tvvm="${k}" data-b="" class="${!V.beat&&!V.mfile?"on":""}">↩ ${E(T("Padrão"))}</button><label class="tv-mini">⬆ ${E(T("Enviar música nova"))}<input type="file" accept="audio/*" data-tvadmus="${k}" hidden></label></div>
+   </div>
    ${S.photos.length>1?`<div class="tv-row"><span>${E(T("Foto"))}</span><div class="tv-chips">${S.photos.map((p,i)=>(!S.ai.includes(p)||p===V.aiSrc||(!V.aiSrc&&V.pi===i))?`<button type="button" data-tvpi="${k}:${i}" class="${(V.aiSrc?p===V.aiSrc:V.pi===i)?"on":""}">${i+1}${S.ai.includes(p)?" IA":""}</button>`:"").join("")}<button type="button" data-tvpi="${k}:-1" class="${!V.aiSrc&&(V.pi==null||V.pi<0)?"on":""}">🔁 ${E(T("Alternar"))}</button></div></div>`:""}
    <div class="tv-cap"><b>${E(T("Legenda do anúncio"))}</b><span>${E(V.caption)}</span><b>CTA</b><span>${E(V.cta)}</span>${(V.keywords||[]).length?`<b>${E(T("Palavras-chave"))}</b><span>${E(V.keywords.join(", "))}</span>`:""}${(V.hashtags||[]).length?`<b>Hashtags</b><span>${E(V.hashtags.join(" "))}</span>`:""}${V.alt?`<b>${E(T("Texto alternativo"))}</b><span>${E(V.alt)}</span>`:""}<button type="button" class="tv-mini" data-tvcopy="${k}">📋 ${E(T("Copiar"))}</button></div>
    <div class="tv-pg"><i data-tvprog="${k}"></i></div>
@@ -13391,7 +13424,8 @@ const readImg=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.re
 document.addEventListener("change",async e=>{const t=e.target;if(!t.closest||!t.closest("#tv1"))return;
  if(t.matches("[data-tvphoto]")){S.photos=await Promise.all([...t.files].slice(0,3).map(readImg));S.ai=[];S.vars.forEach(V=>V.pi=-1);S.outs=[];render()}
  if(t.matches("[data-tvproof]")&&t.files[0]){S.proof=await readImg(t.files[0]);render()}
- if(t.matches("[data-tvmusic]")&&t.files[0]){S.music=t.files[0];render()}},!0);
+ if(t.matches("[data-tvmusic]")&&t.files[0]){S.musics=[...t.files].slice(0,10);S.music=S.musics[0];S.outs=[];render()}
+ if(t.matches("[data-tvadmus]")&&t.files[0]){const V=S.vars[+t.dataset.tvadmus];if(V){V.mfile=t.files[0];V.beat="";S.outs[+t.dataset.tvadmus]=null;render();toast("🎵 "+T("Música nova aplicada neste vídeo."))}}},!0);
 document.addEventListener("input",e=>{const t=e.target;if(!t.closest||!t.closest("#tv1"))return;
  if(t.matches("[data-tvoffer]"))S.offer=t.value;if(t.matches("[data-tvaud]"))S.aud=t.value;if(t.matches("[data-tvlabel]"))S.label=t.value;persist();if(t.matches("[data-tvvol]"))S.vol=+t.value;
  if(t.matches("[data-tvcol]")){S.col[t.dataset.tvcol]=t.value;S.outs=[]}
@@ -13411,6 +13445,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  if(b.matches(".tv-card>b")){const cards=[...document.querySelectorAll("#tv1 .tv-col:first-child .tv-card")],i=cards.indexOf(b.parentElement);S.secs[i]=!S.secs[i];b.parentElement.classList.toggle("shut",!!S.secs[i]);return}
  if(d.tvopen!=null){S.open=+d.tvopen;render();return}
  if(d.tvfx!=null){S.fx=d.tvfx;S.outs=[];render();return}
+ if(d.tvmvary!=null){S.mvary=+d.tvmvary;S.outs=[];render();return}
  if(d.tvemj!=null){S.emo=d.tvemj;render();return}
  for(const k of["fmt","beat","style","reveal"])if(d["tv"+k]!=null){S[k]=d["tv"+k];render();return}
  for(const[a,k]of[["gl","gGl"],["bg","gBg"],["ex","gEx"]])if(d["tv"+a]!=null){S[k]=d["tv"+a];render();return}
@@ -13424,6 +13459,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  if(d.tvnew!=null){if(!S._arm){S._arm=1;render();setTimeout(()=>{S._arm=0;render()},4000);return}S._arm=0;await newProject();toast("🆕 "+T("Novo projeto. Os vídeos já gerados continuam em Minhas criações."));return}
  if(d.tvvfm!=null){S.tbusy2=T("Buscando os formatos da semana…");render();await RUN(async()=>{await viralFormats()});S.tbusy2="";render();return}
  if(d.tvvuse!=null){const x=S.vfm[+d.tvvuse];if(!x)return;S.cfmt={name:x.name,how:x.how+(x.example?` Example: ${x.example}`:"")};S.fmt="custom";render();toast("✅ "+T("Formato escolhido. Os próximos anúncios seguem esse modelo."));return}
+ if(d.tvvm!=null){const V=S.vars[+d.tvvm];if(!V)return;V.beat=d.b;V.mfile=null;S.outs[+d.tvvm]=null;render();return}
+ if(d.tvdlall!=null){await dlAll();return}
+ if(d.tvregen!=null||d.tvrand!=null){const k=+(d.tvregen??d.tvrand),V=S.vars[k];if(!V)return;const sel=document.querySelector(`#tv1 [data-tvangsel="${k}"]`);let ang=d.tvregen!=null&&sel?sel.value:ANGLES.filter(a=>a!==V.angle)[Math.floor(Math.random()*(ANGLES.length-1))];S.busy=T("Criando o novo ângulo")+": "+ang+"…";render();await RUN(async()=>{await regenAd(k,ang);toast("✅ "+T("Novo ângulo pronto:")+" "+ang)});return}
+ if(d.tvnimg!=null){const k=+d.tvnimg;S.busy=T("Gerando nova imagem com IA")+"…";render();await RUN(async()=>{await newImg(k);toast("🪄 "+T("Nova imagem aplicada neste vídeo."))});return}
  if(d.tvlang!=null){const c=d.tvlang;S.langsTouched=1;S.langs=S.langs.includes(c)?(S.langs.length>1?S.langs.filter(x=>x!==c):S.langs):[...S.langs,c];render();return}
  if(d.tvfl!=null){S.fL=d.tvfl;render();return}if(d.tvfs!=null){S.fS=d.tvfs;render();return}
  if(d.tvclose!=null){if(d.tvclose==="bg"&&e.target!==b)return;S.open=-1;render();return}
@@ -13453,7 +13492,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 try{const vcat=CATEGORIES.find(c=>c.id==="video"),base=ALL.find(x=>x.id==="video-sequence")||ALL[0];if(!ALL.some(x=>x.id===ID)){const F=Object.assign({},base,{id:ID,name:"Vídeo Trend com Texto (funk)",icon:"🔥",badge:"NOVO",desc:"Sua foto + texto no estilo TikTok + batida de funk original: anúncios curtos em MP4 com ganchos e ângulos diferentes.",inputs:[],counts:[1],cat:"video"});ALL.push(F);vcat&&vcat.features.splice(1,0,F)}try{renderSidebar()}catch(e){}}catch(e){console.warn("[ArkLab] trend registro",e)}
 const _rf=renderFeature;renderFeature=function(f){const r=_rf.apply(this,arguments);try{f&&f.id===ID?setTimeout(render,0):cancelAnimationFrame(anim)}catch(e){}return r};
 try{if(!document.querySelector('link[data-tvfont]')){const l=document.createElement("link");l.rel="stylesheet";l.dataset.tvfont=1;l.href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap";document.head.appendChild(l)}}catch(e){}
-window.ARK_TREND={viralFormats,translateAds,visible,aiForAds,aiShot,S,funk,draw,writeVariants,renderOne,render,photoVars,trends,exifJpeg,fitIG};
+window.ARK_TREND={beatFor,regenAd,newImg,dlAll,viralFormats,translateAds,visible,aiForAds,aiShot,S,funk,draw,writeVariants,renderOne,render,photoVars,trends,exifJpeg,fitIG};
 const st=document.createElement("style");st.textContent=`
 #tv1{display:grid;gap:14px}.tv-hero{padding:18px;border-radius:20px;background:radial-gradient(600px 200px at 0 0,#f9731633,transparent),radial-gradient(600px 220px at 100% 0,#db277733,transparent),var(--card,#fff);border:1px solid var(--line,#e5e7eb);display:grid;gap:6px}.tv-hero span{justify-self:start;font-size:11px;font-weight:900;letter-spacing:.06em;padding:3px 9px;border-radius:999px;color:#fff;background:linear-gradient(90deg,#f97316,#db2777)}.tv-hero h2{margin:0;font-size:24px}.tv-hero p{margin:0;opacity:.8;max-width:820px}
 .tv-grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:980px){.tv-grid{grid-template-columns:1fr}}
@@ -13474,6 +13513,7 @@ const st=document.createElement("style");st.textContent=`
 .tv-busy{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tv-busy span{flex:1}.tv-stop{padding:8px 12px;border-radius:10px;border:0;background:#ef4444;color:#fff;font-weight:800;cursor:pointer}.tv-stop[disabled]{opacity:.6}
 .tv-cols{display:flex;gap:10px;flex-wrap:wrap}.tv-cols label{display:grid;justify-items:center;gap:2px;cursor:pointer}#tv1 .tv-cols input[type=color]{-webkit-appearance:none;appearance:none;display:block;width:46px!important;min-width:46px!important;max-width:46px!important;height:36px!important;min-height:36px!important;padding:3px!important;margin:0!important;border:2px solid var(--line,#d4d4d8)!important;border-radius:11px!important;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/10px 10px!important;cursor:pointer;box-shadow:0 2px 6px #0002}#tv1 .tv-cols input[type=color]::-webkit-color-swatch-wrapper{padding:0}#tv1 .tv-cols input[type=color]::-webkit-color-swatch{border:1px solid #0003;border-radius:8px}#tv1 .tv-cols input[type=color]::-moz-color-swatch{border:1px solid #0003;border-radius:8px}#tv1 .tv-cols label{min-width:64px}.tv-cols small{font-size:10.5px;color:var(--muted)}
 .tv-ex{margin:6px 0 0;padding:6px 8px;border-radius:8px;background:#0001;font:600 11.5px/1.35 inherit;white-space:pre-wrap}
+.tv-tools{display:grid;gap:8px;padding:10px;border-radius:12px;background:var(--soft);margin:4px 0}.tv-tools select{flex:1;min-width:140px;padding:7px 9px;border-radius:9px;border:1px solid var(--line,#e5e7eb);background:var(--panel,#fff);color:var(--text)}.tv-mname{font-size:12.5px}
 .tv-sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;vertical-align:-2px}
 .tv-emos{display:flex;flex-wrap:wrap;gap:4px}.tv-emos button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line,#e5e7eb);background:var(--soft);font-size:17px;cursor:pointer;padding:0}.tv-emos button:hover{transform:scale(1.12)}
 .tv-card>b{cursor:pointer;display:flex;justify-content:space-between;align-items:center}.tv-card>b::after{content:"▾";opacity:.5}.tv-card.shut>b::after{content:"▸"}.tv-card.shut>*:not(b){display:none!important}
@@ -13497,7 +13537,7 @@ try{Object.assign(TR,{"Vídeo Trend com Texto (funk)":["Trend Text Video (funk)"
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v49.27";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v49.28";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
