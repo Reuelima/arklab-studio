@@ -13075,7 +13075,8 @@ try{Object.assign(TR,{"Parecidas":["Similar","Parecidas"]})}catch(e){}
 
 </script>
 <script id="v46-trendvid">
-/* v49.25 — escolha de fonte, cores e paletas, MAIÚSCULAS, emojis (IA e seletor rápido) e botão Parar geração.
+/* v49.26 — MP4 salvo em Minhas criações (nuvem/Drive), fotos com IA salvas, projeto salvo e restaurado, botão Novo projeto.
+   v49.25 — escolha de fonte, cores e paletas, MAIÚSCULAS, emojis (IA e seletor rápido) e botão Parar geração.
    v49.24 — phonk original (Brasileiro, Drift, Montagem, Dark) com variação normal/acelerada/slowed+reverb e melodia diferente por anúncio.
    v49.22 — variações da foto com IA (óculos, fundo), escurecer + vinheta, até 25 anúncios, texto curvo, posição/tamanho do texto,
    trends do YouTube Shorts (pesquisa na web) com o ritmo recriado em batida original, padrão do Reels e metadados EXIF honestos.
@@ -13224,7 +13225,7 @@ async function renderOne(V,k){let W=1080,H=1920;const q=window.ARK_XSCALE?ARK_XS
  if(mus){for(let i=0;i<mus.pcm.length;i++)mus.pcm[i]*=S.vol}
  const kicks=mus?mus.kicks:[];const ENC=window.ARK_ENCODE||(typeof encodeOffline==="function"?encodeOffline:null);if(!ENC)throw new Error(T("Exportador de vídeo indisponível. Atualize a página."));const r=await ENC({cv,W,H,total:S.dur,fps:window.ARK_XFPS?ARK_XFPS(30,null):30,frame:t=>{if(S.stopped){const e=new Error(T("Geração parada."));e.stopped=1;throw e}draw(x,W,H,t,V,ims,proof,kicks,S.dur)},audio:mus?{pcm:mus.pcm,rate:mus.rate}:null,onProgress:p=>{const b=document.querySelector(`[data-tvprog="${k}"]`);b&&(b.style.width=Math.round(p*100)+"%")}});
  if(!r)throw new Error(T("Este navegador não exporta MP4. Use o Chrome atualizado no computador ou no Android."));
- const blob=r.blob||r;return URL.createObjectURL(blob instanceof Blob?blob:new Blob([blob],{type:"video/mp4"}))}
+ const blob=r.blob||r,bb=blob instanceof Blob?blob:new Blob([blob],{type:"video/mp4"});V._blob=bb;return URL.createObjectURL(bb)}
 
 /* ================= v49.22: VARIAÇÕES DA FOTO COM IA ================= */
 const GLASSES=[["variar","🎲 Variar","VARY"],["sem","Sem óculos","no glasses, eyes clearly visible"],["escuro","🕶️ Óculos escuros","wearing stylish black sunglasses"],["espelhado","🌈 Espelhado colorido","wearing trendy mirrored colorful sunglasses (blue/orange reflection)"],["aviador","✈️ Aviador","wearing gold aviator sunglasses"],["grau","👓 Óculos de grau","wearing modern clear prescription glasses"]];
@@ -13239,12 +13240,12 @@ async function aiShot(ref,i){const pick=(L,k)=>{const o=L.find(g=>g[0]===k)||L[1
  const pr=`Edit this photo of me into a new vertical 9:16 Instagram Reels photo. Keep me exactly as I am: same face, same facial features, same skin tone, same hair, same age and body — clearly recognizable as the same person. Make my face large, well lit, sharp and clearly visible, looking at the camera, in the middle third of the frame, with clean space above and below for big text. Changes: ${gl}; background: ${bg}; expression: ${ex}; pose: ${POSES[i%POSES.length]}; slightly different casual outfit in plain colors. Look of a native smartphone photo: natural light, real skin texture, authentic and spontaneous, vivid but natural colors. No text, no letters, no watermark, no logos.`;
  const d=await genImage([{inlineData:ref},{text:pr}],"9:16",null,{});return fitIG(d)}
 async function photoVars(){const ref=await refOf(S.photos.find(p=>!S.ai.includes(p))||S.photos[0]);const n=clamp(S.gN,1,6);let done=0,why="";
- const q=[...Array(n).keys()];await Promise.all([0,1].map(async()=>{while(q.length&&!S.stopped){const i=q.shift();try{const sm=await aiShot(ref,i+S.ai.length);S.photos.push(sm);S.ai.push(sm);done++;S.busy=T("Gerando variações da foto")+` ${done}/${n}…`;render()}catch(e){why=e.why||e.message||String(e);console.warn("[ArkLab] variação",e)}}}));
+ const q=[...Array(n).keys()];await Promise.all([0,1].map(async()=>{while(q.length&&!S.stopped){const i=q.shift();try{const sm=await aiShot(ref,i+S.ai.length);S.photos.push(sm);S.ai.push(sm);saveImg(sm);done++;S.busy=T("Gerando variações da foto")+` ${done}/${n}…`;render()}catch(e){why=e.why||e.message||String(e);console.warn("[ArkLab] variação",e)}}}));
  if(!done)throw new Error(T("A IA não conseguiu criar as variações.")+(why?" "+why:""))}
 /* uma imagem com IA para cada anúncio (modo "Com IA" ou "As duas") */
 async function aiForAds(list){const ref=await refOf(S.photos.find(p=>!S.ai.includes(p))||S.photos[0]);let done=0;const G=[...new Set(list.map(V=>V.n||0))],q=G.slice();
  list.forEach(V=>{V.pending=1;V.fail=""});render();
- await Promise.all([0,1,2].map(async()=>{while(q.length&&!S.stopped){const n=q.shift(),grp=S.vars.filter(V=>V.src==="ia"&&(V.n||0)===n&&list.includes(V));if(!grp.length)continue;try{const sm=await aiShot(ref,n);S.photos.push(sm);S.ai.push(sm);grp.forEach(V=>{V.aiSrc=sm;V.fail="";S.outs[S.vars.indexOf(V)]=null})}catch(e){grp.forEach(V=>V.fail=e.why||e.message||String(e));console.warn("[ArkLab] imagem do anúncio",e)}grp.forEach(V=>V.pending=0);done++;S.busy=T("Gerando as imagens com IA")+` ${done}/${G.length}…`;render()}}));
+ await Promise.all([0,1,2].map(async()=>{while(q.length&&!S.stopped){const n=q.shift(),grp=S.vars.filter(V=>V.src==="ia"&&(V.n||0)===n&&list.includes(V));if(!grp.length)continue;try{const sm=await aiShot(ref,n);S.photos.push(sm);S.ai.push(sm);saveImg(sm,grp[0]&&grp[0].hook);grp.forEach(V=>{V.aiSrc=sm;V.fail="";S.outs[S.vars.indexOf(V)]=null})}catch(e){grp.forEach(V=>V.fail=e.why||e.message||String(e));console.warn("[ArkLab] imagem do anúncio",e)}grp.forEach(V=>V.pending=0);done++;S.busy=T("Gerando as imagens com IA")+` ${done}/${G.length}…`;render()}}));
  list.forEach(V=>{V.pending=0;if(S.stopped&&!V.aiSrc&&!V.fail)V.fail=T("Geração parada.")});const bad=G.filter(n=>list.some(V=>(V.n||0)===n&&V.fail)).length;bad&&toast("⚠️ "+bad+" "+T("imagens não saíram. Use 🔁 no anúncio para tentar de novo."))}
 /* imagem no padrão do Reels: 1080x1920, sRGB, JPEG de alta qualidade */
 async function fitIG(src){const im=await loadImg(src),W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),s=Math.max(W/im.width,H/im.height);x.drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s);return c.toDataURL("image/jpeg",.92)}
@@ -13276,6 +13277,20 @@ const flag=c=>LN(c)[1].split(" ")[0];
 const PALS=[["Clássico","#ffffff","#000000","#ffe14d"],["Amarelo forte","#ffe14d","#000000","#ffffff"],["Neon","#b6ff3b","#000000","#ffffff"],["Rosa","#ff4fd8","#1a0016","#ffffff"],["Ciano","#3be8ff","#001a1f","#ffe14d"],["Preto no branco","#111111","#ffffff","#e11d2e"],["Vermelho","#ffffff","#b30012","#ffe14d"]];
 const EMOS='🔥 💰 🚀 😱 👀 ✅ ❌ ⚠️ 💸 📈 🤑 😂 🙌 👇 ➡️ ⭐ 💥 🎯 😎 🤯 💡 📲 🛒 ⏰ 🎁'.split(" ");
 const visible=()=>S.vars.map((V,k)=>k).filter(k=>{const V=S.vars[k];return(S.fL==="all"||V.lang===S.fL)&&(S.fS==="all"||V.src===S.fS)});
+
+/* ================= v49.26: SALVAR AS CRIAÇÕES ================= */
+async function saveVideo(V,k){try{if(!V._blob||typeof window.ARK_VSAVE!=="function")return;const nm=`${slug(V.hook||S.offer)}${V.lang?"-"+V.lang:""}-${k+1}.mp4`;await window.ARK_VSAVE([[nm,V._blob,S.outs[k]]],{kind:"trend",title:"🔥 "+T("Vídeo Trend")+" · "+String(V.hook||S.offer||"").slice(0,90)});V.saved=1;toast("💾 "+T("Vídeo salvo em Minhas criações."))}catch(e){console.warn("[ArkLab] salvar vídeo trend",e)}}
+async function saveImg(src,why){try{if(typeof DB==="undefined"||!DB.put)return;await DB.put({id:"r"+Date.now()+Math.random().toString(36).slice(2,6),kind:"image",feature:"🔥 "+T("Vídeo Trend")+" · "+T("Foto com IA"),src,prompt:why||S.offer||"",ts:Date.now()})}catch(e){console.warn("[ArkLab] salvar foto trend",e)}}
+/* o projeto (fotos, anúncios, textos e ajustes) fica salvo neste navegador e volta quando você abrir a ferramenta */
+const PKEYS=["photos","ai","proof","offer","aud","fmt","n","dur","beat","vol","style","reveal","label","vars","seed","imgMode","pulse","dark","vig","pos","off","size","curve","safe","bpm","trend","gGl","gBg","gEx","gN","langs","langsTouched","font","upper","emo","col","fx","fL","fS"];
+const PDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open("ark-trend",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async put(v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(v,"last");t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+ async get(){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction("s","readonly"),q=t.objectStore("s").get("last");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ async del(){const d=await this.open();return new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").delete("last");t.oncomplete=res;t.onerror=res})}};
+let PT=0,RESTORED=0;function persist(){if(!RESTORED)return;clearTimeout(PT);PT=setTimeout(async()=>{try{const o={};PKEYS.forEach(k=>o[k]=S[k]);o.vars=(S.vars||[]).map(V=>{const c=Object.assign({},V);delete c._blob;delete c.pending;return c});o.ts=Date.now();await PDB.put(o)}catch(e){console.warn("[ArkLab] projeto trend",e)}},700)}
+const DEF=JSON.parse(JSON.stringify(Object.fromEntries(PKEYS.filter(k=>k!=="photos"&&k!=="ai"&&k!=="vars"&&k!=="proof").map(k=>[k,S[k]]))));
+(async()=>{try{const o=await PDB.get();if(o&&typeof o==="object"){PKEYS.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});S.vars=(S.vars||[]).map(V=>Object.assign(V,{pending:0}));S.outs=[];S.open=-1;try{S.font&&setFont(S.font)}catch(e){}}}catch(e){}RESTORED=1;try{route===ID&&render()}catch(e){}})();
+async function newProject(){Object.assign(S,JSON.parse(JSON.stringify(DEF)),{photos:[],ai:[],proof:null,vars:[],outs:[],open:-1,busy:"",trends:[],tsrc:[]});try{await PDB.del()}catch(e){}render()}
 
 /* ================= TELA ================= */
 function shell(){const w=document.querySelector("#main .px-wrap");if(!w)return null;[...w.children].forEach(c=>{if(/px-top|px-back|px-fhead|rel-bar/.test(c.className)||c.id==="tv1")return;c.style.display="none"});let b=w.querySelector("#tv1");if(!b){b=document.createElement("div");b.id="tv1";w.appendChild(b)}return b}
@@ -13331,9 +13346,9 @@ function view(){return`<div class="tv-hero"><span>${E(T("NOVO · ANÚNCIOS QUE M
 </div><div class="tv-col">
  ${S.vars.length?`<div class="tv-bar"><b>${S.vars.length} ${E(T("anúncios"))}</b>${S.langs.length>1?`<div class="tv-chips">${[["all",T("Todos os idiomas")],...S.langs.map(c=>[c,LN(c)[1]])].map(([c,l])=>`<button type="button" data-tvfl="${c}" class="${S.fL===c?"on":""}">${E(l)}</button>`).join("")}</div>`:""}
   ${S.vars.some(V=>V.src==="ia")&&S.vars.some(V=>V.src==="orig")?`<div class="tv-chips">${[["all","Todas as imagens"],["orig","📸 Original"],["ia","🪄 IA"]].map(([c,l])=>`<button type="button" data-tvfs="${c}" class="${S.fS===c?"on":""}">${E(T(l))}</button>`).join("")}</div>`:""}
-  <button type="button" class="tv-b pri" data-tvall>🎬 ${E(T("Gerar todos os MP4"))} (${visible().length})</button></div>
+  <button type="button" class="tv-b" data-tvnew>🆕 ${E(T(S._arm?"Toque de novo para apagar":"Novo projeto"))}</button><button type="button" class="tv-b pri" data-tvall>🎬 ${E(T("Gerar todos os MP4"))} (${visible().length})</button></div>
   <div class="tv-cards">${visible().map(k=>{const V=S.vars[k];return`<div class="tv-cardad" data-tvopen="${k}"><canvas data-tvcv="${k}" width="180" height="320"></canvas>
-   <div class="tv-cbadges">${V.lang?`<i>${flag(V.lang)}</i>`:""}${V.src?`<i class="tv-src ${V.src}">${V.src==="ia"?"🪄":"📸"}</i>`:""}${V.pending?"<i>⏳</i>":""}${V.fail?"<i class='tv-fail'>⚠️</i>":""}${S.outs[k]?"<i>✅ MP4</i>":""}</div>
+   <div class="tv-cbadges">${V.lang?`<i>${flag(V.lang)}</i>`:""}${V.src?`<i class="tv-src ${V.src}">${V.src==="ia"?"🪄":"📸"}</i>`:""}${V.pending?"<i>⏳</i>":""}${V.fail?"<i class='tv-fail'>⚠️</i>":""}${S.outs[k]?"<i>✅ MP4</i>":""}${V.saved?"<i>💾</i>":""}</div>
    <div class="tv-ctxt"><small>#${(V.n||0)+1} · ${E(V.angle)}</small><span>${E(V.hook)}</span></div></div>`}).join("")}</div>`
  :`<div class="tv-empty">${E(T("Os anúncios aparecem aqui em miniaturas. Clique em um para ver a prévia, editar e gerar o MP4."))}</div>`}
 </div></div>${S.open>=0&&S.vars[S.open]?modal(S.open):""}`}
@@ -13352,14 +13367,14 @@ let anim=0;
 const THU=new Map();async function thumb(src){if(THU.has(src))return THU.get(src);const im=await loadImg(src),c=document.createElement("canvas"),sc=Math.min(1,540/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);THU.set(src,c);return c}
 function previews(){cancelAnimationFrame(anim);const cvs=[...document.querySelectorAll("[data-tvcv]")];if(!cvs.length)return;Promise.all(S.photos.map(p=>thumb(p).catch(()=>null))).then(async ims=>{const proof=S.proof?await loadImg(S.proof).catch(()=>null):null;const B=S.bpm||(BEATS.find(b=>b[0]===S.beat)||[])[2]||128,kicks=[];for(let t=0;t<S.dur;t+=60/B)kicks.push(t);const t0=performance.now();
  const loop=()=>{const t=((performance.now()-t0)/1000)%S.dur;cvs.forEach(c=>{const V=S.vars[+c.dataset.tvcv],rb=c.getBoundingClientRect();if(rb.bottom<-50||rb.top>innerHeight+50)return;if(S.open>=0&&!c.dataset.tvbig)return;if(V){const g=c.getContext("2d");draw(g,c.width,c.height,t,V,ims,proof,kicks,S.dur);S.safe&&safeGuide(g,c.width,c.height)}});anim=requestAnimationFrame(loop)};loop()})}
-function render(){if(typeof route==="undefined"||route!==ID)return;const b=shell();if(!b)return;const m0=b.querySelector(".tv-mbox .tv-ed"),sc=m0?m0.scrollTop:0;syncLang();b.innerHTML=view();[...b.querySelectorAll(".tv-col:first-child .tv-card")].forEach((c,i)=>S.secs[i]&&c.classList.add("shut"));const m1=b.querySelector(".tv-mbox .tv-ed");m1&&(m1.scrollTop=sc);document.documentElement.style.overflow=S.open>=0?"hidden":"";previews()}
+function render(){if(typeof route==="undefined"||route!==ID)return;const b=shell();if(!b)return;const m0=b.querySelector(".tv-mbox .tv-ed"),sc=m0?m0.scrollTop:0;syncLang();b.innerHTML=view();[...b.querySelectorAll(".tv-col:first-child .tv-card")].forEach((c,i)=>S.secs[i]&&c.classList.add("shut"));const m1=b.querySelector(".tv-mbox .tv-ed");m1&&(m1.scrollTop=sc);persist();document.documentElement.style.overflow=S.open>=0?"hidden":"";previews()}
 const readImg=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
 document.addEventListener("change",async e=>{const t=e.target;if(!t.closest||!t.closest("#tv1"))return;
  if(t.matches("[data-tvphoto]")){S.photos=await Promise.all([...t.files].slice(0,3).map(readImg));S.ai=[];S.vars.forEach(V=>V.pi=-1);S.outs=[];render()}
  if(t.matches("[data-tvproof]")&&t.files[0]){S.proof=await readImg(t.files[0]);render()}
  if(t.matches("[data-tvmusic]")&&t.files[0]){S.music=t.files[0];render()}},!0);
 document.addEventListener("input",e=>{const t=e.target;if(!t.closest||!t.closest("#tv1"))return;
- if(t.matches("[data-tvoffer]"))S.offer=t.value;if(t.matches("[data-tvaud]"))S.aud=t.value;if(t.matches("[data-tvlabel]"))S.label=t.value;if(t.matches("[data-tvvol]"))S.vol=+t.value;
+ if(t.matches("[data-tvoffer]"))S.offer=t.value;if(t.matches("[data-tvaud]"))S.aud=t.value;if(t.matches("[data-tvlabel]"))S.label=t.value;persist();if(t.matches("[data-tvvol]"))S.vol=+t.value;
  if(t.matches("[data-tvcol]")){S.col[t.dataset.tvcol]=t.value;S.outs=[]}
  for(const[a,k]of[["dark","dark"],["off","off"],["size","size"],["curve","curve"]])if(t.matches(`[data-tv${a}]`)){S[k]=+t.value;S.outs=[];const lb=t.nextElementSibling;lb&&(lb.textContent=k==="curve"?(S.curve>0?T("afundado"):S.curve<0?T("arco"):T("reto")):k==="off"?(S.off>0?"+":"")+Math.round(S.off*100):Math.round(S[k]*100)+"%")}
  if(t.matches("[data-tvov]")){const V=S.vars[+t.dataset.tvov];V.overlay=t.value;V.lines=t.value.split("\n").length;S.outs[+t.dataset.tvov]=null}
@@ -13372,7 +13387,7 @@ function end(){RUNNING=Math.max(0,RUNNING-1);if(!RUNNING){try{ARK_STOP.ctrl=null
 const RUN=async f=>{begin();try{await f()}catch(e){if(!S.stopped)toast("⚠️ "+(e.why||e.message||e))}finally{end();S.busy="";render()}};
 document.addEventListener("keydown",e=>{if(S.open<0||!document.querySelector("#tv1 .tv-modal"))return;if(e.key==="Escape"){S.open=-1;render()}else if(/Arrow(Left|Right)/.test(e.key)&&!/TEXTAREA|INPUT/.test(document.activeElement&&document.activeElement.tagName||"")){const v=visible(),p=v.indexOf(S.open)+(e.key==="ArrowRight"?1:-1);v[p]!=null&&(S.open=v[p],render())}});
 const _rfC=renderFeature;renderFeature=function(f){try{if(!f||f.id!==ID){S.open=-1;document.documentElement.style.overflow=""}}catch(e){}return _rfC.apply(this,arguments)};
-async function gen(k,noOpen){const V=S.vars[k];if(!noOpen)S.open=k;if(!S.photos.length)return toast("📸 "+T("Envie a sua foto primeiro."));S.busy=T("Gerando o MP4")+` ${k+1}…`;render();try{S.outs[k]=await renderOne(V,k)}catch(e){S.stopped||toast("⚠️ "+(e.message||e))}S.busy="";render()}
+async function gen(k,noOpen){const V=S.vars[k];if(!noOpen)S.open=k;if(!S.photos.length)return toast("📸 "+T("Envie a sua foto primeiro."));S.busy=T("Gerando o MP4")+` ${k+1}…`;render();try{S.outs[k]=await renderOne(V,k);await saveVideo(V,k)}catch(e){S.stopped||toast("⚠️ "+(e.message||e))}S.busy="";render()}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("#tv1 button, #tv1 [data-tvcopy], #tv1 [data-tvopen], #tv1 .tv-modal, #tv1 .tv-card>b");if(!b)return;const d=b.dataset;
  if(b.matches(".tv-card>b")){const cards=[...document.querySelectorAll("#tv1 .tv-col:first-child .tv-card")],i=cards.indexOf(b.parentElement);S.secs[i]=!S.secs[i];b.parentElement.classList.toggle("shut",!!S.secs[i]);return}
  if(d.tvopen!=null){S.open=+d.tvopen;render();return}
@@ -13387,6 +13402,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  if(d.tvpal!=null){const P=PALS[+d.tvpal];S.col.txt=P[1];S.col.out=P[2];S.col.hl=P[3];S.outs=[];render();return}
  if(d.tvemo!=null){const k=+d.tvemo,V=S.vars[k],ta=document.querySelector(`#tv1 [data-tvov="${k}"]`);if(!V)return;const foc=ta&&ta===LASTTA,fl=V.overlay.indexOf("\n")<0?V.overlay.length:V.overlay.indexOf("\n"),e0=foc?ta.selectionStart:fl,e1=foc?ta.selectionEnd:e0;V.overlay=V.overlay.slice(0,e0)+(foc?"":" ")+d.e+V.overlay.slice(e1);V.lines=V.overlay.split("\n").length;S.outs[k]=null;if(ta){ta.value=V.overlay;ta.focus();ta.selectionStart=ta.selectionEnd=e0+d.e.length;LASTTA=ta}return}
  if(d.tvstyle!=null){const c={amarelo:"#ffe14d",vermelho:"#ff3b3b",verde:"#b6ff3b"}[d.tvstyle];c&&(S.col.hl=c)}
+ if(d.tvnew!=null){if(!S._arm){S._arm=1;render();setTimeout(()=>{S._arm=0;render()},4000);return}S._arm=0;await newProject();toast("🆕 "+T("Novo projeto. Os vídeos já gerados continuam em Minhas criações."));return}
  if(d.tvlang!=null){const c=d.tvlang;S.langsTouched=1;S.langs=S.langs.includes(c)?(S.langs.length>1?S.langs.filter(x=>x!==c):S.langs):[...S.langs,c];render();return}
  if(d.tvfl!=null){S.fL=d.tvfl;render();return}if(d.tvfs!=null){S.fS=d.tvfs;render();return}
  if(d.tvclose!=null){if(d.tvclose==="bg"&&e.target!==b)return;S.open=-1;render();return}
@@ -13459,7 +13475,7 @@ try{Object.assign(TR,{"Vídeo Trend com Texto (funk)":["Trend Text Video (funk)"
 /* v46 — Assistente cria as fotos dos personagens e usa como referência em todas as cenas */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
-window.ARK_VERSION="v49.25";window.ARK_BUILD="14/12/2026";
+window.ARK_VERSION="v49.26";window.ARK_BUILD="14/12/2026";
 const STY={"photorealistic":"ultra-realistic photograph, 85mm lens, soft studio light","3D animation":"high-end 3D animated film character render, soft global illumination","anime":"premium anime key visual, clean line art, cel shading","children's book illustration":"warm children's book illustration, soft watercolor and gouache","comic":"bold comic-book illustration, clean inks, flat colors"};
 function panel(){let p=document.getElementById("ark-chars");const box=document.getElementById("as-box")||document.querySelector("#main .px-wrap");if(!box)return null;if(!p){p=document.createElement("div");p.id="ark-chars";p.className="ark-chars";box.appendChild(p)}return p}
 window.ARK_CHARS=async function(a,q){const L=(a&&a.characters||[]).filter(c=>c&&(c.look||c.name)).slice(0,4);if(!L.length)return[];
