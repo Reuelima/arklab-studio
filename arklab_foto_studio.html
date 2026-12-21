@@ -13574,5 +13574,42 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 }catch(e){console.warn("[ArkLab] zero",e)}})();
 
 </script>
+<script id="v4929-pdfvideo">
+/* v49.29 — Vídeo & Animação: enviar um PDF (até 10 MB) para a IA ler e criar o roteiro, as imagens e o vídeo */
+(function(){try{
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>{try{return esc(s==null?"":String(s))}catch(e){return String(s)}};
+window.ARK_VERSION="v49.29";
+const MAXB=10*1048576;
+const FIELD={"prompt-video":"topic","broll-dark":"topic","vsl":"topic","oneimg-video":"desc","video-sequence":"story"};
+const PDF={};
+const cur=()=>state&&state.f&&FIELD[state.f.id]?state.f.id:"";
+const box=id=>{const p=PDF[id];const st=!p?"":p.busy?`<div class="pdfv-st" style="margin-top:8px;font-size:13px">⏳ ${E(T("Lendo o PDF…"))}</div>`:p.brief?`<div class="pdfv-st" style="margin-top:8px;font-size:13px">✅ ${E(T("PDF lido. A IA vai usar o conteúdo no roteiro, nas cenas e nas imagens."))}</div>`:`<div class="pdfv-st" style="margin-top:8px;font-size:13px;color:#dc2626">⚠️ ${E(T("Não consegui ler este PDF. Tente outro arquivo."))}</div>`;
+ return `<div class="px-field" id="pdfv-box"><div class="px-lbl"><span class="px-step">📄</span><span>${E(T("PDF de referência (opcional)"))}</span></div>${p?`<div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip on" style="display:inline-flex;gap:6px;align-items:center">📄 ${E(String(p.name||"arquivo.pdf").slice(0,34))} <b data-pdfvrm="1" style="cursor:pointer">×</b></span></div>${st}`:`<label style="display:flex;align-items:center;gap:10px;border:1.5px dashed var(--line);border-radius:14px;padding:14px;cursor:pointer;font-size:13px"><input type="file" accept="application/pdf" data-pdfv="1" style="display:none"><span style="font-size:22px">📄</span><span><b>${E(T("Enviar PDF"))}</b><br><small style="color:var(--muted)">${E(T("Até 10 MB. A IA lê o PDF e cria o roteiro, as imagens e o vídeo a partir dele."))}</small></span></label>`}</div>`};
+const paint=()=>{const id=cur();if(!id)return;const old=document.getElementById("pdfv-box");if(old){old.outerHTML=box(id);return}const el=document.querySelector(`[data-text="${FIELD[id]}"]`),fld=el&&el.closest(".px-field");fld&&fld.insertAdjacentHTML("afterend",box(id))};
+const _rf=renderFeature;renderFeature=function(){const r=_rf.apply(this,arguments);try{paint()}catch(e){console.warn("[ArkLab] v49.29 pdf box",e)}return r};
+const readB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=()=>rej(r.error);r.readAsDataURL(f)});
+async function pdfLib(){if(window.pdfjsLib)return window.pdfjsLib;const base="https:/"+"/cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";await new Promise((res,rej)=>{const s=document.createElement("script");s.src=base+"pdf.min.js";s.onload=res;s.onerror=()=>rej(new Error("pdf.js"));document.head.appendChild(s)});try{pdfjsLib.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.js"}catch(e){}return window.pdfjsLib}
+async function pdfText(b64){const L=await pdfLib(),bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)),doc=await L.getDocument({data:bin}).promise;let out="";for(let i=1;i<=Math.min(doc.numPages,60)&&out.length<12000;i++){const pg=await doc.getPage(i),tc=await pg.getTextContent();out+=tc.items.map(x=>x.str).join(" ")+"\n"}return out.replace(/[ \t]+/g," ").trim().slice(0,12000)}
+async function readPdf(id,file){const p=PDF[id]={name:file.name,busy:!0,brief:"",data:""};paint();
+ try{p.data=await readB64(file);
+  const ask=`The attached PDF was uploaded by the user to create a VIDEO from it. Read the whole document carefully and write a production brief in the SAME language as the PDF, as plain text (no markdown tables), with these parts:\n1) TITLE AND THEME: one line.\n2) SUMMARY: 4 to 6 sentences.\n3) KEY POINTS IN ORDER: up to 15 numbered points that follow the order of the document, keeping the important facts, names, numbers, dates and steps exactly as written.\n4) MEMORABLE PHRASES: up to 5 short phrases or quotes from the PDF.\n5) VISUAL IDEAS: up to 10 concrete scenes or images that represent the content (people, places, objects, actions), faithful to the PDF.\nMaximum 900 words. Do not invent information that is not in the PDF.`;
+  let t="";try{t=await genText([{role:"user",parts:[{inlineData:{mimeType:"application/pdf",data:p.data}},{text:ask}]}],"You are a senior video producer and script researcher who reads documents and turns them into faithful production briefs.")}catch(e){console.warn("[ArkLab] v49.29 leitura IA",e)}
+  t=String(t||"").trim();
+  if(t.length<80){const raw=await pdfText(p.data).catch(()=>"");if(raw.length>=80)t="TEXT EXTRACTED FROM THE PDF:\n"+raw}
+  if(PDF[id]!==p)return;
+  p.brief=t.length>=80?t.slice(0,9000):"";p.busy=!1;p.data="";
+  if(p.brief){const el=document.querySelector(`[data-text="${FIELD[id]}"]`);if(el&&!el.value.trim()&&cur()===id){el.value=T("Vídeo baseado no PDF")+" “"+String(p.name||"").replace(/\.pdf$/i,"")+"”";el.dispatchEvent(new Event("input",{bubbles:!0}))}toast(T("PDF lido. A IA vai usar o conteúdo no roteiro, nas cenas e nas imagens."))}
+  else toast(T("Não consegui ler este PDF. Tente outro arquivo."))}
+ catch(e){if(PDF[id]===p){p.busy=!1;p.brief="";p.data=""}toast(T("Não consegui ler este PDF. Tente outro arquivo."))}
+ cur()===id&&paint()}
+document.addEventListener("change",e=>{const inp=e.target;if(!inp||!inp.dataset||!inp.dataset.pdfv)return;e.stopPropagation();const id=cur(),f=inp.files&&inp.files[0];inp.value="";if(!id||!f)return;
+ if(!/pdf$/i.test(f.type||"")&&!/\.pdf$/i.test(f.name||""))return toast(T("Envie um arquivo PDF."));
+ if(f.size>MAXB)return toast(T("Use PDF de até 10 MB."));readPdf(id,f)},!0);
+document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-pdfvrm]");if(x){e.preventDefault();e.stopPropagation();const id=cur();id&&delete PDF[id];paint();return}
+ const g=e.target.closest&&e.target.closest('[data-act="generate"]');if(g){const id=cur();if(id&&PDF[id]&&PDF[id].busy){e.preventDefault();e.stopImmediatePropagation();toast(T("Aguarde: o PDF ainda está sendo lido."))}}},!0);
+const _c=collect;collect=function(){const v=_c.apply(this,arguments);try{const id=cur(),p=id&&PDF[id],k=FIELD[id];if(p&&p.brief&&!/\[CONTEÚDO DO PDF/.test(v[k]||"")){v[k]=`${v[k]||""}\n\n[CONTEÚDO DO PDF "${p.name}"] Use the content below, read from the PDF the user uploaded, as the main source for the script, the narration, the scenes and the images. Stay faithful to its facts, names, numbers and order; do not invent information that contradicts it.\n${p.brief}`.trim()}}catch(e){console.warn("[ArkLab] v49.29 collect",e)}return v};
+try{Object.assign(TR,{"PDF de referência (opcional)":["Reference PDF (optional)","PDF de referencia (opcional)"],"Enviar PDF":["Upload PDF","Subir PDF"],"Até 10 MB. A IA lê o PDF e cria o roteiro, as imagens e o vídeo a partir dele.":["Up to 10 MB. The AI reads the PDF and creates the script, images and video from it.","Hasta 10 MB. La IA lee el PDF y crea el guion, las imágenes y el video a partir de él."],"Lendo o PDF…":["Reading the PDF…","Leyendo el PDF…"],"PDF lido. A IA vai usar o conteúdo no roteiro, nas cenas e nas imagens.":["PDF read. The AI will use its content in the script, scenes and images.","PDF leído. La IA usará el contenido en el guion, las escenas y las imágenes."],"Não consegui ler este PDF. Tente outro arquivo.":["I couldn't read this PDF. Try another file.","No pude leer este PDF. Prueba con otro archivo."],"Envie um arquivo PDF.":["Upload a PDF file.","Sube un archivo PDF."],"Use PDF de até 10 MB.":["Use a PDF of up to 10 MB.","Usa un PDF de hasta 10 MB."],"Aguarde: o PDF ainda está sendo lido.":["Please wait: the PDF is still being read.","Espera: el PDF todavía se está leyendo."],"Vídeo baseado no PDF":["Video based on the PDF","Video basado en el PDF"]})}catch(e){}
+}catch(e){console.warn("[ArkLab] v49.29",e)}})();
+</script>
 </body>
 </html>
