@@ -13611,5 +13611,17 @@ const _c=collect;collect=function(){const v=_c.apply(this,arguments);try{const i
 try{Object.assign(TR,{"PDF de referência (opcional)":["Reference PDF (optional)","PDF de referencia (opcional)"],"Enviar PDF":["Upload PDF","Subir PDF"],"Até 10 MB. A IA lê o PDF e cria o roteiro, as imagens e o vídeo a partir dele.":["Up to 10 MB. The AI reads the PDF and creates the script, images and video from it.","Hasta 10 MB. La IA lee el PDF y crea el guion, las imágenes y el video a partir de él."],"Lendo o PDF…":["Reading the PDF…","Leyendo el PDF…"],"PDF lido. A IA vai usar o conteúdo no roteiro, nas cenas e nas imagens.":["PDF read. The AI will use its content in the script, scenes and images.","PDF leído. La IA usará el contenido en el guion, las escenas y las imágenes."],"Não consegui ler este PDF. Tente outro arquivo.":["I couldn't read this PDF. Try another file.","No pude leer este PDF. Prueba con otro archivo."],"Envie um arquivo PDF.":["Upload a PDF file.","Sube un archivo PDF."],"Use PDF de até 10 MB.":["Use a PDF of up to 10 MB.","Usa un PDF de hasta 10 MB."],"Aguarde: o PDF ainda está sendo lido.":["Please wait: the PDF is still being read.","Espera: el PDF todavía se está leyendo."],"Vídeo baseado no PDF":["Video based on the PDF","Video basado en el PDF"]})}catch(e){}
 }catch(e){console.warn("[ArkLab] v49.29",e)}})();
 </script>
+<script id="v4930-vozrapida">
+/* v49.30 — Voz mais rápida em todo o app: "Personagem vivo (IA)" (sincronia labial, gestos e fotos extras geradas por IA) passa a vir Desligado por padrão — continua disponível para quem escolher; a sincronia labial só roda se o usuário escolher; a locução não é mais regravada para igualar o tom (o ajuste de tom continua, feito no próprio aparelho, sem novas chamadas à IA). Efeitos sonoros (trovão, portas, passos e transições) continuam ligados */
+(function(){try{
+window.ARK_VERSION="v49.30";
+const LS="ark_vid_prefs25",FLAG="ark_v4930_live";
+try{if(!localStorage.getItem(FLAG)){const p=JSON.parse(localStorage.getItem(LS)||"{}")||{};if(p.live==null||p.live==="auto"||p.live==="talk"){p.live="";localStorage.setItem(LS,JSON.stringify(p))}localStorage.setItem(FLAG,"1")}}catch(e){}
+const wrapUI=fn=>{if(typeof fn!=="function"||fn.__v4930)return fn;const w=function(pf){const q=Object.assign({},pf||{});if(q.live==null)q.live="";return fn.call(this,q)};w.__v4930=1;return w};
+if(window.ARK_LIVEUI)window.ARK_LIVEUI=wrapUI(window.ARK_LIVEUI);
+const F0=window.ARK_F0;
+if(typeof F0==="function"&&!F0.__v4930){const seen=new WeakSet();const w=function(a){try{if(a&&typeof a==="object"&&!seen.has(a)){seen.add(a);return 0}}catch(e){}return F0.apply(this,arguments)};w.__v4930=1;window.ARK_F0=w}
+}catch(e){console.warn("[ArkLab] v49.30",e)}})();
+</script>
 </body>
 </html>
