@@ -13772,5 +13772,32 @@ try{Object.assign(TR,{"Este vídeo terá cerca de":["This video will have about"
   post.__v4934=1}
 }catch(e){console.warn("[ArkLab] v49.34",e)}})();
 </script>
+<script id="v4935-voz-formato-38">
+/* v49.35: pedido de voz no formato dos modelos 3.8 (só a fala no texto, estilo em speechMetadata, falantes por trecho) e áudio WAV convertido para o formato que o app já usa */
+(function(){try{window.ARK_VERSION="v49.35";
+ const is38=m=>/^gemini-3\.8-.*tts/.test(String(m||""));
+ function split(t){t=String(t||"");let i=t.indexOf("TRANSCRIPT:");if(i>=0){const head=t.slice(0,i),g=k=>((head.match(new RegExp(k+":\\s*([^\\n]+)"))||[])[1]||"").trim(),st=[g("AUDIO PROFILE"),g("LANGUAGE AND ACCENT")].filter(Boolean).join(" ").replace(/\s+/g," ");return{style:(st||head.replace(/Read only the transcript below[^\n]*\n?/i,"").replace(/\s+/g," ").trim()).slice(0,600),text:t.slice(i+11).replace(/^\s*\n/,"").trim()}}
+  i=t.indexOf(":\n");if(i>0&&i<700)return{style:t.slice(0,i).replace(/\s+/g," ").trim(),text:t.slice(i+2).trim()};return{style:"",text:t.trim()}}
+ function conv(body,alt){const b=JSON.parse(JSON.stringify(body)),gc=b.generationConfig||{},sc=gc.speechConfig||{};
+  const parts=((b.contents||[])[0]||{}).parts||[],raw=parts.map(p=>p.text||"").join("\n"),s=split(raw),md=s.style?{style:s.style}:{};
+  const vv=vc=>{const n=vc&&vc.prebuiltVoiceConfig&&vc.prebuiltVoiceConfig.voiceName;return alt&&n?{voice:n}:vc};
+  const ms=sc.multiSpeakerVoiceConfig;
+  if(ms&&Array.isArray(ms.speakerVoiceConfigs)){const names=ms.speakerVoiceConfigs.map(x=>x.speaker),out=[];
+   s.text.split(/\n+/).forEach(l=>{const m=l.match(/^\s*([^:\n]{1,40}):\s*(.+)$/);if(m&&names.includes(m[1].trim()))out.push({text:m[2].trim(),speechMetadata:{...md,speaker:m[1].trim()}});else if(l.trim()){out.length?out[out.length-1].text+=" "+l.trim():out.push({text:l.trim(),speechMetadata:{...md,speaker:names[0]}})}});
+   b.contents=[{role:"user",parts:out.length?out:[{text:s.text,speechMetadata:md}]}];ms.speakerVoiceConfigs=ms.speakerVoiceConfigs.map(x=>({...x,voiceConfig:vv(x.voiceConfig)}))}
+  else{b.contents=[{role:"user",parts:[{text:s.text,...(s.style?{speechMetadata:md}:{})}]}];sc.voiceConfig&&(sc.voiceConfig=vv(sc.voiceConfig))}
+  return b}
+ function unwav(r){try{const ps=(r&&r.candidates&&r.candidates[0]&&r.candidates[0].content&&r.candidates[0].content.parts)||[];
+  for(const p of ps){const d=p.inlineData;if(!d||!d.data)continue;const head=atob(d.data.slice(0,64));if(head.slice(0,4)!=="RIFF"&&!/wav/i.test(d.mimeType||""))continue;
+   const bin=atob(d.data);if(bin.slice(0,4)!=="RIFF")continue;const u32=o=>(bin.charCodeAt(o)|bin.charCodeAt(o+1)<<8|bin.charCodeAt(o+2)<<16|bin.charCodeAt(o+3)<<24)>>>0;
+   let rate=24000,o=12;while(o+8<=bin.length){const id=bin.slice(o,o+4),sz=u32(o+4);if(id==="fmt ")rate=u32(o+12)||rate;if(id==="data"){const end=Math.min(bin.length,o+8+(sz&&sz<0xffffffff?sz:bin.length));d.data=btoa(bin.slice(o+8,end));d.mimeType="audio/L16;codec=pcm;rate="+rate;break}o+=8+sz+(sz&1)}}}catch(e){console.warn("[ArkLab] wav",e)}return r}
+ window.ARK_V38={split,conv,unwav};
+ if(typeof post==="function"&&!post.__v4935){const _p=post;
+  post=async function(model,method,body){const gc=body&&body.generationConfig,isA=!!(gc&&Array.isArray(gc.responseModalities)&&gc.responseModalities.includes("AUDIO"));
+   if(!isA||!is38(model))return _p.apply(this,arguments);
+   try{return unwav(await _p.call(this,model,method,conv(body,!1)))}catch(e){if(e&&e.status===400&&!e.content)return unwav(await _p.call(this,model,method,conv(body,!0)));throw e}};
+  post.__v4935=1}
+}catch(e){console.warn("[ArkLab] v49.35",e)}})();
+</script>
 </body>
 </html>
