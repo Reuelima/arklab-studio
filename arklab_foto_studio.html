@@ -13623,5 +13623,42 @@ const F0=window.ARK_F0;
 if(typeof F0==="function"&&!F0.__v4930){const seen=new WeakSet();const w=function(a){try{if(a&&typeof a==="object"&&!seen.has(a)){seen.add(a);return 0}}catch(e){}return F0.apply(this,arguments)};w.__v4930=1;window.ARK_F0=w}
 }catch(e){console.warn("[ArkLab] v49.30",e)}})();
 </script>
+<script id="v4931-tempo">
+/* v49.31 — Vídeos de até 1 minuto prontos em até 5 minutos: cronômetro visível com a meta, tempo de cada etapa no final, cenas que passarem do prazo usam as imagens já criadas (sem esperar o limite do Gemini) e a triagem dos clipes de banco de vídeos não faz chamada extra à IA */
+(function(){try{
+window.ARK_VERSION="v49.31";
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>{try{return esc(s==null?"":String(s))}catch(e){return String(s)}};
+const VID={"prompt-video":1,"broll-dark":1,"vsl":1,"oneimg-video":1};
+const META=300,IMGDL=()=>+window.ARK_VIMGDL||(window.ARK_MOB?150:180);
+const now=()=>performance.now()/1000,mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const secsOf=(v,d)=>{const s=String(v||""),n=parseFloat(s)||0;return/min/i.test(s)?Math.round(n*60):n||d};
+let S=null,iv=0;
+const box=()=>{let b=document.getElementById("ark-vtimer");if(!b){b=document.createElement("div");b.id="ark-vtimer";b.style.cssText="position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(92vw,420px);background:#111827;color:#fff;border-radius:14px;padding:10px 14px;font:600 13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 10px 30px -10px #000a;cursor:pointer";b.title=T("Toque para fechar");b.onclick=()=>{b.remove();if(S&&S.done)S=null};document.body.appendChild(b)}return b};
+const budget=()=>S&&S.secs<=60;
+function paint(){if(!S)return;const b=box(),el=(S.done||now())-S.t0,over=budget()&&el>META;
+ if(S.done){const p=S.open?S.open-S.t0:0,m=S.gen&&S.open?S.gen-S.open:0,x=S.gen?S.done-S.gen:0;
+  b.innerHTML=`${over?"⚠️":"✅"} ${E(T("Vídeo pronto em"))} <b>${mmss(el)}</b>${budget()?` <span style="opacity:.7">(${E(T("meta"))} 5:00)</span>`:""}<div style="font-weight:500;opacity:.85;margin-top:4px">${E(T("Cenas e voz"))} ${mmss(p)} · ${E(T("editor"))} ${mmss(m)} · ${E(T("exportação"))} ${mmss(x)}${S.filled?` · ${S.filled} ${E(T("cena(s) reaproveitada(s) para caber no tempo"))}`:""}</div>`;return}
+ b.innerHTML=`⏱️ <b>${mmss(el)}</b>${budget()?` <span style="opacity:.7">/ ${E(T("meta"))} 5:00</span>`:""} · <span style="font-weight:500">${E(S.phase||"")}</span>`;b.style.background=over?"#b45309":"#111827"}
+function fill(){const B=window.__BRS;if(!B||!Array.isArray(B.scenes))return;const sc=B.scenes;if(!sc.some(s=>s&&s.u))return;S.late=1;
+ sc.forEach((s,i)=>{if(!s||s.u)return;let o=null;for(let d=1;d<sc.length&&!o;d++){if(sc[i-d]&&sc[i-d].u)o=sc[i-d];else if(sc[i+d]&&sc[i+d].u)o=sc[i+d]}
+  if(o){s.u=o.u;s.kind=o.kind;s.cred=o.cred||null;s.err="";s.__reuse=1;S.filled++}})}
+function tick(){if(!S){clearInterval(iv);iv=0;return}const t=now();
+ if(!S.done&&t-S.t0>1500){S=null;const b=document.getElementById("ark-vtimer");b&&b.remove();return}
+ if(!S.done&&budget()&&!S.open&&t-S.t0>IMGDL())fill();
+ if(!S.done&&S.gen){const st=document.getElementById("v5-st"),v=document.querySelector("#v5-out video");if(st&&/pronto|ready|listo/i.test(st.textContent||"")&&v){S.done=t;try{const L=JSON.parse(localStorage.getItem("ark_vtimes")||"[]");L.unshift({d:new Date().toISOString(),id:S.id,secs:S.secs,total:Math.round(t-S.t0),scenes:Math.round((S.open||t)-S.t0),export:Math.round(t-S.gen),filled:S.filled});localStorage.setItem("ark_vtimes",JSON.stringify(L.slice(0,20)))}catch(e){}paint();clearInterval(iv);iv=0;return}}
+ paint()}
+document.addEventListener("click",e=>{try{const g=e.target.closest&&e.target.closest('[data-act="generate"]');if(g&&state&&state.f&&VID[state.f.id]){let v={};try{v=collect()}catch(x){}const id=state.f.id;S={t0:now(),id,secs:secsOf(v.dur,id==="oneimg-video"?20:60),filled:0,phase:T("Criando roteiro, cenas e voz…")};iv||(iv=setInterval(tick,1000));paint();return}
+ const g5=e.target.closest&&e.target.closest("[data-gen5]");if(g5&&S&&!S.done){S.gen=now();S.phase=T("Exportando o vídeo…");paint()}}catch(x){}},!0);
+const wrapOpen=fn=>{if(typeof fn!=="function"||fn.__v4931)return fn;const w=async function(){try{if(S&&!S.done&&!S.open){S.open=now();S.phase=T("Montando o vídeo no editor…");paint()}}catch(e){}return fn.apply(this,arguments)};w.__v4931=1;w.__one=1;return w};
+window.ARK_OPENVIDEO=wrapOpen(window.ARK_OPENVIDEO);
+const _p=post;post=async function(m,meth,body){let img=!1;try{const gc=body&&body.generationConfig;img=meth==="predict"||!!(gc&&Array.isArray(gc.responseModalities)&&gc.responseModalities.includes("IMAGE"))}catch(e){}
+ if(!(img&&S&&!S.open&&!S.done&&budget()))return _p.apply(this,arguments);
+ const late=()=>{const e=new Error(T("Tempo das cenas esgotado: usando as imagens já criadas."));e.content=!0;return e};
+ const left=S.t0+IMGDL()-now();if(left<=0)throw late();let tm;
+ try{return await Promise.race([_p.apply(this,arguments),new Promise((_,rej)=>{tm=setTimeout(()=>rej(late()),left*1000)})])}finally{clearTimeout(tm)}};
+const _g=genText;genText=async function(c){try{if(S&&!S.open&&!S.done&&budget()){const parts=c&&c[0]&&c[0].parts||[],t0=parts[0]&&parts[0].text||"";if(/choosing B-roll/.test(t0)){const n=parts.filter(p=>/^Candidate \d+:/.test(p&&p.text||"")).length;if(n)return JSON.stringify({scores:Array(n).fill(8)})}}}catch(e){}return _g.apply(this,arguments)};
+try{Object.assign(TR,{"Toque para fechar":["Tap to close","Toca para cerrar"],"Vídeo pronto em":["Video ready in","Video listo en"],"meta":["goal","meta"],"Cenas e voz":["Scenes and voice","Escenas y voz"],"editor":["editor","editor"],"exportação":["export","exportación"],"cena(s) reaproveitada(s) para caber no tempo":["scene(s) reused to fit the time","escena(s) reutilizada(s) para caber en el tiempo"],"Criando roteiro, cenas e voz…":["Creating script, scenes and voice…","Creando guion, escenas y voz…"],"Exportando o vídeo…":["Exporting the video…","Exportando el video…"],"Montando o vídeo no editor…":["Assembling the video in the editor…","Montando el video en el editor…"],"Tempo das cenas esgotado: usando as imagens já criadas.":["Scene time is up: using the images already created.","Se acabó el tiempo de las escenas: usando las imágenes ya creadas."]})}catch(e){}
+}catch(e){console.warn("[ArkLab] v49.31",e)}})();
+</script>
 </body>
 </html>
