@@ -14135,5 +14135,81 @@ try{Object.assign(TR,{"Toque aqui para gravar o vídeo com a locução":["Tap he
 }catch(e){console.warn("[ArkLab] v49.38",e)}})();
 
 </script>
+<script id="v4939-prompt-imagem">
+/* v49.39 — Prompt para Imagem: escreve o que quer, sobe referências (opcional), gera, e conversa num chat para ajustar e pedir variações. */
+(function(){try{
+const ID="prompt-image";if((window.ALL||[]).some(x=>x.id===ID))return;
+window.ARK_VERSION="v49.39";
+const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(s));
+const RATIOS=[["1:1","◻️ 1:1"],["4:5","📱 4:5"],["9:16","📲 9:16"],["16:9","🖥️ 16:9"],["3:4","🖼️ 3:4"]];
+const QUICK=[["var","🎲 Variação"],["real","📸 Mais realista"],["angle","🎥 Outro ângulo"],["bg","🌄 Outro fundo"],["light","💡 Mais luz"]];
+const QP={var:"Create a new variation of the CURRENT image: same subject, same style and same colors, but a different composition, pose or camera angle.",real:"Make the CURRENT image more photorealistic: real camera photo, natural light, real textures and skin, no illustration look. Keep the subject and composition.",angle:"Show the same scene of the CURRENT image from a different camera angle. Keep the subject identical.",bg:"Keep the subject of the CURRENT image exactly the same and replace only the background with a different, fitting and attractive one.",light:"Improve the lighting of the CURRENT image: brighter, professional soft light, better contrast. Change nothing else."};
+let S={prompt:"",refs:[],ratio:"1:1",vers:[],cur:-1,chat:[],busy:0,msg:"",cin:"",cimgs:[]};
+const shrink=f=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1536/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.92))};im.onerror=()=>res(null);im.src=fr.result};fr.onerror=()=>res(null);fr.readAsDataURL(f)});
+const inl=u=>{const m=String(u).match(/^data:([^;]+);base64,(.*)$/);return m?{inlineData:{mimeType:m[1],data:m[2]}}:null};
+const shell=()=>{const w=document.querySelector("#main .px-wrap");if(!w)return null;[...w.children].forEach(c=>{if(/px-top|px-back|px-fhead/.test(c.className)||c.id==="pi1")return;c.style.display="none"});let b=w.querySelector("#pi1");if(!b){b=document.createElement("div");b.id="pi1";b.className="ark-pg pi";w.appendChild(b)}return b};
+function render(){const b=shell();if(!b)return;if(document.activeElement&&b.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!S.force)return;S.force=0;const cur=S.vers[S.cur],busy=!!S.busy;
+ b.innerHTML=`<div class="pi-box"><label>${E(T("O que você quer criar?"))}</label>
+ <textarea rows="3" data-pik="prompt" placeholder="${E(T("Ex.: tênis branco flutuando sobre água, luz de fim de tarde, estilo foto de catálogo"))}">${E(S.prompt)}</textarea>
+ <div class="pi-row"><label class="pi-att"><input type="file" accept="image/*" multiple hidden data-piref>🖼️ ${E(T("Imagem de referência"))}${S.refs.length?` (${S.refs.length})`:""}</label>
+ <div class="pi-rat">${RATIOS.map(([v,l])=>`<button class="${S.ratio===v?"on":""}" data-pirat="${v}">${l}</button>`).join("")}</div></div>
+ ${S.refs.length?`<div class="pi-th">${S.refs.map((u,i)=>`<div><img src="${u}" alt=""><button data-pirm="${i}" aria-label="${E(T("Remover"))}">✕</button></div>`).join("")}</div>`:""}
+ <button class="ark-btn pi-go" data-pigo="1" ${busy?"disabled":""}>${busy===1?"⏳ "+E(T("Criando a imagem…")):"✨ "+E(T(S.vers.length?"Criar outra do zero":"Criar imagem"))}</button>
+ ${S.msg?`<p class="ark-note">${E(S.msg)}</p>`:""}</div>
+ ${cur?`<div class="pi-res"><div class="pi-img"><img src="${cur.u}" data-zoom="1" alt="">${busy===2?`<div class="pi-wait">⏳ ${E(T("Ajustando…"))}</div>`:""}</div>
+  <div class="pi-row"><a class="ark-btn" download="imagem-${S.cur+1}.png" href="${cur.u}">⬇️ ${E(T("Baixar"))}</a><button class="ark-copy" data-piuse="1">♻️ ${E(T("Usar como referência"))}</button></div>
+  ${S.vers.length>1?`<div class="pi-vers">${S.vers.map((v,i)=>`<button class="${i===S.cur?"on":""}" data-pivers="${i}" title="${E(T("Versão"))} ${i+1}"><img src="${v.u}" alt=""><em>${i+1}</em></button>`).join("")}</div>`:""}
+  <div class="pi-chat"><b>💬 ${E(T("Converse com a imagem"))}</b><small>${E(T("Peça mudanças e variações. Cada pedido cria uma nova versão a partir da imagem escolhida acima."))}</small>
+   <div class="pi-msgs" id="pi-msgs">${S.chat.map(m=>m.me?`<div class="me">${E(m.t)}${m.imgs&&m.imgs.length?`<span>🖼️×${m.imgs.length}</span>`:""}</div>`:`<div class="ai">${m.v!=null?`<img src="${S.vers[m.v]&&S.vers[m.v].u}" data-pivers="${m.v}" alt="">`:""}${E(m.t)}</div>`).join("")}</div>
+   <div class="pi-quick">${QUICK.map(([k,l])=>`<button data-piq="${k}" ${busy?"disabled":""}>${E(T(l))}</button>`).join("")}</div>
+   ${S.cimgs.length?`<div class="pi-th sm">${S.cimgs.map((u,i)=>`<div><img src="${u}" alt=""><button data-picrm="${i}">✕</button></div>`).join("")}</div>`:""}
+   <div class="pi-send"><label class="pi-att" title="${E(T("Anexar imagem"))}"><input type="file" accept="image/*" multiple hidden data-picimg>🖼️</label><textarea rows="1" data-pik="cin" placeholder="${E(T("Ex.: deixe o fundo azul, coloque o logo no canto, mais sombra…"))}">${E(S.cin)}</textarea><button class="ark-btn" data-pisend="1" ${busy?"disabled":""}>➤</button></div></div></div>`:""}`;
+ const ms=b.querySelector("#pi-msgs");ms&&(ms.scrollTop=ms.scrollHeight)}
+const st=document.createElement("style");st.textContent=`.pi .pi-box{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}.pi label{font-weight:700}.pi textarea{width:100%;box-sizing:border-box;margin:6px 0}.pi .pi-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.pi .pi-att{cursor:pointer;border:1.5px dashed var(--line);border-radius:10px;padding:7px 11px;font-weight:700;font-size:13px}
+.pi .pi-rat{display:flex;gap:5px;flex-wrap:wrap}.pi .pi-rat button,.pi .pi-quick button{border:1px solid var(--line);background:var(--card,transparent);color:inherit;border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}.pi .pi-rat button.on{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-color:transparent}
+.pi .pi-th{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.pi .pi-th div{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.pi .pi-th.sm div{width:46px;height:46px}.pi .pi-th img{width:100%;height:100%;object-fit:cover}.pi .pi-th button{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:0;cursor:pointer}
+.pi .pi-go{width:100%;margin-top:6px}.pi .pi-res{border:1px solid var(--line);border-radius:16px;padding:14px}.pi .pi-img{position:relative;display:flex;justify-content:center}.pi .pi-img img{max-width:100%;max-height:70vh;border-radius:12px}.pi .pi-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-weight:800;border-radius:12px}
+.pi .pi-vers{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.pi .pi-vers button{position:relative;flex:0 0 auto;width:58px;height:58px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;background:none}.pi .pi-vers button.on{border-color:#db2777}.pi .pi-vers img{width:100%;height:100%;object-fit:cover}.pi .pi-vers em{position:absolute;left:3px;bottom:2px;font-style:normal;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+.pi .pi-chat{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.pi .pi-chat small{display:block;opacity:.7;margin:2px 0 8px}.pi .pi-msgs{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.pi .pi-msgs>div{max-width:85%;padding:8px 11px;border-radius:14px;font-size:13.5px;line-height:1.35}.pi .pi-msgs .me{align-self:flex-end;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}.pi .pi-msgs .me span{margin-left:6px;opacity:.85}.pi .pi-msgs .ai{align-self:flex-start;background:rgba(127,127,127,.12)}.pi .pi-msgs .ai img{display:block;width:90px;border-radius:8px;margin-bottom:5px;cursor:pointer}
+.pi .pi-quick{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}.pi .pi-send{display:flex;gap:6px;align-items:flex-end}.pi .pi-send textarea{flex:1;margin:0;resize:none;min-height:40px}.pi .pi-send .pi-att{padding:8px 10px}.pi .pi-send .ark-btn{padding:10px 16px}`;document.head.appendChild(st);
+
+const lock=(r)=>`Vertical framing rule: output aspect ratio ${r}.`;
+async function create(){if(S.busy)return;const p=(S.prompt||"").trim();if(!p&&!S.refs.length){toast("⚠️ "+T("Escreva o que você quer criar."));return}
+ S.busy=1;S.msg="";S.force=1;render();
+ try{const refs=S.refs.map(inl).filter(Boolean);const txt=`${p||"Create a beautiful, high-quality image based on the reference."}${refs.length?"\nUse the REFERENCE image(s) as the visual reference for the subject, product, person or style, as the request asks. Keep identities and products faithful to the reference.":""}\nHigh quality, rich detail, well composed. Aspect ratio ${S.ratio}. Do not add text, captions or watermarks unless the request asks for text.`;
+  const parts=refs.length?[{text:"REFERENCE image(s):"},...refs,{text:txt}]:[{text:txt}];
+  const u=await genImage(parts,S.ratio,txt);if(!u)throw new Error(T("A IA não devolveu a imagem. Tente de novo."));
+  S.vers.push({u,p});S.cur=S.vers.length-1;S.chat.push({t:T("Pronto! Esta é a versão")+" "+(S.cur+1)+". "+T("Peça ajustes aqui no chat."),v:S.cur})}
+ catch(e){console.warn("[ArkLab] prompt-image",e);S.msg="⚠️ "+(e&&(e.why||e.message)||T("Algo deu errado. Tente de novo."))}
+ S.busy=0;S.force=1;render()}
+async function edit(req,label,imgs){if(S.busy)return;const cur=S.vers[S.cur];if(!cur)return;S.chat.push({me:1,t:label||req,imgs});S.busy=2;S.force=1;render();
+ try{const extra=(imgs||[]).map(inl).filter(Boolean);const ci=inl(cur.u);
+  const txt=`${QP[req]||`Edit the CURRENT image according to this request: "${req}". Keep everything the request does not mention exactly as it is (subject identity, product, composition, colors and any text).`}${extra.length?"\nUse the EXTRA image(s) attached as material for the change (for example a logo, an object, a person or a style to apply), as the request says.":""}\nKeep the same aspect ratio (${S.ratio}). High quality.`;
+  const parts=[{text:"CURRENT image:"},ci,...(extra.length?[{text:"EXTRA image(s):"},...extra]:[]),{text:txt}];
+  const u=await genImage(parts,S.ratio);if(!u)throw new Error(T("A IA não devolveu a imagem. Tente de novo."));
+  S.vers.push({u,p:req,from:S.cur});S.cur=S.vers.length-1;S.chat.push({t:T("Feito! Versão")+" "+(S.cur+1)+".",v:S.cur})}
+ catch(e){console.warn("[ArkLab] prompt-image edit",e);S.chat.push({t:"⚠️ "+(e&&(e.why||e.message)||T("Não consegui fazer essa mudança. Tente pedir de outro jeito."))})}
+ S.busy=0;S.force=1;render()}
+function send(){const t=(S.cin||"").trim();if(!t&&!S.cimgs.length)return;const imgs=S.cimgs.slice();S.cin="";S.cimgs=[];edit(t||"Apply the EXTRA image to the CURRENT image in the most natural way.",t||T("(imagem anexada)"),imgs)}
+async function addTo(key,files,max){const fs=[...(files||[])].filter(f=>/^image\//.test(f.type)).slice(0,Math.max(0,max-S[key].length));for(const f of fs){const u=await shrink(f);u&&S[key].push(u)}S.force=1;render()}
+
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#pi1 button,#pi1 img[data-pivers]");if(!t)return;const d=t.dataset;
+ if(d.pirat){S.ratio=d.pirat;S.force=1;render()}else if(d.pirm!=null){S.refs.splice(+d.pirm,1);S.force=1;render()}else if(d.picrm!=null){S.cimgs.splice(+d.picrm,1);S.force=1;render()}
+ else if(d.pigo)create();else if(d.pivers!=null){S.cur=+d.pivers;S.force=1;render()}else if(d.piq)edit(d.piq,T((QUICK.find(q=>q[0]===d.piq)||[])[1]||d.piq));else if(d.pisend)send();
+ else if(d.piuse){const c=S.vers[S.cur];c&&S.refs.length<4&&S.refs.push(c.u);S.force=1;render();toast("♻️ "+T("Imagem adicionada como referência."))}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#pi1"))return;if(t.matches("[data-piref]")){addTo("refs",t.files,4);t.value=""}else if(t.matches("[data-picimg]")){addTo("cimgs",t.files,3);t.value=""}});
+document.addEventListener("input",e=>{const t=e.target;if(t.closest&&t.closest("#pi1")&&t.dataset.pik)S[t.dataset.pik]=t.value});
+document.addEventListener("keydown",e=>{const t=e.target;if(t&&t.matches&&t.matches('#pi1 [data-pik="cin"]')&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();S.cin=t.value;send()}});
+document.addEventListener("paste",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#pi1")||!t.dataset.pik)return;const fs=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;e.preventDefault();t.dataset.pik==="cin"?addTo("cimgs",fs,3):addTo("refs",fs,4)});
+document.addEventListener("dragover",e=>{const t=e.target;if(t&&t.closest&&t.closest("#pi1 .pi-box,#pi1 .pi-send"))e.preventDefault()});
+document.addEventListener("drop",e=>{const t=e.target;if(!t||!t.closest)return;const z=t.closest("#pi1 .pi-box,#pi1 .pi-send");if(!z||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();z.classList.contains("pi-send")?addTo("cimgs",e.dataTransfer.files,3):addTo("refs",e.dataTransfer.files,4)});
+
+try{const cat=CATEGORIES.find(c=>c.id==="essenciais"),base=cat&&cat.features.find(f=>!f.custom&&f.type!=="text")||ALL.find(x=>x.type!=="text");if(cat&&base&&!ALL.some(x=>x.id===ID)){const F=Object.assign({},base,{id:ID,name:"Prompt para Imagem",icon:"🪄",badge:"NOVO",desc:"Escreva o que quer, suba uma referência se quiser, e converse com a imagem para pedir ajustes e variações.",inputs:[],counts:[1],cat:"essenciais",custom:"",prompt:()=>"",dynamicPrompt:null});cat.features.unshift(F);ALL.push(F);try{renderSidebar()}catch(q){}}}catch(e){console.warn("[ArkLab] prompt-image registro",e)}
+const _rf=renderFeature;renderFeature=function(f){const r=_rf.apply(this,arguments);try{f&&f.id===ID&&setTimeout(()=>{S.force=1;render()},0)}catch(e){}return r};
+try{Object.assign(TR,{"Prompt para Imagem":["Prompt to Image","Prompt a Imagen"],"O que você quer criar?":["What do you want to create?","¿Qué quieres crear?"],"Imagem de referência":["Reference image","Imagen de referencia"],"Criar imagem":["Create image","Crear imagen"],"Criar outra do zero":["Create another from scratch","Crear otra desde cero"],"Criando a imagem…":["Creating the image…","Creando la imagen…"],"Ajustando…":["Adjusting…","Ajustando…"],"Baixar":["Download","Descargar"],"Usar como referência":["Use as reference","Usar como referencia"],"Converse com a imagem":["Chat with the image","Conversa con la imagen"],"Peça mudanças e variações. Cada pedido cria uma nova versão a partir da imagem escolhida acima.":["Ask for changes and variations. Each request creates a new version from the image selected above.","Pide cambios y variaciones. Cada pedido crea una nueva versión a partir de la imagen elegida arriba."],"🎲 Variação":["🎲 Variation","🎲 Variación"],"📸 Mais realista":["📸 More realistic","📸 Más realista"],"🎥 Outro ângulo":["🎥 Another angle","🎥 Otro ángulo"],"🌄 Outro fundo":["🌄 Another background","🌄 Otro fondo"],"💡 Mais luz":["💡 More light","💡 Más luz"],"Pronto! Esta é a versão":["Done! This is version","¡Listo! Esta es la versión"],"Peça ajustes aqui no chat.":["Ask for tweaks here in the chat.","Pide ajustes aquí en el chat."],"Feito! Versão":["Done! Version","¡Hecho! Versión"]})}catch(e){}
+window.ARK_PROMPTIMG={S,render,create,edit};
+}catch(e){console.warn("[ArkLab] v49.39 prompt-image",e)}})();
+
+</script>
 </body>
 </html>
