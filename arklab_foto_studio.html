@@ -14831,11 +14831,13 @@ function detect(c,box,L,full){const W=c.canvas.width,H=c.canvas.height,bw=box[2]
 /* ---------- prepara a malha (pontos do rosto + dois anéis fixos ao redor) ---------- */
 function buildMesh(pts){const n=pts.length/2,P=Array.from(pts);let gx=0,gy=0;OVAL.forEach(i=>{gx+=pts[2*i];gy+=pts[2*i+1]});gx/=OVAL.length;gy/=OVAL.length;
  const ring=[];for(const f of[1.28,1.7,2.3])OVAL.forEach(i=>{P.push(gx+(pts[2*i]-gx)*f,gy+(pts[2*i+1]-gy)*f);ring.push(f)});
+ /* cantos do retângulo: a malha cobre o recorte inteiro (sem linha na borda da região deformada) */
+ {let mx=1/0,my=1/0,Mx=-1/0,My=-1/0;for(let k=pts.length;k<P.length;k+=2){mx=Math.min(mx,P[k]);Mx=Math.max(Mx,P[k]);my=Math.min(my,P[k+1]);My=Math.max(My,P[k+1])}const dx=(Mx-mx)*.04,dy=(My-my)*.04;[[mx-dx,my-dy],[Mx+dx,my-dy],[mx-dx,My+dy],[Mx+dx,My+dy]].forEach(p=>{P.push(p[0],p[1]);ring.push(9)})}
  return{P:new Float32Array(P),n,ring,tri:new Uint16Array(delaunay(P)),g:[gx,gy]}}
 
 /* ---------- GL: desenha a malha deformada ---------- */
 const G={};
-function gl0(){if(G.gl||G.bad)return G.gl;try{const cv=document.createElement("canvas"),gl=cv.getContext("webgl",{premultipliedAlpha:!1,preserveDrawingBuffer:!0,antialias:!0,alpha:!0});if(!gl){G.bad=1;return null}
+function gl0(){if(G.gl||G.bad)return G.gl;try{const cv=document.createElement("canvas"),gl=cv.getContext("webgl",{premultipliedAlpha:!1,preserveDrawingBuffer:!0,antialias:!1,alpha:!0});if(!gl){G.bad=1;return null}
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o},pr=gl.createProgram();
  gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;attribute vec2 q;uniform vec2 sz;varying vec2 uv;void main(){uv=q/sz;gl_Position=vec4(p/sz*2.-1.,0.,1.);gl_Position.y=-gl_Position.y;}"));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision highp float;varying vec2 uv;uniform sampler2D tx;void main(){gl_FragColor=texture2D(tx,clamp(uv,0.,1.));}"));
@@ -14845,6 +14847,7 @@ function gl0(){if(G.gl||G.bad)return G.gl;try{const cv=document.createElement("c
 
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const SRC=document.createElement("canvas");
+const FIL=(()=>{try{const t=document.createElement("canvas").getContext("2d");t.filter="blur(1px)";return t.filter==="blur(1px)"}catch(e){return!1}})();
 
 /* ---------- desenho de um quadro ---------- */
 function draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd){
@@ -14893,35 +14896,41 @@ function draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd){
  const UPp=UP_IN.map(i=>[B[2*i],B[2*i+1]]),LOp=LO_IN.map(i=>[B[2*i],B[2*i+1]]);
  let gap=0;for(let k=1;k<UP_IN.length-1;k++){const u=UPp[k],l=LOp[LO_IN.length-1-k];gap=Math.max(gap,(l[0]-u[0])*nx+(l[1]-u[1])*ny)}
  if(gap>.9||g0max>.9){const poly=UPp.concat(LOp.slice(1,-1));
-  const path=()=>{c.beginPath();const m=poly.length;for(let k=0;k<m;k++){const p0=poly[(k-1+m)%m],p1=poly[k],p2=poly[(k+1)%m],p3=poly[(k+2)%m];k===0&&c.moveTo(p1[0],p1[1]);c.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}c.closePath()};
+  /* o interior é desenhado numa camada à parte e entra com bordas suaves e o mesmo desfoque da foto (não parece colado) */
+  if(!G.oc)G.oc=document.createElement("canvas");const OC=G.oc;if(OC.width!==cw||OC.height!==ch){OC.width=cw;OC.height=ch}const q=OC.getContext("2d");q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation="source-over";q.globalAlpha=1;q.shadowBlur=0;q.clearRect(0,0,cw,ch);q.setTransform(1,0,0,1,-x0,-y0);
+  const path=(z)=>{z=z||q;z.beginPath();const m=poly.length;for(let k=0;k<m;k++){const p0=poly[(k-1+m)%m],p1=poly[k],p2=poly[(k+1)%m],p3=poly[(k+2)%m];k===0&&z.moveTo(p1[0],p1[1]);z.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}z.closePath()};
   /* tons tirados da própria foto: pele perto da boca e cor do lábio */
   const px1=sg.getImageData(Math.max(0,Math.min(cw-1,Math.round(A[2*200]-x0))),Math.max(0,Math.min(ch-1,Math.round(A[2*200+1]-y0))),1,1).data,lp=sg.getImageData(Math.max(0,Math.min(cw-1,Math.round(A[2*17]-x0))),Math.max(0,Math.min(ch-1,Math.round((A[2*17+1]+A[2*14+1])/2-y0))),1,1).data;
   const lum=(.299*px1[0]+.587*px1[1]+.114*px1[2])/255,tone=Math.max(.5,Math.min(.9,lum*.75+.32));
   const cxm=(UPp[0][0]+UPp[UPp.length-1][0])/2,cym=(UPp[5][1]+LOp[5][1])/2,u13=UPp[5],l14=LOp[5],iw=Math.hypot(UPp[10][0]-UPp[0][0],UPp[10][1]-UPp[0][1])/2;
   let realT=0;if(g0max>1.2){let sum=0,cnt=0;for(let k=3;k<=7;k++){const u=UP_IN[k],l=LO_IN[LO_IN.length-1-k],qx=Math.round((A[2*u]+A[2*l])/2-x0),qy=Math.round((A[2*u+1]+A[2*l+1])/2-y0);if(qx>=0&&qy>=0&&qx<cw&&qy<ch){const d=sg.getImageData(qx,qy,1,1).data;sum+=(.299*d[0]+.587*d[1]+.114*d[2])/255;cnt++}}realT=cnt&&sum/cnt>Math.max(.45,lum*.8)?1:0}
-  c.save();path();c.clip();
+  q.save();path();q.clip();
   /* fundo da boca: escuro com profundidade */
-  const gr=c.createRadialGradient(cxm,cym+gap*.15,0,cxm,cym,Math.max(iw,gap));gr.addColorStop(0,`rgb(${48+lp[0]*.12|0},${16+lp[1]*.05|0},${18+lp[2]*.05|0})`);gr.addColorStop(.65,"rgb(24,8,10)");gr.addColorStop(1,"rgb(10,3,4)");c.fillStyle=gr;c.fillRect(cxm-iw*1.6,cym-gap*2-a,iw*3.2,gap*4+2*a);
+  const gr=q.createRadialGradient(cxm,cym+gap*.15,0,cxm,cym,Math.max(iw,gap));gr.addColorStop(0,`rgb(${34+lp[0]*.1|0},${14+lp[1]*.06|0},${15+lp[2]*.06|0})`);gr.addColorStop(.6,"rgb(19,8,9)");gr.addColorStop(1,"rgb(9,4,4)");q.fillStyle=gr;q.fillRect(cxm-iw*1.6,cym-gap*2-a,iw*3.2,gap*4+2*a);
   /* língua */
-  if(on>.3&&!fv){const tgA=sst(.3,.8,on)*(1-.6*R),tw=iw*.62,th=gap*.42;c.globalAlpha=tgA;const tg=c.createRadialGradient(cxm,l14[1]-th*.1,0,cxm,l14[1],tw);tg.addColorStop(0,`rgb(${Math.min(200,lp[0]*.75+60)|0},${lp[1]*.35+30|0},${lp[2]*.35+34|0})`);tg.addColorStop(1,"rgba(60,15,18,0)");c.fillStyle=tg;c.beginPath();c.ellipse(cxm,l14[1]-th*.05,tw,th,Math.atan2(ey,ex),0,7);c.fill();c.globalAlpha=1}
+  if(on>.3&&!fv){const tgA=sst(.3,.8,on)*(1-.6*R),tw=iw*.62,th=gap*.42;q.globalAlpha=tgA;const tg=q.createRadialGradient(cxm,l14[1]-th*.1,0,cxm,l14[1],tw);tg.addColorStop(0,`rgb(${Math.min(170,lp[0]*.6+45)|0},${lp[1]*.35+26|0},${lp[2]*.35+28|0})`);tg.addColorStop(1,"rgba(60,15,18,0)");q.fillStyle=tg;q.beginPath();q.ellipse(cxm,l14[1]-th*.05,tw,th,Math.atan2(ey,ex),0,7);q.fill();q.globalAlpha=1}
   /* dentes de cima, acompanhando o arco do lábio de cima */
   const tVis=Math.max(sst(.12,.5,on),tth)*(1-.7*R)*(realT?1-sst(.05*a,.14*a,g0max):1);
   if(tVis>.02){const tH=Math.min(gap*(fv?1.05:.34),a*.16+gap*.08),tp=UPp.map((p,k)=>{const u=(k/(UPp.length-1))*2-1,h=tH*Math.pow(Math.max(0,1-u*u*1.05),.55);return[p[0]+nx*h,p[1]+ny*h]});
-   c.globalAlpha=Math.min(1,tVis*1.15);c.beginPath();c.moveTo(UPp[0][0],UPp[0][1]);UPp.forEach(p=>c.lineTo(p[0],p[1]));for(let k=tp.length-1;k>=0;k--)c.lineTo(tp[k][0],tp[k][1]);c.closePath();
-   const tc=c.createLinearGradient(u13[0],u13[1],u13[0]+nx*tH,u13[1]+ny*tH),T=v=>Math.round(v*tone);tc.addColorStop(0,`rgb(${T(150)},${T(140)},${T(130)})`);tc.addColorStop(.22,`rgb(${T(248)},${T(242)},${T(228)})`);tc.addColorStop(1,`rgb(${T(226)},${T(218)},${T(200)})`);c.fillStyle=tc;c.fill();
+   q.globalAlpha=Math.min(1,tVis*1.15);q.beginPath();q.moveTo(UPp[0][0],UPp[0][1]);UPp.forEach(p=>q.lineTo(p[0],p[1]));for(let k=tp.length-1;k>=0;k--)q.lineTo(tp[k][0],tp[k][1]);q.closePath();
+   const tc=q.createLinearGradient(u13[0],u13[1],u13[0]+nx*tH,u13[1]+ny*tH),T=v=>Math.round(v*tone*.9);tc.addColorStop(0,`rgb(${T(120)},${T(108)},${T(100)})`);tc.addColorStop(.35,`rgb(${T(232)},${T(224)},${T(208)})`);tc.addColorStop(1,`rgb(${T(205)},${T(194)},${T(176)})`);q.fillStyle=tc;q.fill();
    /* sombra nas laterais e separação entre os dentes */
-   const sd=c.createLinearGradient(UPp[0][0],UPp[0][1],UPp[10][0],UPp[10][1]);sd.addColorStop(0,"rgba(20,6,8,.85)");sd.addColorStop(.2,"rgba(20,6,8,.25)");sd.addColorStop(.5,"rgba(20,6,8,0)");sd.addColorStop(.8,"rgba(20,6,8,.25)");sd.addColorStop(1,"rgba(20,6,8,.85)");c.fillStyle=sd;c.fill();
-   c.strokeStyle=`rgba(90,70,60,${.22*tVis})`;c.lineWidth=Math.max(.6,a*.012);for(const f of[-.62,-.4,-.17,.17,.4,.62]){const bx=cxm+ex*f*iw,by=u13[1]+ey*f*iw+(cym-u13[1])*0;c.beginPath();c.moveTo(bx-nx*1,by-ny*1+(UPp[Math.round((f+1)*5)][1]-u13[1]));c.lineTo(bx+nx*tH*.8,by+ny*tH*.8+(UPp[Math.round((f+1)*5)][1]-u13[1]));c.stroke()}
-   c.globalAlpha=1}
+   const sd=q.createLinearGradient(UPp[0][0],UPp[0][1],UPp[10][0],UPp[10][1]);sd.addColorStop(0,"rgba(20,6,8,.85)");sd.addColorStop(.2,"rgba(20,6,8,.25)");sd.addColorStop(.5,"rgba(20,6,8,0)");sd.addColorStop(.8,"rgba(20,6,8,.25)");sd.addColorStop(1,"rgba(20,6,8,.85)");q.fillStyle=sd;q.fill();
+   q.strokeStyle=`rgba(90,70,60,${.22*tVis})`;q.lineWidth=Math.max(.6,a*.012);for(const f of[-.62,-.4,-.17,.17,.4,.62]){const bx=cxm+ex*f*iw,by=u13[1]+ey*f*iw+(cym-u13[1])*0;q.beginPath();q.moveTo(bx-nx*1,by-ny*1+(UPp[Math.round((f+1)*5)][1]-u13[1]));q.lineTo(bx+nx*tH*.8,by+ny*tH*.8+(UPp[Math.round((f+1)*5)][1]-u13[1]));q.stroke()}
+   q.globalAlpha=1}
   /* dentes de baixo só com a boca bem aberta */
-  if(on>.62&&!fv){const bH=Math.min(gap*.24,a*.15),va=sst(.62,1,on)*(1-R)*.6,lp2=LOp.slice().reverse();c.globalAlpha=va;c.beginPath();c.moveTo(lp2[0][0],lp2[0][1]);lp2.forEach(p=>c.lineTo(p[0],p[1]));for(let k=lp2.length-1;k>=0;k--){const u=(k/(lp2.length-1))*2-1,h=bH*Math.pow(Math.max(0,1-u*u*1.3),.6);c.lineTo(lp2[k][0]-nx*h,lp2[k][1]-ny*h)}c.closePath();
-   const T=v=>Math.round(v*tone*.82),lg=c.createLinearGradient(l14[0]-nx*bH,l14[1]-ny*bH,l14[0],l14[1]);lg.addColorStop(0,`rgb(${T(215)},${T(206)},${T(188)})`);lg.addColorStop(.7,`rgb(${T(185)},${T(176)},${T(160)})`);lg.addColorStop(1,`rgb(${T(120)},${T(100)},${T(95)})`);c.fillStyle=lg;c.fill();c.globalAlpha=1}
+  if(on>.62&&!fv){const bH=Math.min(gap*.24,a*.15),va=sst(.62,1,on)*(1-R)*.6,lp2=LOp.slice().reverse();q.globalAlpha=va;q.beginPath();q.moveTo(lp2[0][0],lp2[0][1]);lp2.forEach(p=>q.lineTo(p[0],p[1]));for(let k=lp2.length-1;k>=0;k--){const u=(k/(lp2.length-1))*2-1,h=bH*Math.pow(Math.max(0,1-u*u*1.3),.6);q.lineTo(lp2[k][0]-nx*h,lp2[k][1]-ny*h)}q.closePath();
+   const T=v=>Math.round(v*tone*.82),lg=q.createLinearGradient(l14[0]-nx*bH,l14[1]-ny*bH,l14[0],l14[1]);lg.addColorStop(0,`rgb(${T(215)},${T(206)},${T(188)})`);lg.addColorStop(.7,`rgb(${T(185)},${T(176)},${T(160)})`);lg.addColorStop(1,`rgb(${T(120)},${T(100)},${T(95)})`);q.fillStyle=lg;q.fill();q.globalAlpha=1}
   /* boca já aberta na foto (sorriso com dentes): os dentes de cima ficam presos à arcada de cima, a mandíbula desce e abre o espaço escuro embaixo */
-  if(realT&&g0max>.9){const sx=-nx*up*.9,sy=-ny*up*.9,op=UP_IN.map(i=>[A[2*i]+sx,A[2*i+1]+sy]).concat(LO_IN.slice(1,-1).map(i=>[A[2*i]+sx,A[2*i+1]+sy-ny*Math.min(g0max*.08,1.2)]));c.save();c.beginPath();op.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.clip();c.drawImage(SRC,x0+sx,y0+sy);
-   const o14=[A[2*14]+sx,A[2*14+1]+sy],fd=c.createLinearGradient(o14[0],o14[1]-ny*g0max*.55,o14[0],o14[1]);fd.addColorStop(0,"rgba(15,5,6,0)");fd.addColorStop(1,`rgba(15,5,6,${.45*sst(.05,.4,on)})`);c.fillStyle=fd;c.fillRect(cxm-iw*2,cym-iw*2,iw*4,iw*4);c.restore()}
+  if(realT&&g0max>.9){const sx=-nx*up*.9,sy=-ny*up*.9,op=UP_IN.map(i=>[A[2*i]+sx,A[2*i+1]+sy]).concat(LO_IN.slice(1,-1).map(i=>[A[2*i]+sx,A[2*i+1]+sy-ny*Math.min(g0max*.08,1.2)]));q.save();q.beginPath();op.forEach((p,k)=>k?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();q.clip();q.drawImage(SRC,x0+sx,y0+sy);
+   const o14=[A[2*14]+sx,A[2*14+1]+sy],fd=q.createLinearGradient(o14[0],o14[1]-ny*g0max*.55,o14[0],o14[1]);fd.addColorStop(0,"rgba(15,5,6,0)");fd.addColorStop(1,`rgba(15,5,6,${.45*sst(.05,.4,on)})`);q.fillStyle=fd;q.fillRect(cxm-iw*2,cym-iw*2,iw*4,iw*4);q.restore()}
   /* sombra dos lábios por dentro da boca */
-  c.shadowColor="rgba(0,0,0,.7)";c.shadowBlur=Math.max(2,Math.min(gap*.45,a*.25));c.beginPath();c.rect(cxm-iw*4,cym-iw*4,iw*8,iw*8);const m=poly.length;c.moveTo(poly[0][0],poly[0][1]);for(let k=m-1;k>=0;k--)c.lineTo(poly[k][0],poly[k][1]);c.closePath();c.fillStyle="#000";c.fill("evenodd");
-  c.restore()}
+  q.shadowColor="rgba(0,0,0,.45)";q.shadowBlur=Math.max(2,Math.min(gap*.6,a*.3));q.beginPath();q.rect(cxm-iw*4,cym-iw*4,iw*8,iw*8);const m=poly.length;q.moveTo(poly[0][0],poly[0][1]);for(let k=m-1;k>=0;k--)q.lineTo(poly[k][0],poly[k][1]);q.closePath();q.fillStyle="#000";q.fill("evenodd");
+  q.restore();
+  /* máscara com borda suave + desfoque leve na mesma nitidez da foto */
+  const fr=Math.max(.5,Math.min(1.2,a*.018+gap*.012));if(FIL){if(!G.mk)G.mk=document.createElement("canvas");const MK=G.mk;if(MK.width!==cw||MK.height!==ch){MK.width=cw;MK.height=ch}const mq=MK.getContext("2d");mq.setTransform(1,0,0,1,0,0);mq.filter="none";mq.clearRect(0,0,cw,ch);mq.setTransform(1,0,0,1,-x0,-y0);mq.filter=`blur(${fr}px)`;mq.fillStyle="#fff";path(mq);mq.fill();mq.filter="none";
+   q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation="destination-in";q.drawImage(MK,0,0);q.globalCompositeOperation="source-over";c.filter=`blur(${Math.min(.6,fr*.4)}px)`}
+  c.drawImage(OC,x0,y0);c.filter="none"}
  c.restore();return!0}
 
 window.ARK_LIPWARP=function(c,s,t,box,W,H,M){
@@ -14932,9 +14941,11 @@ window.ARK_LIPWARP=function(c,s,t,box,W,H,M){
   if(!L.__pro){L.__try=(L.__try||0)+1;if(L.__try>40){L.__pro=0;PRO.fb++;return OLD.apply(this,arguments)}if(L.__try%4!==1)return OLD.apply(this,arguments);
    const pts=detect(c,box,L)||detect(c,box,L,1);if(!pts)return OLD.apply(this,arguments);console.info("[ArkLab] sincronia labial PRO ativa nesta cena");L.__pro=buildMesh(pts);PRO.n++}
   const VZ=window.ARK_VISEME?ARK_VISEME(s,t,M):null;
-  const lv=window.ARK_LIPLEVEL?ARK_LIPLEVEL(s,t):0,on=Math.max(0,Math.min(1,VZ?VZ.open:Math.pow(Math.min(1,lv*1.15),.85))),tth=VZ?+VZ.teeth||0:0,prs=VZ?+VZ.press||0:0;
+  const lv=window.ARK_LIPLEVEL?ARK_LIPLEVEL(s,t):0;let on=Math.max(0,Math.min(1,VZ?VZ.open:Math.pow(Math.min(1,lv*1.15),.85))),tth=VZ?+VZ.teeth||0:0,prs=VZ?+VZ.press||0:0;
+  let rnd=Math.max(-1,Math.min(1,VZ?+VZ.round||0:(window.ARK_LIPROUND?ARK_LIPROUND(s,t):0)*.8));
+  /* suavização entre quadros: tira trancos de um quadro só sem atrasar a boca */
+  {const sm=L.__sm||(L.__sm={t:-9,v:[0,0,0,0]}),dt=t-sm.t,v=[on,tth,prs,rnd];if(dt>0&&dt<.12){const k=1-Math.exp(-dt/.03);for(let j=0;j<4;j++)sm.v[j]+=(v[j]-sm.v[j])*k}else sm.v=v.slice();sm.t=t;[on,tth,prs,rnd]=sm.v}
   if(on<.02&&prs<.05&&tth<.05)return;
-  const rnd=Math.max(-1,Math.min(1,VZ?+VZ.round||0:(window.ARK_LIPROUND?ARK_LIPROUND(s,t):0)*.8));
   if(draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd)){PRO.used++;return}
  }catch(e){console.warn("[ArkLab] lip PRO",e);L&&(L.__pro=0)}
  return OLD.apply(this,arguments)};
@@ -14956,7 +14967,7 @@ try{const wrapE=f=>{if(!f||f.__lp)return f;const w=async function(a){if(PRO.st==
    Render: shader GLSL na placa de vídeo — a câmera gira em volta do produto (paralaxe com oclusão), a luz de estúdio passa pela superfície
    (reflexo especular calculado com as normais tiradas da profundidade), sombra de contato nas dobras e fundo levemente desfocado (profundidade de campo).
    Se a profundidade não puder ser calculada no aparelho, a foto segue com o movimento de antes. */
-(function(){try{window.ARK_VERSION="v49.47";
+(function(){try{window.ARK_VERSION="v49.48";
 if(window.ARK_V3D)return;
 try{Object.assign(TR,{"Produto em 3D real":["Real 3D product","Producto en 3D real"],"🧊 Ligado: profundidade, luz e giro":["🧊 On: depth, light and orbit","🧊 Activado: profundidad, luz y giro"],"🚀 Máximo: giro 3D maior":["🚀 Maximum: bigger 3D orbit","🚀 Máximo: giro 3D mayor"],"Desligado":["Off","Desactivado"],"A IA calcula a profundidade de cada foto: a câmera gira em volta do produto, a luz de estúdio passa pela superfície e o fundo desfoca.":["The AI measures the depth of each photo: the camera orbits the product, studio light sweeps across the surface and the background blurs.","La IA calcula la profundidad de cada foto: la cámara gira alrededor del producto, la luz de estudio pasa por la superficie y el fondo se desenfoca."],"Calculando a profundidade 3D das fotos…":["Measuring the 3D depth of the photos…","Calculando la profundidad 3D de las fotos…"]})}catch(e){}
 
