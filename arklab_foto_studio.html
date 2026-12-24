@@ -14821,7 +14821,7 @@ function delaunay(P){const n=P.length/2;let mx=1/0,my=1/0,Mx=-1/0,My=-1/0;for(le
 const TMP=document.createElement("canvas");
 function detect(c,box,L,full){const W=c.canvas.width,H=c.canvas.height,bw=box[2]-box[0],bh=box[3]-box[1];if(!(bw>2&&bh>1))return null;
  const cx=(box[0]+box[2])/2,cy=(box[1]+box[3])/2,S=Math.max(bw*4.6,bh*9),x0=full?0:Math.max(0,cx-S/2),y0=full?0:Math.max(0,cy-S*.64),x1=full?W:Math.min(W,cx+S/2),y1=full?H:Math.min(H,cy+S*.42);if(x1-x0<16||y1-y0<16)return null;
- const k=Math.min(3,(full?1024:640)/Math.max(x1-x0,y1-y0));TMP.width=Math.round((x1-x0)*k);TMP.height=Math.round((y1-y0)*k);TMP.getContext("2d").drawImage(c.canvas,x0,y0,x1-x0,y1-y0,0,0,TMP.width,TMP.height);
+ const k=Math.min(4,(full?1024:768)/Math.max(x1-x0,y1-y0));TMP.width=Math.round((x1-x0)*k);TMP.height=Math.round((y1-y0)*k);TMP.getContext("2d").drawImage(c.canvas,x0,y0,x1-x0,y1-y0,0,0,TMP.width,TMP.height);
  const r=PRO.lm.detect(TMP);const F=r&&r.faceLandmarks||[];if(!F.length)return null;
  let best=null,bd=1/0;for(const f of F){if(!f||f.length<468)continue;const mx=x0+(f[13].x+f[14].x)/2*(x1-x0),my=y0+(f[13].y+f[14].y)/2*(y1-y0),dd=Math.hypot(mx-cx,(my-cy)*1.4);dd<bd&&(bd=dd,best=f)}
  if(!best||bd>(full?Math.max(bw*2.2,bh*5):Math.max(bw*.9,bh*2.5)))return null;
@@ -14866,7 +14866,7 @@ function draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd){
  const gap0=x=>{if(x<=gapX[0]||x>=gapX[gapX.length-1])return 0;for(let k=1;k<gapX.length;k++)if(x<=gapX[k]){const f=(x-gapX[k-1])/Math.max(1e-6,gapX[k]-gapX[k-1]);return gapV[k-1]+(gapV[k]-gapV[k-1])*f}return 0};
  const seam=x=>{if(x<=seamX[0])return seamY[0];for(let k=1;k<seamX.length;k++)if(x<=seamX[k]){const f=(x-seamX[k-1])/Math.max(1e-6,seamX[k]-seamX[k-1]);return seamY[k-1]+(seamY[k]-seamY[k-1])*f}return seamY[seamY.length-1]};
  /* abertura: até ~8% da altura do rosto na vogal mais aberta (proporção real da fala) */
- const R=Math.max(0,rnd),Wd=Math.max(0,-rnd);let Gp=Math.pow(on,.65)*.12*faceH*(1+.18*R);const fv=tth>.35&&on<.3;if(fv)Gp=Math.max(Gp,tth*.022*faceH);
+ const R=Math.max(0,rnd),Wd=Math.max(0,-rnd);let Gp=Math.pow(on,.65)*.12*faceH*(1+.15*R)*(1-.28*Wd);const fv=tth>.35&&on<.3;if(fv)Gp=Math.max(Gp,tth*.022*faceH);
  const J=Gp*.55,low=Gp*.80,up=Gp*.20,pr=prs*a*.05;
  const B=new Float32Array(A);
  for(let i=0;i<N;i++){if(i>=n){const ring=D.ring[i-n];if(ring>1.5)continue}
@@ -14877,7 +14877,7 @@ function draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd){
   const cl=prs*gap0(px)*.5;if(isLo){const s2=Math.max(0,py-sm),near=Math.exp(-Math.pow(s2/(1.7*loT),2)),fx=1-sst(jawW*.55,jawW*1.2,ax),cm=1-sst(chin*1.02,chin*1.55,py);dv=(low*lat-pr-cl)*near+J*fx*cm*(1-near)*(i>=n?.45:1)}
   else{const s2=Math.max(0,sm-py),near=Math.exp(-Math.pow(s2/(1.9*upT),2));dv=-(up*latU-pr*.5-cl)*near*(i>=n?.3:1)}
   /* cantos da boca: fecham no "o/u" e abrem no "i/é" */
-  const vb=Math.exp(-Math.pow(py/(1.6*(upT+loT)),2)),bump=sst(a*.15,a*.95,ax)*(1-sst(a*1.05,a*2.1,ax));dh=-Math.sign(px)*(R*.19*a-Wd*.07*a*on)*bump*vb;
+  const vb=Math.exp(-Math.pow(py/(1.6*(upT+loT)),2)),bump=sst(a*.15,a*.95,ax)*(1-sst(a*1.05,a*2.1,ax));dh=-Math.sign(px)*(R*.26*a-Wd*.1*a*(.4+.6*on))*bump*vb;
   B[2*i]=A[2*i]+ex*dh+nx*dv;B[2*i+1]=A[2*i+1]+ey*dh+ny*dv}
  /* recorte de trabalho (região da malha) */
  let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;for(let i=n;i<N;i++){x0=Math.min(x0,A[2*i]);y0=Math.min(y0,A[2*i+1]);x1=Math.max(x1,A[2*i]);y1=Math.max(y1,A[2*i+1])}
@@ -14939,9 +14939,11 @@ window.ARK_LIPWARP=function(c,s,t,box,W,H,M){
  const L=M||s.lips;if(PRO.st!==2||!L||L.__pro===0)return OLD.apply(this,arguments);
  try{
   if(!L.__pro){L.__try=(L.__try||0)+1;if(L.__try>40){L.__pro=0;PRO.fb++;return OLD.apply(this,arguments)}if(L.__try%4!==1)return OLD.apply(this,arguments);
-   const pts=detect(c,box,L)||detect(c,box,L,1);if(!pts)return OLD.apply(this,arguments);console.info("[ArkLab] sincronia labial PRO ativa nesta cena");L.__pro=buildMesh(pts);PRO.n++}
+   let pts=detect(c,box,L);const pf=detect(c,box,L,1);if(pts&&pf){/* duas medições (recorte ampliado e quadro inteiro): a média reduz o erro em rostos pequenos */let d=0;for(let i=0;i<pts.length;i++)d=Math.max(d,Math.abs(pts[i]-pf[i]));if(d<.35)for(let i=0;i<pts.length;i++)pts[i]=pts[i]*.65+pf[i]*.35}else pts=pts||pf;if(!pts)return OLD.apply(this,arguments);console.info("[ArkLab] sincronia labial PRO ativa nesta cena");L.__pro=buildMesh(pts);L.__pro.bw0=box[2]-box[0];PRO.n++}
   const VZ=window.ARK_VISEME?ARK_VISEME(s,t,M):null;
   const lv=window.ARK_LIPLEVEL?ARK_LIPLEVEL(s,t):0;let on=Math.max(0,Math.min(1,VZ?VZ.open:Math.pow(Math.min(1,lv*1.15),.85))),tth=VZ?+VZ.teeth||0:0,prs=VZ?+VZ.press||0:0;
+  /* rastreamento refinado: quando a câmera aproxima e o rosto fica maior no quadro, o rosto é medido de novo com mais detalhe (em pausa da fala, para não dar salto) */
+  {const bw=box[2]-box[0],P0=L.__pro;if(P0&&(L.__ref||0)<5&&bw>(P0.bw0||bw)*1.35){L.__rw=(L.__rw||0)+1;if(on<.12||L.__rw>45){L.__ref=(L.__ref||0)+1;L.__rw=0;const p2=detect(c,box,L);if(p2){const m2=buildMesh(p2);m2.bw0=bw;L.__pro=m2;console.info("[ArkLab] rastreamento do rosto refinado em",Math.round(bw)+"px")}else P0.bw0=bw}}}
   let rnd=Math.max(-1,Math.min(1,VZ?+VZ.round||0:(window.ARK_LIPROUND?ARK_LIPROUND(s,t):0)*.8));
   /* suavização entre quadros: tira trancos de um quadro só sem atrasar a boca */
   {const sm=L.__sm||(L.__sm={t:-9,v:[0,0,0,0]}),dt=t-sm.t,v=[on,tth,prs,rnd];if(dt>0&&dt<.12){const k=1-Math.exp(-dt/.03);for(let j=0;j<4;j++)sm.v[j]+=(v[j]-sm.v[j])*k}else sm.v=v.slice();sm.t=t;[on,tth,prs,rnd]=sm.v}
@@ -14967,7 +14969,7 @@ try{const wrapE=f=>{if(!f||f.__lp)return f;const w=async function(a){if(PRO.st==
    Render: shader GLSL na placa de vídeo — a câmera gira em volta do produto (paralaxe com oclusão), a luz de estúdio passa pela superfície
    (reflexo especular calculado com as normais tiradas da profundidade), sombra de contato nas dobras e fundo levemente desfocado (profundidade de campo).
    Se a profundidade não puder ser calculada no aparelho, a foto segue com o movimento de antes. */
-(function(){try{window.ARK_VERSION="v49.48";
+(function(){try{window.ARK_VERSION="v49.49";
 if(window.ARK_V3D)return;
 try{Object.assign(TR,{"Produto em 3D real":["Real 3D product","Producto en 3D real"],"🧊 Ligado: profundidade, luz e giro":["🧊 On: depth, light and orbit","🧊 Activado: profundidad, luz y giro"],"🚀 Máximo: giro 3D maior":["🚀 Maximum: bigger 3D orbit","🚀 Máximo: giro 3D mayor"],"Desligado":["Off","Desactivado"],"A IA calcula a profundidade de cada foto: a câmera gira em volta do produto, a luz de estúdio passa pela superfície e o fundo desfoca.":["The AI measures the depth of each photo: the camera orbits the product, studio light sweeps across the surface and the background blurs.","La IA calcula la profundidad de cada foto: la cámara gira alrededor del producto, la luz de estudio pasa por la superficie y el fondo se desenfoca."],"Calculando a profundidade 3D das fotos…":["Measuring the 3D depth of the photos…","Calculando la profundidad 3D de las fotos…"]})}catch(e){}
 
