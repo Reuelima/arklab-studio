@@ -14982,6 +14982,107 @@ try{const wrapE=f=>{if(!f||f.__lp)return f;const w=async function(a){if(PRO.st==
    if(TALK.test(tx)&&!EDIT.test(tx)&&!/LIP-SYNC READY/.test(tx)){const add=" LIP-SYNC READY: the person who speaks faces the camera with a soft, natural, friendly smile, the lips slightly parted showing the upper front teeth (natural, not oversized), the whole mouth clearly visible and unobstructed (no hand, microphone, product, hair or shadow over it), soft even light on the face, sharp focus on the eyes and mouth"+(FULL.test(tx)?".":", framed from the chest or waist up so the face is large in the frame (avoid distant full-body shots).");
     let k=-1;parts.forEach((p,j)=>{p&&typeof p.text==="string"&&(k=j)});if(k>=0){parts=parts.slice();parts[k]=Object.assign({},parts[k],{text:parts[k].text+add})}}}}catch(e){}return _g.apply(this,[parts].concat([].slice.call(arguments,1)))};genImage.__v4951=1;
 }catch(e){console.warn("[ArkLab] v49.51 falante",e)}})();
+
+/* v49.52 — SINCRONIA LABIAL NEURAL (beta)
+   IA EDTalk (Apache-2.0, a mesma do FaceFusion) rodando no próprio navegador (onnxruntime-web, placa de vídeo via WebGPU).
+   A rede gera a boca de verdade a partir da voz (dentes, língua e formato real da fala), quadro a quadro, numa área de 256×256 do rosto.
+   Acabamento (ideia do sd-wav2lip-uhq): só a parte de baixo do rosto recebe a boca gerada, com bordas suaves, cor igualada à foto
+   e a textura original (barba, pele) devolvida por cima — sem o borrado da rede. Sem placa de vídeo compatível, ou se o tempo
+   estimado passar do limite, o app usa a sincronia labial PRO automaticamente. */
+(function(){try{
+ const OLDW=window.ARK_LIPWARP;if(!OLDW||window.ARK_LIPNN)return;
+ const VER="1.31.1",ORT=`https://cdn.jsdelivr.net/npm/onnxruntime-web@${VER}/dist/`,MURL="https://huggingface.co/facefusion/models-3.3.0/resolve/main/edtalk_256.onnx";
+ const FPS=25,TPL=[[.37691676,.46864664],[.62285697,.46912813],[.50123859,.61331904],[.39308822,.72541100],[.61150205,.72490465]].map(p=>[p[0]*512,p[1]*512]);
+ const SPL=4.5,R0=[104,250,408,500],RW=R0[2]-R0[0],RH=R0[3]-R0[1],Q0=[52,125,204,250],QW=Q0[2]-Q0[0],QH=Q0[3]-Q0[1];
+ const NN={st:0,ep:"",sess:null,ort:null,err:null,used:0,scenes:0};window.ARK_LIPNN=NN;
+ const T=s=>{try{return I18N.t(s)}catch(e){return s}};
+ const mode=()=>window.ARK_LIPNN_MODE||(()=>{try{return localStorage.getItem("ark_lipnn")||"auto"}catch(e){return"auto"}})();
+ window.ARK_LIPNN_SET=v=>{try{localStorage.setItem("ark_lipnn",v)}catch(e){}};
+
+ /* ---------- áudio → espectrograma mel (igual ao FaceFusion: 16 kHz, 80 faixas, janela de 800, passo de 200) ---------- */
+ let FB=null,CS=null,SN=null,WIN=null;
+ function tables(){if(FB)return;const h2m=h=>2595*Math.log10(1+h/700),m2h=m=>700*(Math.pow(10,m/2595)-1),lo=h2m(55),hi=h2m(7600),ix=[];
+  for(let i=0;i<82;i++)ix.push(Math.floor(801*m2h(lo+(hi-lo)*i/81)/16000));
+  FB=[];for(let i=0;i<80;i++){const a=ix[i],b=ix[i+1],M=b-a,w=new Float32Array(Math.max(0,M));for(let k=0;k<M;k++){const n=k+1;w[k]=M%2?(n<=(M+1)/2?2*n/(M+1):2-2*n/(M+1)):(n<=M/2?(2*n-1)/M:2-(2*n-1)/M)}FB.push({a,w})}
+  WIN=new Float32Array(800);for(let k=0;k<800;k++)WIN[k]=.5-.5*Math.cos(2*Math.PI*k/800);
+  CS=new Float32Array(401*800);SN=new Float32Array(401*800);for(let f=0;f<401;f++)for(let k=0;k<800;k++){const a=2*Math.PI*f*k/800;CS[f*800+k]=Math.cos(a);SN[f*800+k]=Math.sin(a)}}
+ async function melOf(pcm,rate,cancel){tables();const n=Math.floor(pcm.length*16000/rate),x=new Float32Array(n),r=rate/16000;
+  for(let i=0;i<n;i++){const p=i*r,j=p|0,f=p-j;x[i]=(pcm[j]||0)*(1-f)+(pcm[j+1]||0)*f}
+  let mx=0;for(let i=0;i<n;i++)mx=Math.max(mx,Math.abs(x[i]));mx=mx||1;const y=new Float32Array(n);let pv=0;for(let i=0;i<n;i++){const v=x[i]/mx;y[i]=v-.97*pv;pv=v}
+  const nc=Math.floor(n/200)+1,S=new Float32Array(80*nc),seg=new Float32Array(800),mag=new Float32Array(401);
+  for(let c=0;c<nc;c++){const o=c*200-400;for(let k=0;k<800;k++){const j=o+k;seg[k]=(j>=0&&j<n?y[j]:0)*WIN[k]}
+   for(let f=0;f<401;f++){let re=0,im=0;const b=f*800;for(let k=0;k<800;k++){const v=seg[k];re+=v*CS[b+k];im-=v*SN[b+k]}mag[f]=Math.hypot(re,im)/400}
+   for(let m=0;m<80;m++){const{a,w}=FB[m];let s=0;for(let k=0;k<w.length;k++)s+=w[k]*(mag[a+k]||0);S[m*nc+c]=s}
+   if(c%400===399){await new Promise(r=>setTimeout(r,0));if(cancel&&cancel.on)return null}}
+  return{S,nc}}
+ function melFrame(M,fi){const out=new Float32Array(80*16),idx=Math.floor((fi+5)*3.2);for(let m=0;m<80;m++)for(let k=0;k<16;k++){const c=idx-16+k,v=c>=0&&c<M.nc?M.S[m*M.nc+c]:0;out[m*16+k]=Math.max(-4,Math.min(4,Math.log10(Math.max(1e-5,v))*1.6+3.2))}return out}
+
+ /* ---------- modelo ---------- */
+ async function getModel(st){let buf=null,cache=null;try{cache=await caches.open("ark-edtalk-v1");const r=await cache.match(MURL);if(r)buf=await r.arrayBuffer()}catch(e){cache=null}
+  if(buf)return buf;const r=await fetch(MURL);if(!r.ok)throw new Error("modelo "+r.status);const tot=+r.headers.get("content-length")||270681365,rd=r.body.getReader(),parts=[];let got=0,last=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;const p=Math.floor(got/tot*100);if(p!==last){last=p;st&&st(`🧠 ${T("Baixando a IA de sincronia neural (só na primeira vez)…")} ${p}%`)}}
+  const u=new Uint8Array(got);let o=0;for(const p of parts){u.set(p,o);o+=p.length}buf=u.buffer;
+  try{cache&&await cache.put(MURL,new Response(buf.slice(0),{headers:{"content-type":"application/octet-stream"}}))}catch(e){}return buf}
+ async function session(st){if(NN.sess)return NN.sess;if(NN.st===-1)return null;
+  try{const ort=NN.ort||(NN.ort=await import(ORT+"ort.webgpu.min.mjs"));ort.env.wasm.wasmPaths=ORT;const buf=await getModel(st);st&&st(`🧠 ${T("Preparando a IA de sincronia neural…")}`);
+   const eps=mode()==="wasm"?["wasm"]:navigator.gpu?["webgpu"]:["wasm"];NN.sess=await ort.InferenceSession.create(buf,{executionProviders:eps,graphOptimizationLevel:"all"});NN.ep=eps[0];NN.st=2;console.info("[ArkLab] sincronia neural pronta ("+NN.ep+")");return NN.sess}
+  catch(e){NN.st=-1;NN.err=String(e&&e.message||e);console.warn("[ArkLab] sincronia neural indisponível",e);return null}}
+ async function infer(mel,tgt,w){const ort=NN.ort,o=await NN.sess.run({source:new ort.Tensor("float32",mel,[1,1,80,16]),target:tgt,weight:new ort.Tensor("float32",new Float32Array([w]),[1])});return o.output||o[Object.keys(o)[0]]}
+
+ /* ---------- rosto da foto: 5 pontos (olhos, nariz, cantos da boca) e alinhamento no modelo 512 ---------- */
+ const ld=src=>new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>res(i);i.onerror=rej;i.src=src});
+ async function face5(im,L){const P=window.ARK_LIPPRO;if(!P)return null;if(P.st!==2){try{await P.load()}catch(e){}}if(!P.lm)return null;const iw=im.naturalWidth,ih=im.naturalHeight,mx=(L.x+L.w/2)*iw,my=(L.y+L.h/2)*ih;
+  const tryBox=(x0,y0,s0)=>{const S=Math.min(1024,Math.max(256,Math.round(s0))),c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,x0,y0,s0,s0,0,0,S,S);let r;try{r=P.lm.detect(c)}catch(e){return null}
+   const fs=(r&&r.faceLandmarks)||[];let best=null,bd=1e9;for(const f of fs){const px=x0+f[13].x*s0,py=y0+f[13].y*s0,d=Math.hypot(px-mx,py-my);d<bd&&(bd=d,best=f)}if(!best||bd>L.w*iw*1.5+8)return null;
+   const pt=i=>[x0+best[i].x*s0,y0+best[i].y*s0],av=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];return[av(pt(33),pt(133)),av(pt(362),pt(263)),pt(1),pt(61),pt(291)]};
+  const s1=Math.max(iw,ih);let p=tryBox((iw-s1)/2,(ih-s1)/2,s1);if(p)return p;const s2=Math.max(32,L.w*iw*5.5);return tryBox(mx-s2/2,my-s2*.62,s2)}
+ function simil(P,Q){let pmx=0,pmy=0,qmx=0,qmy=0;const n=P.length;P.forEach(p=>{pmx+=p[0];pmy+=p[1]});Q.forEach(q=>{qmx+=q[0];qmy+=q[1]});pmx/=n;pmy/=n;qmx/=n;qmy/=n;let a=0,b=0,d=0;
+  for(let i=0;i<n;i++){const px=P[i][0]-pmx,py=P[i][1]-pmy,qx=Q[i][0]-qmx,qy=Q[i][1]-qmy;a+=px*qx+py*qy;b+=px*qy-py*qx;d+=px*px+py*py}const c=a/d,s=b/d;return[c,s,-s,c,qmx-(c*pmx-s*pmy),qmy-(s*pmx+c*pmy)]}
+ const inv=m=>{const[a,b,c,d,e,f]=m,det=a*d-b*c;return[d/det,-b/det,-c/det,a/det,(c*f-d*e)/det,(b*e-a*f)/det]};
+ function gauss(src,w,h,ch,sg){const r=Math.ceil(sg*3),k=[];let ks=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/(2*sg*sg));k.push(v);ks+=v}for(let i=0;i<k.length;i++)k[i]/=ks;
+  const tmp=new Float32Array(src.length),out=new Float32Array(src.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<ch;c++){let s=0;for(let i=-r;i<=r;i++){const xx=x+i<0?0:x+i>=w?w-1:x+i;s+=src[(y*w+xx)*ch+c]*k[i+r]}tmp[(y*w+x)*ch+c]=s}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<ch;c++){let s=0;for(let i=-r;i<=r;i++){const yy=y+i<0?0:y+i>=h?h-1:y+i;s+=tmp[(yy*w+x)*ch+c]*k[i+r]}out[(y*w+x)*ch+c]=s}return out}
+
+ /* ---------- preparo de uma cena: gera todos os quadros da boca antes de gravar o vídeo ---------- */
+ async function prepScene(s,src,st,cancel,lab,clock){const im=await ld(src),L=s.lips,iw=im.naturalWidth,ih=im.naturalHeight;const p5=await face5(im,L);if(!p5){console.info("[ArkLab] sincronia neural: rosto não encontrado nesta cena");return null}
+  const M=simil(p5,TPL),cv=document.createElement("canvas");cv.width=cv.height=512;const g=cv.getContext("2d");g.imageSmoothingQuality="high";g.setTransform(...M);g.drawImage(im,0,0);g.setTransform(1,0,0,1,0,0);
+  const c2=document.createElement("canvas");c2.width=c2.height=256;const g2=c2.getContext("2d");g2.imageSmoothingQuality="high";g2.drawImage(cv,0,0,256,256);const d2=g2.getImageData(0,0,256,256).data,tg=new Float32Array(3*65536);
+  for(let i=0;i<65536;i++){tg[i]=d2[i*4]/255;tg[65536+i]=d2[i*4+1]/255;tg[131072+i]=d2[i*4+2]/255}const tgt=new NN.ort.Tensor("float32",tg,[1,3,256,256]);
+  const od=g.getImageData(R0[0],R0[1],RW,RH).data,O=new Float32Array(RW*RH*3);for(let i=0;i<RW*RH;i++){O[i*3]=od[i*4];O[i*3+1]=od[i*4+1];O[i*3+2]=od[i*4+2]}const Ob=gauss(O,RW,RH,3,SPL),det=new Float32Array(O.length);for(let i=0;i<O.length;i++)det[i]=O[i]-Ob[i];
+  const al=new Float32Array(RW*RH);for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const dx=(x+R0[0]-256)/102,dy=(y+R0[1]-376)/77,d=Math.sqrt(dx*dx+dy*dy),t=Math.max(0,Math.min(1,(d-.78)/.55));al[y*RW+x]=1-t*t*(3-2*t)}
+  /* parte interna (lábios e boca): só ali a imagem da rede substitui a textura; barba e pele em volta mantêm a textura da foto */const inr=new Float32Array(RW*RH);for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const dx=(x+R0[0]-256)/70,dy=(y+R0[1]-372)/46,d=Math.sqrt(dx*dx+dy*dy),t=Math.max(0,Math.min(1,(d-.7)/.5));inr[y*RW+x]=1-t*t*(3-2*t)}
+  const mel=await melOf(s.audio.pcm,s.audio.rate,cancel);if(!mel)return null;const n=Math.max(1,Math.floor(s.audio.pcm.length/s.audio.rate*FPS)+1),fr=new Array(n),w=window.ARK_LIPNN_W!=null?+window.ARK_LIPNN_W:.5;
+  for(let k=0;k<n;k++){if(cancel&&cancel.on)return null;const t0=performance.now(),y=(await infer(melFrame(mel,k),tgt,w)).data,u=new Uint8Array(QW*QH*3);
+   for(let yy=0;yy<QH;yy++)for(let xx=0;xx<QW;xx++){const si=(yy+Q0[1])*256+xx+Q0[0],di=(yy*QW+xx)*3;u[di]=Math.max(0,Math.min(255,y[si]*255+.5));u[di+1]=Math.max(0,Math.min(255,y[65536+si]*255+.5));u[di+2]=Math.max(0,Math.min(255,y[131072+si]*255+.5))}
+   fr[k]=u;clock.done++;clock.ms+=performance.now()-t0;
+   if(clock.done===6||clock.done%25===0){const pf=clock.ms/clock.done,left=(clock.total-clock.done)*pf/1000,bud=window.ARK_LIPNN_BUDGET!=null?+window.ARK_LIPNN_BUDGET:420;if(clock.done>=6&&left>bud&&mode()!=="force"){clock.abort=1;console.info("[ArkLab] sincronia neural: aparelho lento para esta duração ("+Math.round(pf)+" ms/quadro) — usando a sincronia PRO");return null}}
+   if(k%5===0){st&&st(`🧠 ${T("Sincronia labial neural")} · ${lab} · ${Math.round(clock.done/clock.total*100)}%`);await new Promise(r=>setTimeout(r,0))}}
+  return{n,fr,Mi:inv(M),iw,ih,O,Ob,det,al,inr,cv:null,E:new Float32Array(RW*RH*3)}}
+ NN.prep=async function(scs,srcs,st,cancel){const md=mode();if(md==="off")return;if(!navigator.gpu&&md!=="wasm"&&md!=="force"){console.info("[ArkLab] sincronia neural: sem WebGPU neste navegador — usando a sincronia PRO");return}
+  const C=scs.filter(s=>s&&s.lipOnly&&s.lips&&s.audio&&s.audio.pcm&&s.audio.rate&&!(s.mouths&&s.mouths.length>1)&&!(s.segs&&new Set(s.segs.map(x=>String(x&&x.who||"").toLowerCase().trim()).filter(Boolean)).size>1)&&srcs[s.img]&&!s.__nn);if(!C.length)return;
+  const maxF=window.ARK_LIPNN_MAXF||2250;let tot=0;const use=[];for(const s of C){const f=Math.floor(s.audio.pcm.length/s.audio.rate*FPS)+1;if(tot+f>maxF)break;tot+=f;use.push(s)}if(!use.length)return;
+  if(!await session(st))return;const clock={total:tot,done:0,ms:0,abort:0},memo=new Map();
+  for(let i=0;i<use.length;i++){const s=use[i];if(cancel&&cancel.on||clock.abort)break;try{const r=await prepScene(s,srcs[s.img],st,cancel,`${T("cena")} ${i+1}/${use.length}`,clock);if(r){s.__nn=r;NN.scenes++}}catch(e){console.warn("[ArkLab] sincronia neural (cena)",e)}}
+  if(clock.abort)use.forEach(s=>{delete s.__nn});else if(NN.scenes)console.info("[ArkLab] sincronia neural pronta em",NN.scenes,"cena(s)")};
+
+ /* ---------- desenho: mistura dois quadros vizinhos (25 → 60 qps), cor igualada, textura original devolvida ---------- */
+ function nnDraw(c,s,t,box,L){const n=s.__nn,tl=t-(s.aStart!=null?s.aStart:s.t0||0),fi=tl*FPS;if(fi<0||fi>n.n-1)return!1;const i0=Math.floor(fi),i1=Math.min(n.n-1,i0+1),f=fi-i0,A=n.fr[i0],B=n.fr[i1];if(!A||!B)return!1;
+  const fade=Math.min(1,tl/.12,(n.n-1-fi)/FPS/.12);const E=n.E;
+  for(let y=0;y<RH;y++){const sy=Math.min(QH-1.001,Math.max(0,(y+.5)/2-.5)),y0=sy|0,fy=sy-y0;for(let x=0;x<RW;x++){const sx=Math.min(QW-1.001,Math.max(0,(x+.5)/2-.5)),x0=sx|0,fx=sx-x0,o=(y*RW+x)*3;
+   for(let ch=0;ch<3;ch++){const a=(y0*QW+x0)*3+ch,b=a+3,cc=a+QW*3,d=cc+3,va=(A[a]*(1-fx)+A[b]*fx)*(1-fy)+(A[cc]*(1-fx)+A[d]*fx)*fy,vb=(B[a]*(1-fx)+B[b]*fx)*(1-fy)+(B[cc]*(1-fx)+B[d]*fx)*fy;E[o+ch]=va*(1-f)+vb*f}}}
+  const Eb=gauss(E,RW,RH,3,SPL),N=RW*RH,ch=new Float32Array(N);for(let i=0;i<N;i++)ch[i]=(Math.abs(Eb[i*3]-n.Ob[i*3])+Math.abs(Eb[i*3+1]-n.Ob[i*3+1])+Math.abs(Eb[i*3+2]-n.Ob[i*3+2]))/3>18?1:0;const m=gauss(ch,RW,RH,1,3);
+  /* cor: diferença média fora da boca (onde a rede só deveria repetir a foto) */let cr=0,cg=0,cb=0,cw=0;for(let i=0;i<N;i+=3){const w=n.al[i]*(m[i]<.1?1:0);if(w>0){cr+=(Eb[i*3]-n.Ob[i*3])*w;cg+=(Eb[i*3+1]-n.Ob[i*3+1])*w;cb+=(Eb[i*3+2]-n.Ob[i*3+2])*w;cw+=w}}cw=cw||1;const off=[cr/cw,cg/cw,cb/cw];
+  if(!n.cv){n.cv=document.createElement("canvas");n.cv.width=RW;n.cv.height=RH;n.id=n.cv.getContext("2d").createImageData(RW,RH)}const D=n.id.data;
+  for(let i=0;i<N;i++){const mm=Math.min(1,m[i]*1.5)*n.inr[i];for(let k=0;k<3;k++){const j=i*3+k,v=Eb[j]-off[k]+n.det[j]*(1-mm)+(E[j]-Eb[j])*mm*1.5;D[i*4+k]=v<0?0:v>255?255:v}D[i*4+3]=Math.round(n.al[i]*fade*255)}
+  n.cv.getContext("2d").putImageData(n.id,0,0);
+  const cl=v=>Math.max(0,Math.min(1,v)),lx=cl(L.x),ly=cl(L.y),lw=cl(L.x+L.w)-lx,lh=cl(L.y+L.h)-ly;if(lw<=0||lh<=0)return!1;const sx=(box[2]-box[0])/(lw*n.iw),sy=(box[3]-box[1])/(lh*n.ih),tx=box[0]-lx*n.iw*sx,ty=box[1]-ly*n.ih*sy;
+  const[a,b,cc,d,e,ff]=n.Mi;c.save();c.globalAlpha=1;c.filter="none";c.globalCompositeOperation="source-over";c.imageSmoothingEnabled=!0;c.imageSmoothingQuality="high";c.setTransform(sx*a,sy*b,sx*cc,sy*d,sx*e+tx,sy*ff+ty);c.drawImage(n.cv,R0[0],R0[1]);c.restore();NN.used++;return!0}
+ window.ARK_LIPWARP=function(c,s,t,box,W,H,M){try{if(s&&s.__nn&&box&&(!M||M===s.lips||M.prim)&&nnDraw(c,s,t,box,M||s.lips))return}catch(e){console.warn("[ArkLab] sincronia neural (quadro)",e);s&&(s.__nn=null)}return OLDW.apply(this,arguments)};
+ /* depois de preparar as bocas (personagem vivo), gera a boca neural de cada cena com fala */
+ const LV=window.ARK_LIVE;if(LV){window.ARK_LIVE=async function(scs,srcs,g,st,cancel){const r=await LV.apply(this,arguments);try{if(!(cancel&&cancel.on))await NN.prep(scs,srcs,st,cancel)}catch(e){console.warn("[ArkLab] sincronia neural",e)}return r}}
+ try{Object.assign(TR,{"Baixando a IA de sincronia neural (só na primeira vez)…":["Downloading the neural lip-sync AI (first time only)…","Descargando la IA de sincronización neural (solo la primera vez)…"],"Preparando a IA de sincronia neural…":["Preparing the neural lip-sync AI…","Preparando la IA de sincronización neural…"],"Sincronia labial neural":["Neural lip sync","Sincronización labial neural"]})}catch(e){}
+}catch(e){console.warn("[ArkLab] v49.52 sincronia neural",e)}})();
 </script>
 <script id="v4946-vitrine3d">
 /* v49.46 — VITRINE: PRODUTO EM 3D REAL
@@ -14989,7 +15090,7 @@ try{const wrapE=f=>{if(!f||f.__lp)return f;const w=async function(a){if(PRO.st==
    Render: shader GLSL na placa de vídeo — a câmera gira em volta do produto (paralaxe com oclusão), a luz de estúdio passa pela superfície
    (reflexo especular calculado com as normais tiradas da profundidade), sombra de contato nas dobras e fundo levemente desfocado (profundidade de campo).
    Se a profundidade não puder ser calculada no aparelho, a foto segue com o movimento de antes. */
-(function(){try{window.ARK_VERSION="v49.51";
+(function(){try{window.ARK_VERSION="v49.52";
 if(window.ARK_V3D)return;
 try{Object.assign(TR,{"Produto em 3D real":["Real 3D product","Producto en 3D real"],"🧊 Ligado: profundidade, luz e giro":["🧊 On: depth, light and orbit","🧊 Activado: profundidad, luz y giro"],"🚀 Máximo: giro 3D maior":["🚀 Maximum: bigger 3D orbit","🚀 Máximo: giro 3D mayor"],"Desligado":["Off","Desactivado"],"A IA calcula a profundidade de cada foto: a câmera gira em volta do produto, a luz de estúdio passa pela superfície e o fundo desfoca.":["The AI measures the depth of each photo: the camera orbits the product, studio light sweeps across the surface and the background blurs.","La IA calcula la profundidad de cada foto: la cámara gira alrededor del producto, la luz de estudio pasa por la superficie y el fondo se desenfoca."],"Calculando a profundidade 3D das fotos…":["Measuring the 3D depth of the photos…","Calculando la profundidad 3D de las fotos…"]})}catch(e){}
 
