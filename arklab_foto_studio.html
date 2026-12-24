@@ -8533,7 +8533,7 @@ const LIVE=[["","Desligado"],["auto","✨ Automático (IA escolhe por cena)"],["
 const FIN=[["auto","Automático"],["","Padrão"],["doc","🎞️ Documentário de cinema"],["arch","📼 Arquivo histórico"],["viral","⚡ Viral (flash e brilho)"]];
 const opt=(L,v)=>L.map(([k,l])=>`<option value="${k}" ${k===v?"selected":""}>${E(T(l))}</option>`).join("");
 window.ARK_LIVEUI=pf=>`<div><label class="arkv-l"><span>🧍 ${E(T("Personagem vivo (IA)"))}</span></label><select id="v5-live" title="${E(T("A IA dá vida ao personagem: respiração, cabeça que se move, piscar, sorriso, gestos, fala com a boca sincronizada, passos e pulos — tudo suave e natural."))}">${opt(LIVE,pf&&pf.live!=null?pf.live:"auto")}</select></div><div><label class="arkv-l"><span>🎞️ ${E(T("Acabamento"))}</span></label><select id="v5-fin">${opt(FIN,(pf&&pf.fin)||"auto")}</select></div>${window.ARK_SCFXUI?ARK_SCFXUI():""}`;
-const VAR={door:["with the DOOR now wide open (swung open on its hinges), revealing what is behind it, light spilling through the doorway; the camera, room, walls and everything else identical"],talk:["with the eyes gently CLOSED in a natural blink (eyelids fully down), mouth closed, everything else identical"],
+const VAR={door:["with the DOOR now wide open (swung open on its hinges), revealing what is behind it, light spilling through the doorway; the camera, room, walls and everything else identical"],talk:["with the eyes gently CLOSED in a natural blink (eyelids fully down), the mouth exactly as it is, everything else identical"],
  blink:["with the eyes gently CLOSED in a natural blink (eyelids fully down), everything else identical"],
  gesture:["making a natural, expressive hand gesture while talking: one hand raised at chest height with the palm open toward the camera","gesturing with the other hand to the side, slight head tilt, mouth slightly open as if speaking"],
  walk:["walking toward the camera, mid-stride with the LEFT foot forward and arms swinging naturally","walking toward the camera, mid-stride with the RIGHT foot forward and arms swinging naturally"],
@@ -8613,7 +8613,7 @@ async function lipLine(src,b){try{const im=await load(await toDataURL(src)),W=im
  for(let y=Math.floor(h*.28);y<=Math.ceil(h*.72)&&y<h;y++){let s=0;for(let x=0;x<w;x++){const i=(y*w+x)*4;s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11}s/=w;if(s<best){best=s;by=(y+.5)/h}}return by}catch(e){return .5}}
 /* v49.3: FOTO PRONTA PARA LIP SYNC — a IA recria só a boca em repouso (lábios fechados, relaxados, contorno nítido, linha entre os lábios visível, sem dentes e sem sorriso aberto), e o software cola SÓ a região da boca alinhada sobre a foto original: rosto, identidade, textos e fundo ficam intactos */
 async function lipReady(src,mouths){const du=await toDataURL(src),bi=await load(du),W=bi.naturalWidth,H=bi.naturalHeight;let alt;
- try{alt=await genImage([{inlineData:{mimeType:du.slice(5,du.indexOf(";")),data:du.split(",")[1]}},{text:`Edit this exact image to prepare it for professional lip-sync animation. Change ONLY the ${mouths.length>1?"mouths of the people":"mouth of the main person"}: a relaxed, naturally CLOSED neutral mouth, the lips lightly touching, no teeth showing, no open mouth and no wide smile, corners relaxed. Both the upper and the lower lip fully visible, with natural lip color, a clean defined contour and a thin dark line between the lips. If a mustache or beard touches the upper lip, keep the mustache and beard exactly, only let the edge of the upper lip show clearly beneath it. Keep EVERYTHING else identical pixel by pixel: same framing, crop, head position and angle, face shape, identity, skin, eyes, glasses, hair, beard, clothes, lighting, background and any texts. No new text, no borders, no watermark.`}],ratioOf(W,H))}catch(e){return null}
+ try{alt=await genImage([{inlineData:{mimeType:du.slice(5,du.indexOf(";")),data:du.split(",")[1]}},{text:`Edit this exact image to prepare it for professional lip-sync animation. Change ONLY the ${mouths.length>1?"mouths of the people":"mouth of the main person"}: a soft, natural, friendly smile with the lips slightly parted, showing the upper front teeth (natural white, natural size), the lower lip relaxed, no wide open mouth and no exaggerated grin. Both the upper and the lower lip fully visible, with natural lip color and a clean defined contour. If a mustache or beard touches the upper lip, keep the mustache and beard exactly, only let the edge of the upper lip show clearly beneath it. Keep EVERYTHING else identical pixel by pixel: same framing, crop, head position and angle, face shape, identity, skin, eyes, glasses, hair, beard, clothes, lighting, background and any texts. No new text, no borders, no watermark.`}],ratioOf(W,H))}catch(e){return null}
  if(!alt)return null;const ai=await load(await fitTo(alt,W,H)),sc=Math.min(1,640/Math.max(W,H)),w=Math.round(W*sc),h=Math.round(H*sc);
  const gray=im=>{const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let k=0;k<w*h;k++)g[k]=d[k*4]*.3+d[k*4+1]*.59+d[k*4+2]*.11;return g};
  const G0=gray(bi),G1=gray(ai),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(bi,0,0,W,H);let used=0;
@@ -14867,16 +14867,16 @@ function draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd){
  const gap0=x=>{if(x<=gapX[0]||x>=gapX[gapX.length-1])return 0;for(let k=1;k<gapX.length;k++)if(x<=gapX[k]){const f=(x-gapX[k-1])/Math.max(1e-6,gapX[k]-gapX[k-1]);return gapV[k-1]+(gapV[k]-gapV[k-1])*f}return 0};
  const seam=x=>{if(x<=seamX[0])return seamY[0];for(let k=1;k<seamX.length;k++)if(x<=seamX[k]){const f=(x-seamX[k-1])/Math.max(1e-6,seamX[k]-seamX[k-1]);return seamY[k-1]+(seamY[k]-seamY[k-1])*f}return seamY[seamY.length-1]};
  /* abertura: até ~8% da altura do rosto na vogal mais aberta (proporção real da fala) */
- const R=Math.max(0,rnd),Wd=Math.max(0,-rnd);let Gp=Math.pow(on,.8)*.125*faceH*(1+.15*R)*(1-.28*Wd);const fv=tth>.35&&on<.3;if(fv)Gp=Math.max(Gp,tth*.022*faceH);
- const J=Gp*.55,low=Gp*.80,up=Gp*.20,pr=prs*a*.05;
+ const R=Math.max(0,rnd),Wd=Math.max(0,-rnd);let Gp=Math.pow(on,.8)*.115*faceH*(1+.12*R)*(1-.28*Wd);Gp=Math.min(Gp,a*.8);const fv=tth>.35&&on<.3;if(fv)Gp=Math.max(Gp,tth*.022*faceH);
+ const J=Gp*.36,low=Gp*.82,up=Gp*.18,pr=prs*a*.05;
  const B=new Float32Array(A);
  for(let i=0;i<N;i++){if(i>=n){const ring=D.ring[i-n];if(ring>1.5)continue}
   const[px,py]=i<n?loc(i):(()=>{const dx=A[2*i]-mx,dy=A[2*i+1]-my;return[dx*ex+dy*ey,dx*nx+dy*ny]})();
   const ax=Math.abs(px),lat=Math.pow(Math.max(0,1-Math.pow(ax/(a*1.02),2)),.75),latU=Math.pow(Math.max(0,1-Math.pow(ax/(a*1.08),2)),.9);
   const sm=seam(Math.max(seamX[0],Math.min(seamX[seamX.length-1],px)));let dv=0,dh=0;
   const isLo=SLO.has(i)||!SUP.has(i)&&py>sm+.15;
-  const cl=prs*gap0(px)*.5;if(isLo){const s2=Math.max(0,py-sm),near=Math.exp(-Math.pow(s2/(1.7*loT),2)),fx=1-sst(jawW*.55,jawW*1.2,ax),cm=1-sst(chin*1.02,chin*1.55,py);dv=(low*lat-pr-cl)*near+J*fx*cm*(1-near)*(i>=n?.45:1)}
-  else{const s2=Math.max(0,sm-py),near=Math.exp(-Math.pow(s2/(1.9*upT),2));dv=-(up*latU-pr*.5-cl)*near*(i>=n?.3:1)}
+  const cl=prs*gap0(px)*.5;if(isLo){const s2=Math.max(0,py-sm),near=Math.exp(-Math.pow(s2/(1.7*loT),2)),fx=1-sst(jawW*.55,jawW*1.2,ax),cm=1-sst(chin*1.02,chin*1.55,py);dv=(low*lat-pr-cl)*near+J*fx*cm*(1-near)*(i>=n?.2:1)}
+  else{const s2=Math.max(0,sm-py),near=Math.exp(-Math.pow(s2/(1.9*upT),2));dv=-(up*latU-pr*.5-cl)*near*(i>=n?.18:1)}
   /* cantos da boca: fecham no "o/u" e abrem no "i/é" */
   const vb=Math.exp(-Math.pow(py/(1.6*(upT+loT)),2)),bump=sst(a*.15,a*.95,ax)*(1-sst(a*1.05,a*2.1,ax));dh=-Math.sign(px)*(R*.26*a-Wd*.1*a*(.4+.6*on))*bump*vb;
   B[2*i]=A[2*i]+ex*dh+nx*dv;B[2*i+1]=A[2*i+1]+ey*dh+ny*dv}
@@ -14925,13 +14925,16 @@ function draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd){
   /* boca já aberta na foto (sorriso com dentes): os dentes de cima ficam presos à arcada de cima, a mandíbula desce e abre o espaço escuro embaixo */
   if(realT&&g0max>.9){const sx=-nx*up*.9,sy=-ny*up*.9,op=UP_IN.map(i=>[A[2*i]+sx,A[2*i+1]+sy]).concat(LO_IN.slice(1,-1).map(i=>[A[2*i]+sx,A[2*i+1]+sy-ny*Math.min(g0max*.08,1.2)]));q.save();q.beginPath();op.forEach((p,k)=>k?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();q.clip();q.drawImage(SRC,x0+sx,y0+sy);
    const o14=[A[2*14]+sx,A[2*14+1]+sy],fd=q.createLinearGradient(o14[0],o14[1]-ny*g0max*.55,o14[0],o14[1]);fd.addColorStop(0,"rgba(15,5,6,0)");fd.addColorStop(1,`rgba(15,5,6,${.45*sst(.05,.4,on)})`);q.fillStyle=fd;q.fillRect(cxm-iw*2,cym-iw*2,iw*4,iw*4);q.restore()}
+  /* v49.51: borda interna suave — faixa com a cor do lábio que se dissolve no escuro da boca (sem contorno recortado) */
+  {const bw=Math.max(.8,Math.min(gap*.2,a*.08)),ba=realT?sst(.03,.3,on):1;q.save();q.globalAlpha=ba;FIL&&(q.filter=`blur(${Math.max(.6,bw*.45).toFixed(2)}px)`);q.lineJoin="round";q.strokeStyle=`rgba(${lp[0]*.78|0},${lp[1]*.62|0},${lp[2]*.62|0},.6)`;q.lineWidth=bw*2;path();q.stroke();q.restore()}
   /* sombra dos lábios por dentro da boca */
-  q.shadowColor="rgba(0,0,0,.45)";q.shadowBlur=Math.max(2,Math.min(gap*.6,a*.3));q.beginPath();q.rect(cxm-iw*4,cym-iw*4,iw*8,iw*8);const m=poly.length;q.moveTo(poly[0][0],poly[0][1]);for(let k=m-1;k>=0;k--)q.lineTo(poly[k][0],poly[k][1]);q.closePath();q.fillStyle="#000";q.fill("evenodd");
+  q.shadowColor=`rgba(0,0,0,${realT?(.45*sst(.03,.3,on)).toFixed(3):.45})`;q.shadowBlur=Math.max(2,Math.min(gap*.6,a*.3));q.beginPath();q.rect(cxm-iw*4,cym-iw*4,iw*8,iw*8);const m=poly.length;q.moveTo(poly[0][0],poly[0][1]);for(let k=m-1;k>=0;k--)q.lineTo(poly[k][0],poly[k][1]);q.closePath();q.fillStyle="#000";q.fill("evenodd");
   q.restore();
   /* máscara com borda suave + desfoque leve na mesma nitidez da foto */
-  const fr=Math.max(.45,Math.min(.8,a*.012+gap*.008));if(FIL){if(!G.mk)G.mk=document.createElement("canvas");const MK=G.mk;if(MK.width!==cw||MK.height!==ch){MK.width=cw;MK.height=ch}const mq=MK.getContext("2d");mq.setTransform(1,0,0,1,0,0);mq.filter="none";mq.clearRect(0,0,cw,ch);mq.setTransform(1,0,0,1,-x0,-y0);mq.filter=`blur(${fr}px)`;mq.fillStyle="#fff";path(mq);mq.fill();mq.filter="none";
+  const fr=Math.max(.7,Math.min(1.5,a*.022+gap*.014));if(FIL){if(!G.mk)G.mk=document.createElement("canvas");const MK=G.mk;if(MK.width!==cw||MK.height!==ch){MK.width=cw;MK.height=ch}const mq=MK.getContext("2d");mq.setTransform(1,0,0,1,0,0);mq.filter="none";mq.clearRect(0,0,cw,ch);mq.setTransform(1,0,0,1,-x0,-y0);mq.filter=`blur(${fr}px)`;mq.fillStyle="#fff";path(mq);mq.fill();mq.filter="none";
    q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation="destination-in";q.drawImage(MK,0,0);q.globalCompositeOperation="source-over";}
-  c.drawImage(OC,x0,y0);c.filter="none"}
+  /* v49.51: foto com dentes em repouso: a foto original já está certa, a camada entra aos poucos conforme a boca abre */
+  c.globalAlpha=realT?Math.max(sst(.02,.22,on),Math.min(1,prs*2)):1;c.drawImage(OC,x0,y0);c.globalAlpha=1;c.filter="none"}
  c.restore();return!0}
 
 window.ARK_LIPWARP=function(c,s,t,box,W,H,M){
@@ -14949,7 +14952,7 @@ window.ARK_LIPWARP=function(c,s,t,box,W,H,M){
   if(VZ&&window.ARK_LIPLEVEL&&on>.02){/* palavra a palavra: compara a voz deste instante com a média ao redor (±80 ms, contra o pico em ±250 ms) — a boca acompanha cada palavra sem bater a cada sílaba */let mx=1e-4,sm=0,n=0;for(let d=-.25;d<=.2501;d+=.05){const v=+ARK_LIPLEVEL(s,t+d)||0;v>mx&&(mx=v);if(Math.abs(d)<=.081){const w=1.2-Math.abs(d)/.1;sm+=v*w;n+=w}}const lv0=sm/n,rel=Math.min(1,lv0/mx),gate=Math.min(1,mx*4);on*=1-gate*(1-(.3+.7*Math.pow(rel,1.1)));L.__syl=rel}
   let rnd=Math.max(-1,Math.min(1,VZ?+VZ.round||0:(window.ARK_LIPROUND?ARK_LIPROUND(s,t):0)*.8));
   /* suavização entre quadros: tira trancos de um quadro só sem atrasar a boca */
-  {const sm=L.__sm||(L.__sm={t:-9,v:[0,0,0,0]}),dt=t-sm.t,v=[on,tth,prs,rnd];if(dt>0&&dt<.12){for(let j=0;j<4;j++){/* abre um pouco mais rápido do que fecha, como a fala real */const tau=j===2?.025:v[j]>sm.v[j]?.04:.06,k=1-Math.exp(-dt/tau);sm.v[j]+=(v[j]-sm.v[j])*k}}else sm.v=v.slice();sm.t=t;[on,tth,prs,rnd]=sm.v}
+  {const sm=L.__sm||(L.__sm={t:-9,v:[0,0,0,0]}),dt=t-sm.t,v=[on,tth,prs,rnd];if(dt>0&&dt<.12){for(let j=0;j<4;j++){/* abre um pouco mais rápido do que fecha, como a fala real */const tau=j===2?.03:v[j]>sm.v[j]?.052:.075,k=1-Math.exp(-dt/tau);sm.v[j]+=(v[j]-sm.v[j])*k}}else sm.v=v.slice();sm.t=t;[on,tth,prs,rnd]=sm.v}
   if(on<.02&&prs<.05&&tth<.05){if(!(window.ARK_LIPSHARP!=null?+window.ARK_LIPSHARP:.55))return;on=0;tth=0;prs=0}
   if(draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd)){PRO.used++;return}
  }catch(e){console.warn("[ArkLab] lip PRO",e);L&&(L.__pro=0)}
@@ -14962,11 +14965,23 @@ try{if(typeof genText==="function"&&!genText.__lp){const g0=genText;const g1=fun
 try{const L0=window.ARK_LIVE;if(L0&&!L0.__lp){const w=async function(scs,srcs,g,st){const r=await L0.apply(this,arguments);try{if(window.__ARKLIP&&__ARKLIP.lip>0&&PRO.st!==2&&PRO.st!==-1){const m="Carregando a sincronia labial PRO (rastreamento do rosto)…";typeof st==="function"&&st(typeof T==="function"?T(m):m);PRO.load();await PRO.wait(9e4)}}catch(e){}return r};w.__lp=1;window.ARK_LIVE=w}}catch(e){}
 try{Object.assign(TR,{"Carregando a sincronia labial PRO (rastreamento do rosto)…":["Loading PRO lip sync (face tracking)…","Cargando la sincronización labial PRO (seguimiento del rostro)…"]})}catch(e){}
 /* câmera nas cenas com sincronia: limita a ampliação a 2x a resolução da foto — aproximar mais do que isso só borra o rosto */
-window.ARK_LIPZCAP=function(m,im,W,H,fill){try{const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!m||!(m.z>1))return;const base=fill?Math.max(W/iw,H/ih):Math.min(W/iw,H/ih),cap=Math.max(1,(window.ARK_LIPZMAX||2)/base);if(m.z>cap){const k=(cap-1)/Math.max(1e-6,m.z-1);m.x*=k;m.y*=k;m.z=cap}}catch(e){}};
+window.ARK_LIPZCAP=function(m,im,W,H,fill){try{const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!m)return;{const d=window.ARK_LIPCAMAMP!=null?+window.ARK_LIPCAMAMP:.3;m.z=1+((m.z||1)-1)*d;m.x=(m.x||0)*d;m.y=(m.y||0)*d;m.r=0}if(!(m.z>1))return;const base=fill?Math.max(W/iw,H/ih):Math.min(W/iw,H/ih),cap=Math.max(1,(window.ARK_LIPZMAX||2)/base);if(m.z>cap){const k=(cap-1)/Math.max(1e-6,m.z-1);m.x*=k;m.y*=k;m.z=cap}}catch(e){}};
 try{let _al=window.__ARKLIP;Object.defineProperty(window,"__ARKLIP",{configurable:!0,get(){return _al},set(v){_al=v;try{v&&v.lip>0&&PRO.st===0&&PRO.load()}catch(e){}}})}catch(e){}
 try{const wrapE=f=>{if(!f||f.__lp)return f;const w=async function(a){if(PRO.st===0&&window.__ARKLIP&&__ARKLIP.lip>0)PRO.load();if(PRO.st===1)await PRO.wait(6e4);return f.apply(this,arguments)};w.__lp=1;return w};
  if(typeof encodeOffline==="function")window.encodeOffline=wrapE(encodeOffline);if(window.ARK_ENCODE)window.ARK_ENCODE=wrapE(window.ARK_ENCODE)}catch(e){}
 }catch(e){console.warn("[ArkLab] v49.45 lip PRO",e)}})();
+
+/* v49.51: PERSONAGEM FALANTE JÁ PENSADO PARA A SINCRONIA LABIAL — quando a imagem pedida é de alguém falando para a câmera
+   (apresentador, avatar, UGC, depoimento, influenciador, narrador), a IA cria o rosto de frente, com sorriso natural mostrando
+   os dentes de cima, boca livre (sem mão, microfone ou produto na frente), luz suave no rosto e enquadramento que deixa o rosto
+   grande e nítido. Fotos enviadas pelo usuário e edições ("Edit this exact image") mantêm o enquadramento original. */
+(function(){try{if(typeof genImage!=="function"||genImage.__v4951)return;
+ const TALK=/talking to the camera|talks? to the camera|speaking to the camera|speaks to the camera|talking[- ]head|presenter|spokes(?:person|woman|man)|UGC creator|influencer|narrator on screen|lip[- ]?sync|is talking|while talking|addressing the camera/i;
+ const EDIT=/Edit this exact image|pixel by pixel|identical pixel|Keep EVERYTHING else identical/i,FULL=/full[- ]body|walking|mid-stride|jump|running|dancing|wide shot|establishing shot/i;
+ const _g=genImage;genImage=async function(parts){try{if(window.ARK_TALKREADY_OFF!==!0&&Array.isArray(parts)){const tx=parts.map(p=>p&&typeof p.text==="string"?p.text:"").join(" ");
+   if(TALK.test(tx)&&!EDIT.test(tx)&&!/LIP-SYNC READY/.test(tx)){const add=" LIP-SYNC READY: the person who speaks faces the camera with a soft, natural, friendly smile, the lips slightly parted showing the upper front teeth (natural, not oversized), the whole mouth clearly visible and unobstructed (no hand, microphone, product, hair or shadow over it), soft even light on the face, sharp focus on the eyes and mouth"+(FULL.test(tx)?".":", framed from the chest or waist up so the face is large in the frame (avoid distant full-body shots).");
+    let k=-1;parts.forEach((p,j)=>{p&&typeof p.text==="string"&&(k=j)});if(k>=0){parts=parts.slice();parts[k]=Object.assign({},parts[k],{text:parts[k].text+add})}}}}catch(e){}return _g.apply(this,[parts].concat([].slice.call(arguments,1)))};genImage.__v4951=1;
+}catch(e){console.warn("[ArkLab] v49.51 falante",e)}})();
 </script>
 <script id="v4946-vitrine3d">
 /* v49.46 — VITRINE: PRODUTO EM 3D REAL
@@ -14974,7 +14989,7 @@ try{const wrapE=f=>{if(!f||f.__lp)return f;const w=async function(a){if(PRO.st==
    Render: shader GLSL na placa de vídeo — a câmera gira em volta do produto (paralaxe com oclusão), a luz de estúdio passa pela superfície
    (reflexo especular calculado com as normais tiradas da profundidade), sombra de contato nas dobras e fundo levemente desfocado (profundidade de campo).
    Se a profundidade não puder ser calculada no aparelho, a foto segue com o movimento de antes. */
-(function(){try{window.ARK_VERSION="v49.50";
+(function(){try{window.ARK_VERSION="v49.51";
 if(window.ARK_V3D)return;
 try{Object.assign(TR,{"Produto em 3D real":["Real 3D product","Producto en 3D real"],"🧊 Ligado: profundidade, luz e giro":["🧊 On: depth, light and orbit","🧊 Activado: profundidad, luz y giro"],"🚀 Máximo: giro 3D maior":["🚀 Maximum: bigger 3D orbit","🚀 Máximo: giro 3D mayor"],"Desligado":["Off","Desactivado"],"A IA calcula a profundidade de cada foto: a câmera gira em volta do produto, a luz de estúdio passa pela superfície e o fundo desfoca.":["The AI measures the depth of each photo: the camera orbits the product, studio light sweeps across the surface and the background blurs.","La IA calcula la profundidad de cada foto: la cámara gira alrededor del producto, la luz de estudio pasa por la superficie y el fondo se desenfoca."],"Calculando a profundidade 3D das fotos…":["Measuring the 3D depth of the photos…","Calculando la profundidad 3D de las fotos…"]})}catch(e){}
 
