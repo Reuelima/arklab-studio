@@ -3112,7 +3112,57 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  if(b.dataset.brx==="web"){const q=String(s.search||s.alt||B.topic||"").trim();window.open("https://www.pexels.com/search/videos/"+encodeURIComponent(q)+"/"+(B.orient==="portrait"?"?orientation=portrait":B.orient==="square"?"?orientation=square":"?orientation=landscape"),"_blank","noopener");toast(T("Baixe o vídeo que gostar e envie nesta cena pelo botão 📁."));return}
  if(b.dataset.brx==="up"){const f=document.createElement("input");f.type="file";f.accept="video/*,image/*";f.onchange=()=>{const fl=f.files[0];if(!fl)return;const u=URL.createObjectURL(fl);if(/^video/.test(fl.type)){VIDSET.add(u);s.kind="vid";s.cred={by:T("Clipe enviado"),page:"#"};s.talk=s.talkable?1:0;B.help=null}else{s.kind="img";s.cred=null}s.u=u;s.alts=null;brSync();brGrid()};f.click();return}
  try{const k=b.dataset.brx;if(k==="cp"){const ta=document.getElementById("br-talkp");try{await navigator.clipboard.writeText(ta.value)}catch(x){ta.select();document.execCommand("copy")}toast(T("Prompt copiado!"));return}if(k==="hx"){B.help=null;brGrid();return}if(k==="talk"){await brTalk(B,s)}else if(k==="re"){s.reg=1;await brScene(B,s,s.kind==="vid"&&!s.talkable?"vid":"img")}else await brScene(B,s,s.kind==="vid"?"img":"vid")}catch(err){toast(err.message||"Erro")}brSync();brGrid()},!0);
-{const _g7=generate;generate=async function(){if(state&&state.f&&state.f.custom==="oneimg")return oneImgRun();if(state&&state.f&&state.f.custom==="broll")return brollRun();return _g7.apply(this,arguments)}}
+/* v49.53: AVATAR FALANTE PRO — o avatar já nasce pensado para a sincronia labial (de frente, sorriso natural mostrando os dentes de cima,
+   lábios bem visíveis, boca livre, luz suave e rosto grande no quadro). O mesmo avatar aparece em cenários diferentes, cena após cena,
+   e o vídeo sai em sequência com a fala, a boca sincronizada, música e legenda. */
+function avSplit(t){const W=String(t||"").replace(/\s+/g," ").trim();if(!W)return[];const S=W.match(/[^.!?…]+[.!?…]+["”»)]*|[^.!?…]+$/g)||[W],out=[];let cur=[];
+ const push=()=>{cur.length&&out.push(cur.join(" "));cur=[]};
+ for(const s0 of S){const w=s0.trim().split(" ").filter(Boolean);if(!w.length)continue;if(cur.length&&cur.length+w.length>18)push();if(w.length>22){for(let i=0;i<w.length;i+=16){cur=w.slice(i,i+16);push()}continue}cur.push(...w);if(cur.length>=8)push()}push();
+ for(let i=out.length-1;i>0;i--)if(out[i].split(" ").length<4){out[i-1]+=" "+out[i];out.splice(i,1)}return out}
+const AVFR={"Do peito para cima (melhor sincronia)":["chest"],"Rosto em close (ombros para cima)":["close"],"Da cintura para cima":["waist"],"Variar planos (close e peito, estilo profissional)":["chest","close","chest","waist"]};
+const AVFT={chest:"framed from the chest up (medium close-up), the face large in the frame",close:"a close-up from the shoulders up, the face filling the upper part of the frame",waist:"framed from the waist up, the face still clearly visible"};
+async function avatarRun(){const v=typeof collect==="function"?collect():state.values,per=state.files.person||[],places=state.files.places||[];
+ const lang=v.lang||I18N.aiName(),fmt=v.fmt||"Vertical 9:16 (Reels / TikTok / Shorts)",orient=/16:9|Horizontal/.test(fmt)?"landscape":/1:1|Quadrado/.test(fmt)?"square":"portrait",ar=orient==="portrait"?"9:16":orient==="square"?"1:1":"16:9";
+ const script=String(v.script||"").trim(),topic=String(v.topic||"").trim(),look=String(v.look||"").trim(),userPl=String(v.settings||"").split(/\n|;/).map(x=>x.trim()).filter(Boolean).slice(0,20),one=/Um cenário só/.test(v.scmode||"");
+ if(!script&&!topic)return toast(T("Escreva o texto da fala ou o tema do vídeo."));
+ const btn=document.querySelector('[data-act="generate"]');btn&&(btn.disabled=!0);const st=m=>brBox(`<div style="padding:22px;border:1px dashed var(--line);border-radius:14px;font-weight:600">⏳ ${esc(m)}</div>`);
+ try{let lines=avSplit(script);const secs=durSecs(v.dur,30),N=lines.length||Math.max(3,Math.min(30,Math.round(secs/4.2)));
+  const fr=AVFR[v.frame]||AVFR["Do peito para cima (melhor sincronia)"],PER=per[0]?{inlineData:{mimeType:per[0].mimeType,data:per[0].data}}:null;
+  st(lines.length?T("A IA está montando as cenas do avatar…"):T("A IA está escrevendo a fala e as cenas do avatar…"));
+  const j=ebJSON(await genText([{role:"user",parts:[...(PER?[{text:"AVATAR photo (this exact person is the talking avatar):"},PER]:[]),{text:`You are directing a professional TALKING-AVATAR video (one person talking to the camera, scene after scene, in different places).
+${lines.length?`The spoken lines are FIXED (do not change, merge or translate them): ${JSON.stringify(lines)}. Make exactly ${lines.length} scenes, one per line, in this order.`:`Write the spoken script in ${lang} about: """${topic}""". Natural, confident and warm, like a real presenter speaking to one viewer: a hook in scene 1, clear value in the middle, a short call to action at the end. Exactly ${N} scenes; each "line" has 8 to 18 spoken words and the lines flow as one continuous speech. No emojis, no hashtags.`}
+${one?`All scenes happen in ONE place${userPl[0]?` ("${userPl[0]}")`:""}; vary only the camera framing.`:userPl.length?`Use these places, in this order, giving each place a few consecutive scenes: ${JSON.stringify(userPl)}.`:places.length?`The places come from ${places.length} PLACE photos the user will send; just write "place ${'{n}'}" with n from 1 to ${places.length}, in order, a few consecutive scenes each.`:`Choose 2 to 5 different, beautiful, realistic places that fit the topic and change place every 2 or 3 scenes (for example a modern office, a bright living room, a professional studio with cinematic light, an outdoor street at golden hour).`}
+For each scene give: "line", and "place": a short ENGLISH description of the place (setting, light, mood).
+Also give: "title" (short, in ${lang}); "avatar": an ENGLISH description of the presenter (gender, age range, look, hair, clothes)${PER?" that matches the AVATAR photo":look?` based on: """${look}"""`:" that fits the topic and audience"}; "gender": "F" or "M"; "kind": one of ["Anúncio / venda","Apresentação de produto","Documentário / educativo","Motivacional / inspirador","História / narrativa","Notícia / curiosidade"]; "music": one of ${JSON.stringify(Object.keys(MUSIC))}.
+Return ONLY {"title":"","avatar":"","gender":"F","kind":"","music":"","scenes":[{"line":"","place":""}]}`}]}],"You are a top video director for talking-head and presenter videos. You answer with valid JSON only."));
+  let sc=(j.scenes||[]).map(s=>({line:clean(s.line),place:String(s.place||"")}));if(lines.length){sc=lines.map((l,i)=>({line:l,place:(sc[i]&&sc[i].place)||(sc[sc.length-1]||{}).place||""}))}sc=sc.filter(s=>s.line).slice(0,40);
+  if(sc.length<1)throw new Error(T("Não foi possível escrever o roteiro. Tente de novo."));
+  if(!places.length&&userPl.length&&!one)sc.forEach((s,i)=>{s.place=userPl[Math.min(userPl.length-1,Math.floor(i*userPl.length/sc.length))]});
+  if(one){const p0=userPl[0]||sc[0].place;sc.forEach(s=>s.place=p0)}
+  const kind=String(j.kind||"Anúncio / venda"),B=window.__BRS={scenes:[],kind,fmt,orient,title:j.title||T("Avatar falante"),music:j.music,look:"",style:"Ultra Realista / Cinemático",withText:!1,key:"",src:"Auto",topic:topic||script.slice(0,80),vm:"mix",used:new Set(),mode:"oneimg",avatarTool:1,vg:/^M/i.test(String(j.gender||""))?"M":"F",poses:!1,poseStyle:"",poseN:0};
+  const desc=String(j.avatar||look||"a friendly, confident adult presenter in smart casual clothes"),sty=oiSty(v.real||"Ultra realista (câmera profissional)");
+  const smile="talking to the camera: looking straight into the lens with a soft, natural, friendly smile, the lips slightly parted showing the upper front teeth (natural white, natural size), both lips fully visible with natural color and a clean contour, the whole mouth unobstructed (no hand, microphone, product, hair or shadow over it), relaxed jaw, head straight and level";
+  /* avatar-mestre: sem foto, a IA cria o rosto uma vez e ele é usado em todas as cenas */
+  let AV=PER;if(!AV){st(T("Criando o avatar (sorriso natural, pronto para a sincronia labial)…"));const pp=`Create ONE ${ar} studio portrait photo of a real person: ${desc}. The person is ${smile}. Framed from the chest up, centered, the face large and sharp. Soft, even, flattering key light on the face, natural skin texture, catchlights in the eyes, clean neutral background. ${sty} No text, captions, logos or watermarks.`;
+   const u0=await genImage([{text:pp}],ar,pp),m0=String(u0).match(/^data:([^;]+);base64,(.*)$/);if(!m0)throw new Error(T("A IA não devolveu a imagem."));AV={inlineData:{mimeType:m0[1],data:m0[2]}};B.avatar=u0}
+  const PL=places.map(f=>({inlineData:{mimeType:f.mimeType,data:f.data}}));
+  const gen=async s=>{const k=B.scenes.indexOf(s),fk=fr[k%fr.length],pi=PL.length?Math.min(PL.length-1,Math.floor(k*PL.length/B.scenes.length)):-1;
+   const parts=[{text:"PERSON reference image:"},AV,...(pi>=0?[{text:"PLACE reference image:"},PL[pi]]:[])];
+   const p=`Create ONE ${ar} photo for a professional talking-avatar video. The SAME person as in the PERSON reference image (${desc}), ${AVFT[fk]}, ${smile}. ${KEEP_FACE} Same hairstyle and same clothes as in the PERSON reference. Place: ${pi>=0?"EXACTLY the place in the PLACE reference image (same room, furniture, colors and light)":s.place||"a clean professional studio"}, the background softly out of focus behind the person. Soft, even, flattering light on the face, sharp focus on the eyes and mouth, natural skin texture, cinematic color grade. ${sty}${s.reg?" Make a fresh variation with a slightly different camera angle.":""} No text, captions, logos or watermarks.`;
+   return genImage([...parts,{text:s.safe?`Create ONE ${ar} realistic photo: the same person as in the PERSON reference, ${AVFT[fk]}, ${smile}, in ${s.place||"a clean studio"}. ${KEEP_FACE} No text, no logos. ${sty}`:p}],ar,p)};
+  B.scenes=sc.map(s=>({line:s.line,image:s.place,place:s.place,search:"",alt:"",label:"",shot:"avatar",want:"img",talkable:!0,gen}));
+  brVoInit(B);brGrid();await brScene(B,B.scenes[0],"img");
+  let qi=1;await Promise.all([0,1,2].map(async w0=>{await new Promise(z=>setTimeout(z,w0*800));while(qi<B.scenes.length){const s=B.scenes[qi++];if(!s.u&&!s.busy)await brScene(B,s,"img")}}));await brFill(B,3);
+  brSync();brGrid();if(!window.__BROLL.srcs.length)throw new Error(T("Não consegui criar cenas suficientes. Tente de novo ou mude o tema."));
+  avLive();(window.ARK_OPENVIDEO||openVideo)("broll")}
+ catch(err){brBox(`<div style="padding:18px;border-radius:14px;background:rgba(220,38,38,.08);color:#b91c1c;font-weight:600">${esc(err.message||"Erro")}</div>`)}finally{btn&&(btn.disabled=!1)}}
+/* no estúdio de vídeo, o vídeo do avatar já vem com "Falando (sincronia labial)" escolhido */
+function avLive(){const f=window.ARK_LIVEUI;if(!f||f.__av)return;const w=function(pf){const q=Object.assign({},pf||{});if(window.__BRS&&window.__BRS.avatarTool)q.live="talk";return f.call(this,q)};w.__av=1;window.ARK_LIVEUI=w}
+try{const vc=CATEGORIES.find(c=>c.id==="video");if(vc&&!ALL.some(x=>x.id==="avatar-falante")){const F={id:"avatar-falante",name:"Avatar Falante PRO",icon:"🗣️",badge:"NOVO",custom:"avatar",single:!0,cta:"Criar vídeo do avatar",ratio:"9:16",cat:"video",desc:"O avatar fala com a boca sincronizada, sorrindo e mostrando os dentes, em cenários diferentes, cena após cena: voz, música e legenda prontas.",
+  inputs:[img("person","Foto do avatar (opcional)",{required:!1,hint:"Sem foto, a IA cria o avatar de frente, sorrindo e mostrando os dentes — o padrão perfeito para a sincronia labial."}),txt("look","Como é o avatar (se não enviar foto)","Ex.: mulher de 30 anos, cabelo cacheado, blazer bege, sorriso simpático",{area:!0,required:!1}),txt("script","Texto da fala (opcional)","Cole aqui exatamente o que o avatar vai falar. Se deixar vazio, a IA escreve pelo tema.",{area:!0,required:!1}),txt("topic","Tema / objetivo do vídeo","Ex.: apresentar a clínica e convidar para agendar uma avaliação",{area:!0,required:!1}),txt("settings","Cenários (um por linha, opcional)","Ex.:\nescritório moderno com janela grande\nsala de estar clara\nestúdio com luz de cinema",{area:!0,required:!1}),img("places","Fotos de cenários (opcional)",{required:!1,multiple:!0,hint:"O avatar é colocado em cada lugar enviado, na ordem."}),opt("scmode","Sequência de cenários",["Cenários variados (troca a cada 2 ou 3 cenas)", "Um cenário só (mesmo lugar, planos diferentes)"]),opt("frame","Enquadramento",Object.keys(AVFR)),opt("real","Estilo das imagens",["Ultra realista (câmera profissional)", "Lifestyle cinematográfico", "Luz natural de janela", "Golden hour (fim de tarde)", "Clean / minimalista (fundo claro)", "Ultra realista (foto de celular real)"]),opt("dur","Duração (se a IA escrever a fala)",["20 segundos", "30 segundos", "45 segundos", "60 segundos", "90 segundos", "2 minutos", "3 minutos"]),opt("fmt","Formato do vídeo",["Vertical 9:16 (Reels / TikTok / Shorts)", "Quadrado 1:1", "Horizontal 16:9 (YouTube)"]),opt("lang","Idioma da fala",LANGS)],prompt:v=>"talking avatar video"};
+ const at=vc.features.findIndex(x=>x.id==="oneimg-video");vc.features.splice(at>=0?at:0,0,F);ALL.push(F);try{renderSidebar()}catch(q){}}
+ Object.assign(TR,{"Avatar Falante PRO":["Talking Avatar PRO","Avatar Parlante PRO"],"Criar vídeo do avatar":["Create avatar video","Crear video del avatar"],"O avatar fala com a boca sincronizada, sorrindo e mostrando os dentes, em cenários diferentes, cena após cena: voz, música e legenda prontas.":["The avatar talks with lip-synced mouth, smiling and showing teeth, in different settings, scene after scene: voice, music and captions ready.","El avatar habla con la boca sincronizada, sonriendo y mostrando los dientes, en escenarios distintos, escena tras escena: voz, música y subtítulos listos."],"Foto do avatar (opcional)":["Avatar photo (optional)","Foto del avatar (opcional)"],"Sem foto, a IA cria o avatar de frente, sorrindo e mostrando os dentes — o padrão perfeito para a sincronia labial.":["Without a photo, the AI creates the avatar facing the camera, smiling and showing the teeth — the perfect standard for lip sync.","Sin foto, la IA crea el avatar de frente, sonriendo y mostrando los dientes — el estándar perfecto para la sincronización labial."],"Como é o avatar (se não enviar foto)":["What the avatar looks like (if no photo)","Cómo es el avatar (si no envías foto)"],"Texto da fala (opcional)":["Speech text (optional)","Texto del habla (opcional)"],"Tema / objetivo do vídeo":["Video topic / goal","Tema / objetivo del video"],"Cenários (um por linha, opcional)":["Settings (one per line, optional)","Escenarios (uno por línea, opcional)"],"Fotos de cenários (opcional)":["Setting photos (optional)","Fotos de escenarios (opcional)"],"O avatar é colocado em cada lugar enviado, na ordem.":["The avatar is placed in each uploaded place, in order.","El avatar se coloca en cada lugar enviado, en orden."],"Sequência de cenários":["Setting sequence","Secuencia de escenarios"],"Cenários variados (troca a cada 2 ou 3 cenas)":["Varied settings (changes every 2 or 3 scenes)","Escenarios variados (cambia cada 2 o 3 escenas)"],"Um cenário só (mesmo lugar, planos diferentes)":["One setting (same place, different shots)","Un solo escenario (mismo lugar, planos distintos)"],"Enquadramento":["Framing","Encuadre"],"Do peito para cima (melhor sincronia)":["Chest up (best lip sync)","Del pecho hacia arriba (mejor sincronización)"],"Rosto em close (ombros para cima)":["Face close-up (shoulders up)","Primer plano del rostro (hombros hacia arriba)"],"Da cintura para cima":["Waist up","De la cintura hacia arriba"],"Variar planos (close e peito, estilo profissional)":["Vary shots (close-up and chest, professional style)","Variar planos (primer plano y pecho, estilo profesional)"],"Duração (se a IA escrever a fala)":["Length (if the AI writes the speech)","Duración (si la IA escribe el habla)"],"Idioma da fala":["Speech language","Idioma del habla"],"Escreva o texto da fala ou o tema do vídeo.":["Write the speech text or the video topic.","Escribe el texto del habla o el tema del video."],"A IA está montando as cenas do avatar…":["The AI is building the avatar scenes…","La IA está armando las escenas del avatar…"],"A IA está escrevendo a fala e as cenas do avatar…":["The AI is writing the speech and the avatar scenes…","La IA está escribiendo el habla y las escenas del avatar…"],"Criando o avatar (sorriso natural, pronto para a sincronia labial)…":["Creating the avatar (natural smile, lip-sync ready)…","Creando el avatar (sonrisa natural, listo para la sincronización labial)…"]})}catch(e){console.warn("[ArkLab] avatar falante (registro)",e)}
+{const _g7=generate;generate=async function(){if(state&&state.f&&state.f.custom==="avatar")return avatarRun();if(state&&state.f&&state.f.custom==="oneimg")return oneImgRun();if(state&&state.f&&state.f.custom==="broll")return brollRun();return _g7.apply(this,arguments)}}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-brgo]");if(!b)return;e.preventDefault();e.stopPropagation();const B=window.__BRS;if(B&&B.scenes.some(s=>!s.u)){if(b.disabled)return;b.disabled=!0;try{await brFill(B,2)}finally{b.disabled=!1}brSync()}(window.ARK_OPENVIDEO||openVideo)("broll")},!0);
 /* v28.1: gravação mais fluida, transições entre planos da mesma imagem */
 function defShots(vp,a){const d=a&&a.dur||8,n=Math.max(2,Math.min(5,Math.round(d/3.2))),f=Array.isArray(vp&&vp.focus_point)?vp.focus_point:[.5,.45],fa=vp&&vp.amb&&Array.isArray(vp.amb.face)&&vp.amb.face.length===4?vp.amb.face:null,fc=fa?[(+fa[0]+ +fa[2])/2,(+fa[1]+ +fa[3])/2]:f;
@@ -11839,7 +11889,7 @@ const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>esc(s==null?"":String(
 const GOALS=[
  {id:"vender",icon:"🛍️",name:"Vender produtos (loja, e-commerce, marketplace)",ids:["product-photo","ugc","mockup","pov","fashion","food","sketch","ad-angles","quick-product-ad","quick-promo","feed-branding","carousel-angles","oneimg-video","change-bg","remove-object","packaging","captions","ad-script"]},
  {id:"anuncios",icon:"📣",name:"Anúncios e posts para redes sociais",ids:["ad-angles","post-organic","carousel-angles","quick-product-ad","quick-promo","feed-branding","viral-real","branded-post","carousel","banner","thumbnail","captions","ad-script","content-ideas","ab-test"]},
- {id:"videos",icon:"🎬",name:"Vídeos para Reels, TikTok e Shorts",ids:["photo-video","prompt-video","oneimg-video","vsl","video-sequence","ugc","viral-real","captions","ad-script"]},
+ {id:"videos",icon:"🎬",name:"Vídeos para Reels, TikTok e Shorts",ids:["avatar-falante","photo-video","prompt-video","oneimg-video","vsl","video-sequence","ugc","viral-real","captions","ad-script"]},
  {id:"dark",icon:"🌑",name:"Canal dark / vídeos sem aparecer",ids:["dark-guide","broll-dark","dark-trends","prompt-video","video-sequence","thumbnail","content-ideas","captions"]},
  {id:"fotos",icon:"📸",name:"Fotos profissionais e ensaios",ids:["headshot","business-shoot","aesthetic","hair","expression","caricature","caricature-pro","podcast","family","newborn","maternity","kids-profession","wedding","graduation","birthday","beauty","restore","upscale"]},
  {id:"ebooks",icon:"📚",name:"E-books, PLR e livros para vender",ids:["prompt-ebook","ebook-creator","dark-romance","hs-printables","content-book","edu-book","kids-book","activity-book","manga-creator","plr-recipes","kindle-book","poster"]},
@@ -14875,10 +14925,10 @@ function draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd){
   const ax=Math.abs(px),lat=Math.pow(Math.max(0,1-Math.pow(ax/(a*1.02),2)),.75),latU=Math.pow(Math.max(0,1-Math.pow(ax/(a*1.08),2)),.9);
   const sm=seam(Math.max(seamX[0],Math.min(seamX[seamX.length-1],px)));let dv=0,dh=0;
   const isLo=SLO.has(i)||!SUP.has(i)&&py>sm+.15;
-  const cl=prs*gap0(px)*.5;if(isLo){const s2=Math.max(0,py-sm),near=Math.exp(-Math.pow(s2/(1.7*loT),2)),fx=1-sst(jawW*.55,jawW*1.2,ax),cm=1-sst(chin*1.02,chin*1.55,py);dv=(low*lat-pr-cl)*near+J*fx*cm*(1-near)*(i>=n?.2:1)}
+  const cl=prs*gap0(px)*.5;if(isLo){const s2=Math.max(0,py-sm),near=Math.exp(-Math.pow(s2/(1.7*loT),2)),fx=1-sst(jawW*1.1,jawW*1.6,ax),cm=1-sst(chin*1.02,chin*1.55,py),jf=.65+.35*Math.max(0,Math.min(1,py/Math.max(1,chin)));/* v49.53: a mandíbula desce inteira, como um osso que gira perto da orelha — sem esticar o meio do queixo nem alargar o rosto */dv=(low*lat-pr-cl)*near+J*jf*fx*cm*(1-near)*(i>=n?.2:1)}
   else{const s2=Math.max(0,sm-py),near=Math.exp(-Math.pow(s2/(1.9*upT),2));dv=-(up*latU-pr*.5-cl)*near*(i>=n?.18:1)}
   /* cantos da boca: fecham no "o/u" e abrem no "i/é" */
-  const vb=Math.exp(-Math.pow(py/(1.6*(upT+loT)),2)),bump=sst(a*.15,a*.95,ax)*(1-sst(a*1.05,a*2.1,ax));dh=-Math.sign(px)*(R*.26*a-Wd*.1*a*(.4+.6*on))*bump*vb;
+  const vb=Math.exp(-Math.pow(py/(1.6*(upT+loT)),2)),bump=sst(a*.15,a*.95,ax)*(1-sst(a*1.0,a*1.4,ax));dh=-Math.sign(px)*(R*.26*a-Wd*.1*a*(.4+.6*on))*bump*vb;
   B[2*i]=A[2*i]+ex*dh+nx*dv;B[2*i+1]=A[2*i+1]+ey*dh+ny*dv}
  /* recorte de trabalho (região da malha) */
  let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;for(let i=n;i<N;i++){x0=Math.min(x0,A[2*i]);y0=Math.min(y0,A[2*i+1]);x1=Math.max(x1,A[2*i]);y1=Math.max(y1,A[2*i+1])}
@@ -14926,7 +14976,7 @@ function draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd){
   if(realT&&g0max>.9){const sx=-nx*up*.9,sy=-ny*up*.9,op=UP_IN.map(i=>[A[2*i]+sx,A[2*i+1]+sy]).concat(LO_IN.slice(1,-1).map(i=>[A[2*i]+sx,A[2*i+1]+sy-ny*Math.min(g0max*.08,1.2)]));q.save();q.beginPath();op.forEach((p,k)=>k?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();q.clip();q.drawImage(SRC,x0+sx,y0+sy);
    const o14=[A[2*14]+sx,A[2*14+1]+sy],fd=q.createLinearGradient(o14[0],o14[1]-ny*g0max*.55,o14[0],o14[1]);fd.addColorStop(0,"rgba(15,5,6,0)");fd.addColorStop(1,`rgba(15,5,6,${.45*sst(.05,.4,on)})`);q.fillStyle=fd;q.fillRect(cxm-iw*2,cym-iw*2,iw*4,iw*4);q.restore()}
   /* v49.51: borda interna suave — faixa com a cor do lábio que se dissolve no escuro da boca (sem contorno recortado) */
-  {const bw=Math.max(.8,Math.min(gap*.2,a*.08)),ba=realT?sst(.03,.3,on):1;q.save();q.globalAlpha=ba;FIL&&(q.filter=`blur(${Math.max(.6,bw*.45).toFixed(2)}px)`);q.lineJoin="round";q.strokeStyle=`rgba(${lp[0]*.78|0},${lp[1]*.62|0},${lp[2]*.62|0},.6)`;q.lineWidth=bw*2;path();q.stroke();q.restore()}
+  {const bw=Math.max(.6,Math.min(gap*.1,a*.04)),ba=realT?sst(.03,.3,on):1;q.save();q.globalAlpha=ba;FIL&&(q.filter=`blur(${Math.max(.6,bw*.45).toFixed(2)}px)`);q.lineJoin="round";q.strokeStyle=`rgba(${lp[0]*.78|0},${lp[1]*.62|0},${lp[2]*.62|0},.4)`;q.lineWidth=bw*2;path();q.stroke();q.restore()}
   /* sombra dos lábios por dentro da boca */
   q.shadowColor=`rgba(0,0,0,${realT?(.45*sst(.03,.3,on)).toFixed(3):.45})`;q.shadowBlur=Math.max(2,Math.min(gap*.6,a*.3));q.beginPath();q.rect(cxm-iw*4,cym-iw*4,iw*8,iw*8);const m=poly.length;q.moveTo(poly[0][0],poly[0][1]);for(let k=m-1;k>=0;k--)q.lineTo(poly[k][0],poly[k][1]);q.closePath();q.fillStyle="#000";q.fill("evenodd");
   q.restore();
@@ -15090,7 +15140,7 @@ try{const wrapE=f=>{if(!f||f.__lp)return f;const w=async function(a){if(PRO.st==
    Render: shader GLSL na placa de vídeo — a câmera gira em volta do produto (paralaxe com oclusão), a luz de estúdio passa pela superfície
    (reflexo especular calculado com as normais tiradas da profundidade), sombra de contato nas dobras e fundo levemente desfocado (profundidade de campo).
    Se a profundidade não puder ser calculada no aparelho, a foto segue com o movimento de antes. */
-(function(){try{window.ARK_VERSION="v49.52";
+(function(){try{window.ARK_VERSION="v49.53";
 if(window.ARK_V3D)return;
 try{Object.assign(TR,{"Produto em 3D real":["Real 3D product","Producto en 3D real"],"🧊 Ligado: profundidade, luz e giro":["🧊 On: depth, light and orbit","🧊 Activado: profundidad, luz y giro"],"🚀 Máximo: giro 3D maior":["🚀 Maximum: bigger 3D orbit","🚀 Máximo: giro 3D mayor"],"Desligado":["Off","Desactivado"],"A IA calcula a profundidade de cada foto: a câmera gira em volta do produto, a luz de estúdio passa pela superfície e o fundo desfoca.":["The AI measures the depth of each photo: the camera orbits the product, studio light sweeps across the surface and the background blurs.","La IA calcula la profundidad de cada foto: la cámara gira alrededor del producto, la luz de estudio pasa por la superficie y el fondo se desenfoca."],"Calculando a profundidade 3D das fotos…":["Measuring the 3D depth of the photos…","Calculando la profundidad 3D de las fotos…"]})}catch(e){}
 
@@ -15157,5 +15207,141 @@ V.frame=function(im,p,k,MO,lvl){try{if(window.ARK_V3D_OFF)return im;const D=V.ma
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return cv}catch(e){console.warn("[ArkLab] 3D quadro",e);G.bad=1;return im}};
 }catch(e){console.warn("[ArkLab] v49.46 3D",e)}})();
 </script>
+<style id="v4954-simples-css">
+/* v49.54 — MODO SIMPLES PREMIUM (navegação enxuta). Nada é removido: o modo clássico continua a um clique. */
+body.ark-s #sb .px-sec,body.ark-s #sb .px-grp,body.ark-s #sb .px-cat,body.ark-s #sb .ark-bbtn,body.ark-s #sb .ark-pwa-btn{display:none!important}
+body.ark-s #sb .ark-navgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+body.ark-s #sb .ark-navgrid .px-nav{padding:6px 2px;font-size:10.5px}
+#ark-snav{display:none}
+body.ark-s #ark-snav{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#ark-snav .sn-create{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-weight:800;font-size:14px;color:#fff;cursor:pointer;background:var(--px-grad,linear-gradient(135deg,#7c3aed,#db2777));box-shadow:0 10px 24px -12px rgba(124,58,237,.7)}
+#ark-snav .sn-h{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin:10px 6px 2px}
+#ark-snav .sn-a{display:flex;align-items:center;gap:10px;width:100%;border:1px solid transparent;background:transparent;border-radius:12px;padding:9px 10px;font:inherit;font-size:13.5px;font-weight:650;color:inherit;cursor:pointer;text-align:left}
+#ark-snav .sn-a:hover,#ark-snav .sn-a.on{background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.18)}
+#ark-snav .sn-a .si{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:rgba(124,58,237,.10);font-size:16px;flex:none}
+#ark-snav .sn-a small{margin-left:auto;opacity:.5;font-weight:700;font-size:11px}
+#ark-snav .sn-foot{display:flex;gap:6px;margin-top:10px}
+#ark-snav .sn-foot button{flex:1;border:1px solid var(--line,#e5e7eb);background:transparent;border-radius:10px;padding:7px 6px;font:inherit;font-size:11.5px;font-weight:700;color:inherit;cursor:pointer;opacity:.8}
+.ark-classic-pill{position:fixed;left:12px;bottom:12px;z-index:50;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
+body.ark-s .ark-classic-pill{display:none}
+/* início */
+body.ark-s #main .ark-stats,body.ark-s #main #ark-goals-h,body.ark-s #main #ark-goals,body.ark-s #main .ark-trendhome,body.ark-s #main .ark-moneyhome{display:none!important}
+body.ark-s:not(.ark-libopen) #main #px-lib,body.ark-s:not(.ark-libopen) #main .px-sec-h:has(#px-libq){display:none!important}
+body.ark-s.ark-areaopen #main .px-wrap>*:not(.px-top):not(#ark-area){display:none!important}
+#ark-areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 26px}
+@media(max-width:1100px){#ark-areas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ark-ac{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;border:0;border-radius:20px;padding:18px 18px 16px;min-height:138px;font:inherit;color:#fff;cursor:pointer;overflow:hidden;background:var(--g);box-shadow:0 18px 34px -22px rgba(30,0,60,.55);transition:transform .18s ease,box-shadow .18s ease}
+.ark-ac:hover{transform:translateY(-3px);box-shadow:0 24px 40px -22px rgba(30,0,60,.7)}
+.ark-ac .ai{font-size:26px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+.ark-ac b{font-size:16px;line-height:1.2;margin-top:6px}
+.ark-ac span{font-size:12.5px;opacity:.88;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ark-ac em{position:absolute;right:14px;top:14px;font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.22);padding:3px 8px;border-radius:999px}
+#ark-pop{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:4px 0 22px;scrollbar-width:thin}
+#ark-pop button{flex:none;display:flex;align-items:center;gap:10px;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:14px;padding:10px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 16px -12px rgba(0,0,0,.3)}
+#ark-pop button:hover{border-color:rgba(124,58,237,.4)}
+#ark-pop .pi{font-size:18px}
+.ark-sh{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:8px 0 10px}
+.ark-sh h2{margin:0;font-size:20px;letter-spacing:-.01em}.ark-sh p{margin:2px 0 0;opacity:.6;font-size:13px}
+.ark-sh .mini{border:1px solid var(--line,#e5e7eb);background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}
+#ark-allbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 18px;border:1px dashed var(--line,#d4d4d8);background:transparent;color:inherit;border-radius:16px;padding:14px;font:inherit;font-weight:750;font-size:14px;cursor:pointer}
+/* página de uma área */
+#ark-area{display:none}body.ark-areaopen #ark-area{display:block}
+#ark-area .aa-h{display:flex;align-items:center;gap:14px;border-radius:22px;padding:22px;color:#fff;background:var(--g);margin:6px 0 18px}
+#ark-area .aa-h .ai{font-size:30px;width:58px;height:58px;display:grid;place-items:center;border-radius:16px;background:rgba(255,255,255,.18)}
+#ark-area .aa-h h1{margin:0;font-size:24px}#ark-area .aa-h p{margin:3px 0 0;opacity:.9;font-size:13.5px}
+#ark-area .aa-h .bk{margin-left:auto;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer}
+#ark-area .aa-q{width:100%;box-sizing:border-box;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;margin-bottom:14px}
+#ark-area .aa-sub{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:16px 2px 8px}
+#ark-area .aa-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){#ark-area .aa-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#ark-areas,#ark-area .aa-g{grid-template-columns:1fr}.ark-ac{min-height:auto}}
+#ark-area .aa-t{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:16px;padding:14px;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+#ark-area .aa-t:hover{border-color:rgba(124,58,237,.45);transform:translateY(-2px)}
+#ark-area .aa-t .ti{font-size:20px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(124,58,237,.09);flex:none}
+#ark-area .aa-t b{display:block;font-size:14px;line-height:1.25}#ark-area .aa-t span{display:block;font-size:12.5px;opacity:.65;margin-top:3px;line-height:1.35}
+#ark-area .aa-t i{font-style:normal;font-size:10px;font-weight:800;color:#7c3aed;background:rgba(124,58,237,.1);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+/* tela da ferramenta */
+body.ark-s #main .rel-bar{display:none!important}
+body.ark-s #main .px-ai:not(.ark-aiopen)>*:not(.px-ai-h){display:none!important}
+body.ark-s #main .px-ai:not(.ark-aiopen){padding-bottom:12px;cursor:pointer}
+body.ark-s #main .px-ai .px-ai-h{cursor:pointer}
+body.ark-s #main .px-ai .ark-aitg{margin-left:auto;font-size:12px;font-weight:800;color:#7c3aed;white-space:nowrap}
+</style>
+<script id="v4954-simples">
+/* v49.54 — NAVEGAÇÃO PREMIUM SIMPLIFICADA
+   • Menu enxuto: botão "✨ Criar" e 8 áreas no lugar das 17 categorias (a lista completa continua em "Todas as ferramentas").
+   • Início limpo: o pedido para a IA, as 8 áreas em cartões grandes, as mais usadas e os favoritos; a biblioteca completa abre num clique.
+   • Página de cada área com busca e as ferramentas agrupadas.
+   • Tela da ferramenta mais limpa: o "Assistente criativo" vira uma linha que abre ao clicar e as "Parecidas" saem do caminho.
+   • "Modo clássico" devolve tudo exatamente como era. Nenhuma ferramenta foi removida. */
+(function(){try{
+ window.ARK_VERSION="v49.54";
+ const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>{try{return esc(s==null?"":String(s))}catch(e){return String(s)}};
+ const LS="ark_ui_simple",on=()=>{try{return localStorage.getItem(LS)!=="0"}catch(e){return!0}},setOn=v=>{try{localStorage.setItem(LS,v?"1":"0")}catch(e){}apply();setTimeout(apply,60)};
+ const AREAS=[
+  {id:"imagens",icon:"📸",name:"Fotos e imagens",desc:"Produto, UGC, retratos, família, festas e casa",cats:["produto","retrato","familia","festas","casa","astro"],g:"linear-gradient(135deg,#7c3aed,#c026d3)"},
+  {id:"videos",icon:"🎬",name:"Vídeos e avatar falante",desc:"Reels, avatar com sincronia labial, VSL e canal dark",cats:["video"],g:"linear-gradient(135deg,#db2777,#f97316)"},
+  {id:"marketing",icon:"📣",name:"Anúncios e vendas",desc:"Posts, anúncios, ofertas, legendas e copy",cats:["posts-ads","varejo","copy"],g:"linear-gradient(135deg,#2563eb,#7c3aed)"},
+  {id:"ebooks",icon:"📚",name:"E-books e livros",desc:"PLR, Kindle, infantis, mangá e printables",cats:["ebooks"],g:"linear-gradient(135deg,#0f766e,#22c55e)"},
+  {id:"marca",icon:"💎",name:"Marca e design",desc:"Identidade visual, logo, embalagem e banners",cats:["branding"],g:"linear-gradient(135deg,#9333ea,#f43f5e)"},
+  {id:"sites",icon:"🌐",name:"Sites e apps",desc:"Sites, landing pages, SEO e micro SaaS",cats:["site-seo","apps"],g:"linear-gradient(135deg,#0ea5e9,#2563eb)"},
+  {id:"editar",icon:"🛠️",name:"Editar e utilitários",desc:"Melhorar, remover, trocar fundo e essenciais",cats:["edicao","essenciais"],g:"linear-gradient(135deg,#475569,#0f172a)"},
+  {id:"renda",icon:"💰",name:"Tendências e renda",desc:"O que está em alta e como ganhar dinheiro",cats:["trends"],g:"linear-gradient(135deg,#ca8a04,#ea580c)"}];
+ const POP=["avatar-falante","product-photo","prompt-video","ad-angles","prompt-ebook","site-builder","photo-video","headshot","logo","ugc"];
+ const cats=()=>(typeof CATEGORIES!=="undefined"?CATEGORIES:[]);
+ const toolsOf=a=>{const out=[];a.cats.forEach(cid=>{const c=cats().find(x=>x.id===cid);c&&c.features.forEach(f=>out.push({f,c}))});const seen=new Set;return out.filter(x=>!seen.has(x.f.id)&&seen.add(x.f.id))};
+ const listed=new Set(AREAS.flatMap(a=>a.cats));
+ const extra=()=>cats().filter(c=>!listed.has(c.id)&&c.features&&c.features.length);
+ const byIdS=id=>{try{return byId(id)}catch(e){return(typeof ALL!=="undefined"?ALL:[]).find(x=>x.id===id)}};
+ let cur="";
+
+ /* ---------- menu lateral ---------- */
+ function navHTML(){const ex=extra();return`<button class="sn-create" data-sn="create">✨ ${E(T("Criar"))}</button><div class="sn-h">${E(T("Áreas"))}</div>${AREAS.map(a=>`<button class="sn-a${cur===a.id?" on":""}" data-sarea="${a.id}"><span class="si">${a.icon}</span>${E(T(a.name))}<small>${toolsOf(a).length}</small></button>`).join("")}${ex.map(c=>`<button class="sn-a${cur===c.id?" on":""}" data-sarea="cat:${E(c.id)}"><span class="si">${c.icon||"•"}</span>${E(T(c.name))}<small>${c.features.length}</small></button>`).join("")}<button class="sn-a" data-sn="all"><span class="si">🧰</span>${E(T("Todas as ferramentas"))}</button><div class="sn-foot"><button data-sn="menu" title="${E(T("Mostrar só as ferramentas do seu objetivo"))}">🎯 ${E(T("Meu menu"))}</button><button data-sn="classic" title="${E(T("Volta ao menu completo, como era antes"))}">☰ ${E(T("Modo clássico"))}</button></div>`}
+ function nav(){const sb=document.getElementById("sb");if(!sb)return;let n=document.getElementById("ark-snav");if(!n){n=document.createElement("div");n.id="ark-snav";const g=sb.querySelector(".ark-navgrid")||sb.querySelector("#search");g?g.after(n):sb.appendChild(n)}const h=navHTML();n.dataset.h!==h&&(n.innerHTML=h,n.dataset.h=h)}
+ function pill(){let p=document.querySelector(".ark-classic-pill");if(!p){p=document.createElement("button");p.className="ark-classic-pill";p.dataset.sn="simple";document.body.appendChild(p)}const t="✨ "+T("Modo simples");p.textContent!==t&&(p.textContent=t)}
+
+ /* ---------- início ---------- */
+ function home(){const hero=document.querySelector("#main .px-hero");if(!hero)return;let w=document.getElementById("ark-homes");if(!w){w=document.createElement("div");w.id="ark-homes"}hero.nextElementSibling!==w&&hero.after(w);
+  const pop=POP.map(byIdS).filter(Boolean).slice(0,8);
+  const h=`<div class="ark-sh"><div><h2>${E(T("O que você quer criar?"))}</h2><p>${E(T("Escolha uma área e veja só as ferramentas dela"))}</p></div></div><div id="ark-areas">${AREAS.map(a=>`<button class="ark-ac" style="--g:${a.g}" data-sarea="${a.id}"><em>${toolsOf(a).length}</em><span class="ai">${a.icon}</span><b>${E(T(a.name))}</b><span>${E(T(a.desc))}</span></button>`).join("")}</div>${pop.length?`<div class="ark-sh"><div><h2>⚡ ${E(T("Mais usadas"))}</h2><p>${E(T("Comece por aqui"))}</p></div></div><div id="ark-pop">${pop.map(f=>`<button data-go="${E(f.id)}"><span class="pi">${f.icon}</span>${E(T(f.name))}</button>`).join("")}</div>`:""}`;
+  w.dataset.h!==h&&(w.innerHTML=h,w.dataset.h=h);w.style.display=on()?"":"none";
+  const lib=document.getElementById("px-lib");if(lib){let b=document.getElementById("ark-allbtn");if(!b){b=document.createElement("button");b.id="ark-allbtn";b.dataset.sn="lib";const hh=lib.previousElementSibling&&lib.previousElementSibling.classList.contains("px-sec-h")?lib.previousElementSibling:lib;hh.before(b)}const open=document.body.classList.contains("ark-libopen"),t=open?"▲ "+T("Esconder a lista completa"):"🧰 "+T("Ver todas as ferramentas")+` (${new Set(cats().flatMap(c=>c.features.map(f=>f.id))).size})`;b.textContent!==t&&(b.textContent=t);b.style.display=on()?"":"none"}}
+
+ /* ---------- página de uma área ---------- */
+ function areaObj(id){if(String(id).startsWith("cat:")){const c=cats().find(x=>x.id===id.slice(4));return c?{id,icon:c.icon||"•",name:c.name,desc:"",cats:[c.id],g:"linear-gradient(135deg,#7c3aed,#2563eb)"}:null}return AREAS.find(a=>a.id===id)||null}
+ function areaHTML(a,q){const qq=String(q||"").toLowerCase().trim(),grp=[];toolsOf(a).forEach(({f,c})=>{const nm=T(f.name)+" "+T(f.desc||"");if(qq&&!nm.toLowerCase().includes(qq))return;let g=grp.find(x=>x.c===c);g||grp.push(g={c,fs:[]});g.fs.push(f)});
+  return`<div class="aa-h" style="--g:${a.g}"><span class="ai">${a.icon}</span><div><h1>${E(T(a.name))}</h1>${a.desc?`<p>${E(T(a.desc))}</p>`:""}</div><button class="bk" data-sn="home">← ${E(T("Início"))}</button></div><input class="aa-q" data-sq="1" placeholder="🔎 ${E(T("Buscar nesta área…"))}" value="${E(q||"")}">${grp.map(g=>`${a.cats.length>1?`<div class="aa-sub">${g.c.icon||""} ${E(T(g.c.name))}</div>`:""}<div class="aa-g">${g.fs.map(f=>`<button class="aa-t" data-go="${E(f.id)}"><span class="ti">${f.icon}</span><div><b>${E(T(f.name))}${f.badge?`<i>${E(T(f.badge))}</i>`:""}</b><span>${E(T(f.desc||""))}</span></div></button>`).join("")}</div>`).join("")||`<p style="opacity:.6">${E(T("Nada encontrado nesta área."))}</p>`}`}
+ function openArea(id,q){const a=areaObj(id);if(!a)return;cur=id;const wrap=document.querySelector("#main .px-wrap");if(!wrap||!document.querySelector("#main .px-hero")){try{go("home")}catch(e){}setTimeout(()=>openArea(id,q),80);return}
+  let box=document.getElementById("ark-area");if(!box){box=document.createElement("div");box.id="ark-area";const top=wrap.querySelector(".px-top");top?top.after(box):wrap.prepend(box)}box.dataset.a=id;box.innerHTML=areaHTML(a,q);document.body.classList.add("ark-areaopen");try{document.getElementById("main").scrollTop=0}catch(e){}closeDrawer();nav();
+  if(q!=null){const i=box.querySelector("[data-sq]");i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))}}
+ function closeArea(){cur="";document.body.classList.remove("ark-areaopen");const b=document.getElementById("ark-area");b&&b.remove();nav()}
+ function closeDrawer(){try{if(matchMedia("(max-width:900px)").matches){const sb=document.getElementById("sb");sb&&sb.classList.remove("open");document.body.classList.remove("sb-open")}}catch(e){}}
+
+ /* ---------- tela da ferramenta ---------- */
+ function tool(){document.querySelectorAll("#main .px-ai").forEach(a=>{const h=a.querySelector(".px-ai-h");if(!h||h.querySelector(".ark-aitg"))return;const s=document.createElement("span");s.className="ark-aitg";s.textContent="▾ "+T("Abrir");h.appendChild(s)});document.querySelectorAll("#main .px-ai .ark-aitg").forEach(s=>{const o=s.closest(".px-ai").classList.contains("ark-aiopen"),t=(o?"▴ ":"▾ ")+T(o?"Fechar":"Preencher com IA");s.textContent!==t&&(s.textContent=t)})}
+
+ let busy=0;function apply(){if(busy)return;busy=1;try{document.body.classList.toggle("ark-s",on());nav();pill();home();tool();if(document.body.classList.contains("ark-areaopen")&&!document.getElementById("ark-area"))closeArea()}catch(e){console.warn("[ArkLab] modo simples",e)}busy=0}
+ let tm=null;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(apply,90)}).observe(document.body,{childList:!0,subtree:!0});
+
+ document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
+  const ar=t.closest("[data-sarea]");if(ar){e.preventDefault();openArea(ar.dataset.sarea);return}
+  const sn=t.closest("[data-sn]");if(sn){e.preventDefault();const k=sn.dataset.sn;
+   if(k==="create"||k==="home"){closeArea();try{go("home")}catch(x){}closeDrawer();setTimeout(()=>{const i=document.getElementById("chat-input");i&&k==="create"&&i.focus()},120)}
+   else if(k==="all"){closeArea();try{go("home")}catch(x){}document.body.classList.add("ark-libopen");closeDrawer();setTimeout(()=>{const l=document.getElementById("px-lib");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},160)}
+   else if(k==="lib"){document.body.classList.toggle("ark-libopen");apply();if(document.body.classList.contains("ark-libopen"))setTimeout(()=>{const l=document.getElementById("px-lib");l&&l.scrollIntoView({behavior:"smooth",block:"start"})},60)}
+   else if(k==="classic"){closeArea();setOn(!1);try{toast(T("Modo clássico: o menu completo voltou. Para simplificar de novo, clique em ✨ Modo simples."))}catch(x){}}
+   else if(k==="simple"){setOn(!0)}
+   else if(k==="menu"){try{window.ARK_BRIEF&&ARK_BRIEF.open()}catch(x){}}
+   return}
+  const ai=t.closest("#main .px-ai");if(ai&&on()){const h=t.closest(".px-ai-h");if(!ai.classList.contains("ark-aiopen")){e.preventDefault();e.stopPropagation();ai.classList.add("ark-aiopen");tool();setTimeout(()=>{const i=ai.querySelector("textarea,input");i&&i.focus()},30)}else if(h){ai.classList.remove("ark-aiopen");tool()}return}
+  if(t.closest("[data-go]")&&document.body.classList.contains("ark-areaopen")){cur="";document.body.classList.remove("ark-areaopen");setTimeout(()=>{const b=document.getElementById("ark-area");b&&!document.body.classList.contains("ark-areaopen")&&b.remove()},0)}
+  if(t.closest(".px-nav,.px-back"))closeArea()},!0);
+ document.addEventListener("input",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sq){const b=document.getElementById("ark-area");b&&openArea(b.dataset.a,t.value)}});
+ try{Object.assign(TR,{"Criar":["Create","Crear"],"Áreas":["Areas","Áreas"],"Todas as ferramentas":["All tools","Todas las herramientas"],"Meu menu":["My menu","Mi menú"],"Modo clássico":["Classic mode","Modo clásico"],"Modo simples":["Simple mode","Modo simple"],"Mostrar só as ferramentas do seu objetivo":["Show only the tools for your goal","Mostrar solo las herramientas de tu objetivo"],"Volta ao menu completo, como era antes":["Back to the full menu, as before","Vuelve al menú completo, como antes"],"O que você quer criar?":["What do you want to create?","¿Qué quieres crear?"],"Escolha uma área e veja só as ferramentas dela":["Pick an area and see only its tools","Elige un área y mira solo sus herramientas"],"Mais usadas":["Most used","Más usadas"],"Comece por aqui":["Start here","Empieza por aquí"],"Ver todas as ferramentas":["See all tools","Ver todas las herramientas"],"Esconder a lista completa":["Hide the full list","Ocultar la lista completa"],"Buscar nesta área…":["Search this area…","Buscar en esta área…"],"Nada encontrado nesta área.":["Nothing found in this area.","Nada encontrado en esta área."],"Início":["Home","Inicio"],"Abrir":["Open","Abrir"],"Fechar":["Close","Cerrar"],"Preencher com IA":["Fill in with AI","Completar con IA"],"Modo clássico: o menu completo voltou. Para simplificar de novo, clique em ✨ Modo simples.":["Classic mode: the full menu is back. To simplify again, click ✨ Simple mode.","Modo clásico: volvió el menú completo. Para simplificar de nuevo, haz clic en ✨ Modo simple."],
+  "Fotos e imagens":["Photos and images","Fotos e imágenes"],"Produto, UGC, retratos, família, festas e casa":["Product, UGC, portraits, family, parties and home","Producto, UGC, retratos, familia, fiestas y hogar"],"Vídeos e avatar falante":["Videos and talking avatar","Videos y avatar que habla"],"Reels, avatar com sincronia labial, VSL e canal dark":["Reels, lip-synced avatar, VSL and faceless channel","Reels, avatar con sincronización labial, VSL y canal dark"],"Anúncios e vendas":["Ads and sales","Anuncios y ventas"],"Posts, anúncios, ofertas, legendas e copy":["Posts, ads, offers, captions and copy","Posts, anuncios, ofertas, leyendas y copy"],"E-books e livros":["E-books and books","E-books y libros"],"PLR, Kindle, infantis, mangá e printables":["PLR, Kindle, kids, manga and printables","PLR, Kindle, infantiles, manga e imprimibles"],"Marca e design":["Brand and design","Marca y diseño"],"Identidade visual, logo, embalagem e banners":["Visual identity, logo, packaging and banners","Identidad visual, logo, empaque y banners"],"Sites e apps":["Sites and apps","Sitios y apps"],"Sites, landing pages, SEO e micro SaaS":["Sites, landing pages, SEO and micro SaaS","Sitios, landing pages, SEO y micro SaaS"],"Editar e utilitários":["Edit and utilities","Editar y utilidades"],"Melhorar, remover, trocar fundo e essenciais":["Enhance, remove, change background and essentials","Mejorar, quitar, cambiar fondo y esenciales"],"Tendências e renda":["Trends and income","Tendencias e ingresos"],"O que está em alta e como ganhar dinheiro":["What's trending and how to make money","Lo que está en tendencia y cómo ganar dinero"]})}catch(e){}
+ apply();setTimeout(apply,400);setTimeout(apply,1500);
+}catch(e){console.warn("[ArkLab] v49.54 modo simples",e)}})();
+</script>
+
 </body>
 </html>
