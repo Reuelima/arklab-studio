@@ -14439,7 +14439,7 @@ function trialBox(){return`<div class="ark-trial" id="ark-trial">${SU.open?`<p c
  <button class="btn-login ark-trial-go" data-trialgo="1" ${SU.busy?"disabled":""}>${E(SU.busy?T("Criando seu acesso…"):T("Criar meu acesso grátis"))}</button>
  ${SU.err?`<div class="msg-err" style="margin-top:8px">${E(SU.err)}</div>`:""}<p class="ark-trial-s">${E(T("Use o e-mail digitado acima. Um teste por e-mail e por aparelho."))}</p>`
  :`<button class="ark-trial-open" data-trialopen="1">🎁 ${E(T("Testar grátis: 50 criações"))}</button>`}</div>`}
-function paintLogin(){const card=document.querySelector("#login .login-centered-card");if(!card||!document.getElementById("login-email"))return;const old=document.getElementById("ark-trial");if(old){old.outerHTML=trialBox();return}const h=card.querySelector(".login-hire")||card.querySelector(".login-footer");h?h.insertAdjacentHTML("beforebegin",trialBox()):card.insertAdjacentHTML("beforeend",trialBox())}
+function paintLogin(){/* v49.55: cadastro de teste grátis (50 criações) retirado da tela de login */const o=document.getElementById("ark-trial");o&&o.remove();return;const card=document.querySelector("#login .login-centered-card");if(!card||!document.getElementById("login-email"))return;const old=document.getElementById("ark-trial");if(old){old.outerHTML=trialBox();return}const h=card.querySelector(".login-hire")||card.querySelector(".login-footer");h?h.insertAdjacentHTML("beforebegin",trialBox()):card.insertAdjacentHTML("beforeend",trialBox())}
 const _rl=renderLogin;renderLogin=function(){const r=_rl.apply(this,arguments);try{paintLogin()}catch(e){console.warn("[ArkLab] teste grátis",e)}return r};
 try{paintLogin();let k=0;const iv=setInterval(()=>{try{document.getElementById("ark-trial")||paintLogin()}catch(e){}if(++k>40)clearInterval(iv)},500)}catch(e){}
 async function signup(){const inp=document.getElementById("login-email"),email=String(inp&&inp.value||"").trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email)){SU.err=T("Digite um e-mail válido.");paintLogin();inp&&inp.focus();return}
@@ -15222,7 +15222,7 @@ body.ark-s #ark-snav{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 #ark-snav .sn-a small{margin-left:auto;opacity:.5;font-weight:700;font-size:11px}
 #ark-snav .sn-foot{display:flex;gap:6px;margin-top:10px}
 #ark-snav .sn-foot button{flex:1;border:1px solid var(--line,#e5e7eb);background:transparent;border-radius:10px;padding:7px 6px;font:inherit;font-size:11.5px;font-weight:700;color:inherit;cursor:pointer;opacity:.8}
-.ark-classic-pill{position:fixed;left:12px;bottom:12px;z-index:50;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
+.ark-classic-pill{position:fixed;left:12px;bottom:12px;z-index:50;border:1px solid var(--line,#e5e7eb);background:var(--panel);color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px -8px rgba(0,0,0,.25)}
 body.ark-s .ark-classic-pill{display:none}
 /* início */
 body.ark-s #main .ark-stats,body.ark-s #main #ark-goals-h,body.ark-s #main #ark-goals,body.ark-s #main .ark-trendhome,body.ark-s #main .ark-moneyhome{display:none!important}
@@ -15237,7 +15237,7 @@ body.ark-s.ark-areaopen #main .px-wrap>*:not(.px-top):not(#ark-area){display:non
 .ark-ac span{font-size:12.5px;opacity:.88;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ark-ac em{position:absolute;right:14px;top:14px;font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.22);padding:3px 8px;border-radius:999px}
 #ark-pop{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:4px 0 22px;scrollbar-width:thin}
-#ark-pop button{flex:none;display:flex;align-items:center;gap:10px;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:14px;padding:10px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 16px -12px rgba(0,0,0,.3)}
+#ark-pop button{flex:none;display:flex;align-items:center;gap:10px;border:1px solid var(--line,#e5e7eb);background:var(--panel);color:inherit;border-radius:14px;padding:10px 14px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 16px -12px rgba(0,0,0,.3)}
 #ark-pop button:hover{border-color:rgba(124,58,237,.4)}
 #ark-pop .pi{font-size:18px}
 .ark-sh{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:8px 0 10px}
@@ -15250,12 +15250,12 @@ body.ark-s.ark-areaopen #main .px-wrap>*:not(.px-top):not(#ark-area){display:non
 #ark-area .aa-h .ai{font-size:30px;width:58px;height:58px;display:grid;place-items:center;border-radius:16px;background:rgba(255,255,255,.18)}
 #ark-area .aa-h h1{margin:0;font-size:24px}#ark-area .aa-h p{margin:3px 0 0;opacity:.9;font-size:13.5px}
 #ark-area .aa-h .bk{margin-left:auto;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer}
-#ark-area .aa-q{width:100%;box-sizing:border-box;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;margin-bottom:14px}
+#ark-area .aa-q{width:100%;box-sizing:border-box;border:1px solid var(--line,#e5e7eb);background:var(--panel);color:inherit;border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;margin-bottom:14px}
 #ark-area .aa-sub{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:16px 2px 8px}
 #ark-area .aa-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:1100px){#ark-area .aa-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){#ark-areas,#ark-area .aa-g{grid-template-columns:1fr}.ark-ac{min-height:auto}}
-#ark-area .aa-t{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:16px;padding:14px;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+#ark-area .aa-t{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line,#e5e7eb);background:var(--panel);color:inherit;border-radius:16px;padding:14px;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
 #ark-area .aa-t:hover{border-color:rgba(124,58,237,.45);transform:translateY(-2px)}
 #ark-area .aa-t .ti{font-size:20px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(124,58,237,.09);flex:none}
 #ark-area .aa-t b{display:block;font-size:14px;line-height:1.25}#ark-area .aa-t span{display:block;font-size:12.5px;opacity:.65;margin-top:3px;line-height:1.35}
@@ -15341,6 +15341,84 @@ body.ark-s #main .px-ai .ark-aitg{margin-left:auto;font-size:12px;font-weight:80
   "Fotos e imagens":["Photos and images","Fotos e imágenes"],"Produto, UGC, retratos, família, festas e casa":["Product, UGC, portraits, family, parties and home","Producto, UGC, retratos, familia, fiestas y hogar"],"Vídeos e avatar falante":["Videos and talking avatar","Videos y avatar que habla"],"Reels, avatar com sincronia labial, VSL e canal dark":["Reels, lip-synced avatar, VSL and faceless channel","Reels, avatar con sincronización labial, VSL y canal dark"],"Anúncios e vendas":["Ads and sales","Anuncios y ventas"],"Posts, anúncios, ofertas, legendas e copy":["Posts, ads, offers, captions and copy","Posts, anuncios, ofertas, leyendas y copy"],"E-books e livros":["E-books and books","E-books y libros"],"PLR, Kindle, infantis, mangá e printables":["PLR, Kindle, kids, manga and printables","PLR, Kindle, infantiles, manga e imprimibles"],"Marca e design":["Brand and design","Marca y diseño"],"Identidade visual, logo, embalagem e banners":["Visual identity, logo, packaging and banners","Identidad visual, logo, empaque y banners"],"Sites e apps":["Sites and apps","Sitios y apps"],"Sites, landing pages, SEO e micro SaaS":["Sites, landing pages, SEO and micro SaaS","Sitios, landing pages, SEO y micro SaaS"],"Editar e utilitários":["Edit and utilities","Editar y utilidades"],"Melhorar, remover, trocar fundo e essenciais":["Enhance, remove, change background and essentials","Mejorar, quitar, cambiar fondo y esenciales"],"Tendências e renda":["Trends and income","Tendencias e ingresos"],"O que está em alta e como ganhar dinheiro":["What's trending and how to make money","Lo que está en tendencia y cómo ganar dinero"]})}catch(e){}
  apply();setTimeout(apply,400);setTimeout(apply,1500);
 }catch(e){console.warn("[ArkLab] v49.54 modo simples",e)}})();
+</script>
+
+<style id="v4955-redesign-css">
+/* v49.55 — REDESENHO DAS TELAS (modo simples): visual único, mais limpo e objetivo em todas as telas.
+   Só aparência e organização; nenhuma ferramenta ou função foi removida. "☰ Modo clássico" volta ao visual anterior. */
+body.ark-s{--r1:14px;--r2:18px;--r3:24px;font-size:14.5px}
+/* ---------- barra do topo enxuta ---------- */
+body.ark-s #main .px-top{gap:8px;padding-top:2px;margin-bottom:14px;flex-wrap:nowrap}
+body.ark-s #main .px-top .px-crumb{font-size:13px;color:var(--muted);max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+body.ark-s #main .px-top .px-crumb b{color:var(--text)}
+body.ark-s #main .px-top>button,body.ark-s #main .px-top .ark-drive,body.ark-s #main .px-top .ark-zero{height:38px;padding:0 12px;border-radius:12px;font-size:12.5px;font-weight:700;box-shadow:none;white-space:nowrap}
+body.ark-s #main .px-top .px-tb.px-hide-m{display:none!important}
+body.ark-s #main .px-top .px-tb .px-hide-m{display:none}
+body.ark-s #main .px-top .lang-sw.top{transform:scale(.9);transform-origin:right center}
+body.ark-s #main .px-top .ark-zero span{display:none}
+body.ark-s #main .px-top .ark-zero.arm span{display:inline}
+/* ---------- início ---------- */
+body.ark-s #main .mg-hook{display:none!important}
+body.ark-s #main .px-hero{padding:34px 38px 30px;border-radius:var(--r3);min-height:0}
+body.ark-s #main .px-hero h1{font-size:clamp(28px,3.4vw,44px);margin:0 0 6px}
+body.ark-s #main .px-hero>p{font-size:14.5px;opacity:.8;max-width:640px;margin:0 0 18px}
+body.ark-s #main .px-hero .px-sugs{margin-top:14px}
+body.ark-s #main .px-hero .px-sug{font-size:12.5px;padding:7px 12px;border-radius:999px}
+body.ark-s #main .px-sec-h h2{font-size:20px}
+/* ---------- tela da ferramenta ---------- */
+body.ark-s #main .px-back{font-size:12.5px;font-weight:700;color:var(--muted);padding:4px 0;margin:0 0 8px;background:none;border:0}
+body.ark-s #main .px-back:hover{color:var(--brand)}
+body.ark-s #main .px-fhead{display:flex;align-items:center;gap:16px;padding:16px 20px;margin:0 0 14px;border-radius:var(--r2);background:var(--panel);border:1px solid var(--line);box-shadow:var(--px-sh)}
+body.ark-s #main .px-fhead::before{display:none}
+body.ark-s #main .px-fhead .px-tile{width:52px;height:52px;border-radius:16px;font-size:26px;flex:none}
+body.ark-s #main .px-fhead>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:14px}
+body.ark-s #main .px-fhead h1{font-size:22px;margin:0;line-height:1.2}
+body.ark-s #main .px-fhead p{flex-basis:100%;order:3;margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.ark-s #main .px-fhead [data-fav]{order:2;margin:0;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--soft)}
+body.ark-s #main .px-fhead [data-fav].on{color:#b45309;border-color:#fcd34d;background:#fef3c7}
+body.ark-s #main .ark-wtop{padding:12px 16px 10px;margin:0 0 14px;border-radius:var(--r2)}
+body.ark-s #main .ark-wtop .ark-whd{font-size:12px}
+body.ark-s #main .px-fgrid{gap:18px;align-items:start}
+body.ark-s #main .px-form>*{border-radius:var(--r2)}
+body.ark-s #main .px-out{position:sticky;top:12px}
+body.ark-s #main .px-out>h3,body.ark-s #main .px-out>h2{font-size:15px;margin:0 0 8px}
+body.ark-s #main .px-ai{border-radius:var(--r2);border-width:1px}
+/* ---------- componentes: campos, botões e cartões ---------- */
+body.ark-s #main select,body.ark-s .arkv select{min-height:42px;border-radius:12px;border:1px solid var(--line);background-color:var(--panel);color:var(--text);padding:8px 12px;font:inherit;font-size:13.5px}
+body.ark-s #main textarea,body.ark-s #main input[type=text],body.ark-s #main input:not([type]),body.ark-s .arkv textarea,body.ark-s .arkv input[type=text]{border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px}
+body.ark-s #main .px-hero input,body.ark-s #main .px-hero textarea{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.16)}
+body.ark-s #main select:focus,body.ark-s .arkv select:focus{outline:0;border-color:#8b5cf6;box-shadow:0 0 0 4px #8b5cf61f}
+body.ark-s #main .btn{border-radius:14px}
+body.ark-s #main .chip{border-radius:999px}
+body.ark-s #main .px-card,body.ark-s #main .px-qc,body.ark-s #main .px-tool{border-radius:var(--r2)}
+/* ---------- Criações, Assistente, Locução e Guia ---------- */
+body.ark-s #main .px-sec-h{margin-top:18px}
+body.ark-s #main .px-sec-h p{color:var(--muted)}
+body.ark-s #main #ark-dcard{border-radius:var(--r2)}
+/* ---------- estúdio de vídeo ---------- */
+body.ark-s .arkv{border-radius:var(--r3);padding:20px 22px}
+body.ark-s .arkv h3{font-size:18px}
+body.ark-s .arkv5 .s5{border-radius:var(--r2);padding:14px 14px 12px;background:var(--panel)}
+body.ark-s .arkv .arkv-x{border-radius:999px}
+/* ---------- celular ---------- */
+@media(max-width:900px){
+ body.ark-s #main .px-top .px-crumb{display:none}
+ body.ark-s #main .px-hero{padding:24px 20px 22px}
+ body.ark-s #main .px-fhead{padding:12px 14px;gap:12px}
+ body.ark-s #main .px-fhead .px-tile{width:44px;height:44px;font-size:22px}
+ body.ark-s #main .px-fhead h1{font-size:18px}
+ body.ark-s #main .px-out{position:static}
+}
+</style>
+<script id="v4955-redesign">
+/* v49.55 — redesenho das telas: etiquetas curtas na barra do topo (o texto completo continua na dica do botão) */
+(function(){try{
+ window.ARK_VERSION="v49.55";
+ const T=s=>{try{return I18N.t(s)}catch(e){return s}};
+ function top(){if(!document.body.classList.contains("ark-s"))return;document.querySelectorAll("#main .px-top .ark-zero").forEach(b=>{b.title||(b.title=T("Começar vídeo do zero"))});
+  document.querySelectorAll("#main .px-top .px-tb").forEach(b=>{if(/Tela cheia|Full screen|Pantalla completa/.test(b.textContent)&&!b.title)b.title=b.textContent.trim()})}
+ let tm=null;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(top,120)}).observe(document.body,{childList:!0,subtree:!0});top();
+}catch(e){console.warn("[ArkLab] v49.55 redesenho",e)}})();
 </script>
 
 </body>
