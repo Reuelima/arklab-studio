@@ -15600,5 +15600,290 @@ body.ark-s .arkv .arkv-x{border-radius:999px}
 }catch(e){console.warn("[ArkLab] v49.55 redesenho",e)}})();
 </script>
 
+
+<style id="v4957-dash-css">
+/* v49.57 — PAINEL PREMIUM (claro e escuro). Nada é removido: início clássico, assistente e todas as ferramentas continuam a um toque. */
+body.ark-dash{--d-bg:#f4f4f7;--d-pn:#ffffff;--d-pn2:#fafafc;--d-ln:rgba(18,18,24,.07);--d-tx:#121218;--d-mu:#7b7b88;--d-ch:#f0f0f4;--d-a1:var(--brand,#7c3aed);--d-a2:var(--brand2,#db2777);--d-ag:linear-gradient(135deg,var(--d-a1),var(--d-a2));--d-sh:0 1px 2px rgba(18,18,24,.04),0 12px 32px -18px rgba(18,18,24,.18)}
+:root.dark body.ark-dash{--d-bg:#0b0b0e;--d-pn:#141418;--d-pn2:#18181d;--d-ln:rgba(255,255,255,.07);--d-tx:#ececf2;--d-mu:#8d8d9a;--d-ch:#1e1e25;--d-sh:0 1px 0 rgba(255,255,255,.03),0 18px 40px -24px rgba(0,0,0,.9)}
+body.ark-dash.ark-home #main{background:radial-gradient(900px 420px at 15% -8%,rgba(124,58,237,.10),transparent 60%),radial-gradient(700px 500px at 105% 100%,rgba(219,39,119,.07),transparent 60%),var(--d-bg)!important}
+body.ark-dash.ark-home #main .px-wrap>*:not(#ark-dash):not(#ark-area){display:none!important}
+#ark-dash{max-width:1240px;margin:0 auto;padding:22px 26px 110px;color:var(--d-tx);font-feature-settings:"ss01","cv11";-webkit-font-smoothing:antialiased}
+#ark-dash *{box-sizing:border-box}#ark-dash button{font:inherit;cursor:pointer;color:inherit}
+#ark-dash svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dh{display:flex;align-items:center;gap:14px}
+.dh-logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.01em}
+.dh-logo .px-logo{width:32px!important;height:32px!important;border-radius:10px!important;flex:none}
+.dh-nav{margin:0 auto;display:flex;gap:2px;background:var(--d-pn);border:1px solid var(--d-ln);padding:4px;border-radius:999px;box-shadow:var(--d-sh)}
+.dh-nav button{border:0;background:transparent;padding:7px 15px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--d-mu)!important}
+.dh-nav button:hover{color:var(--d-tx)!important}
+.dh-nav button.on{background:var(--d-tx);color:var(--d-bg)!important}
+.dh-ic{display:flex;gap:8px}
+.dh-ic button{width:36px;height:36px;border-radius:50%;border:1px solid var(--d-ln);background:var(--d-pn);display:grid;place-items:center;box-shadow:var(--d-sh)}
+.dh-ic .dh-av{background:var(--d-ag);border:0;color:#fff!important;font-weight:600;font-size:13px}
+.dg{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:22px}
+.dp{background:var(--d-pn);border:1px solid var(--d-ln);border-radius:26px;box-shadow:var(--d-sh)}
+.dhero{padding:28px 30px;position:relative;overflow:hidden}
+.dhero:after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,.16),transparent 65%);pointer-events:none}
+.dhero small{font-size:12px;color:var(--d-mu)}
+.dhero h1{font-size:44px;line-height:1.04;font-weight:300;letter-spacing:-.035em;margin:12px 0 10px}
+.dhero p{margin:0;color:var(--d-mu);font-size:14px;line-height:1.5;max-width:470px}
+.dcta{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.dbtn{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:11px 18px;font-size:13.5px;font-weight:600;border:1px solid var(--d-ln);background:var(--d-pn2)}
+.dbtn.pri{border:0;background:var(--d-tx);color:var(--d-bg)!important}
+.dstats{display:flex;gap:26px;margin-top:26px;padding-top:18px;border-top:1px solid var(--d-ln)}
+.dstats div{font-size:11.5px;color:var(--d-mu)}
+.dstats b{display:block;font-size:24px;font-weight:300;color:var(--d-tx);letter-spacing:-.02em;margin-bottom:2px}
+.dins{padding:22px;display:flex;flex-direction:column;background:linear-gradient(var(--d-pn),var(--d-pn)) padding-box,linear-gradient(135deg,rgba(124,58,237,.45),rgba(219,39,119,.35)) border-box;border:1px solid transparent}
+.dtag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--d-a1)}
+.dtag:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--d-ag)}
+.dins h3{font-size:21px;font-weight:400;letter-spacing:-.02em;line-height:1.25;margin:14px 0 8px}
+.dins p{font-size:13.5px;color:var(--d-mu);line-height:1.55;margin:0}
+.dins .dsteps{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.dins .dsteps li{display:flex;gap:10px;font-size:13px;align-items:flex-start}
+.dins .dsteps i{flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--d-ln);display:grid;place-items:center;font-style:normal;font-size:10.5px;color:var(--d-mu)}
+.dins .dbtn{margin-top:auto;align-self:flex-start}
+.dsec{margin-top:40px}
+.dsh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.dsh h2{margin:6px 0 0;font-size:22px;font-weight:400;letter-spacing:-.02em}
+.dsh p{margin:4px 0 0;font-size:13px;color:var(--d-mu)}
+.dlink{border:0;background:transparent;font-size:13px;font-weight:500;color:var(--d-mu)!important;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dlink:hover{color:var(--d-tx)!important}
+.dareas{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.darea{background:var(--d-pn);border:1px solid var(--d-ln);border-radius:20px;padding:16px;text-align:left;box-shadow:var(--d-sh);display:flex;flex-direction:column;gap:12px;transition:transform .2s,border-color .2s}
+.darea:hover{transform:translateY(-2px);border-color:rgba(124,58,237,.35)}
+.darea .di{width:38px;height:38px;border-radius:12px;background:var(--d-ch);display:grid;place-items:center;color:var(--d-a1)}
+.darea b{font-size:14px;font-weight:500;line-height:1.3}
+.darea small{font-size:12px;color:var(--d-mu)}
+.dpop{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dpop button{border:1px solid var(--d-ln);background:var(--d-pn);border-radius:999px;padding:7px 13px;font-size:12.5px;color:var(--d-mu)!important}
+.dpop button:hover{color:var(--d-tx)!important;border-color:rgba(124,58,237,.35)}
+.dearn{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.de{background:var(--d-pn);border:1px solid var(--d-ln);border-radius:22px;padding:20px;text-align:left;box-shadow:var(--d-sh);display:flex;flex-direction:column;min-height:196px;transition:border-color .2s}
+.de:hover{border-color:rgba(124,58,237,.35)}
+.de .dk{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--d-mu)}
+.de b{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:10px 0 6px}
+.de p{font-size:13px;color:var(--d-mu);line-height:1.5;margin:0}
+.de .df{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--d-mu)}
+.de .df span:last-child{color:var(--d-tx);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.dvir{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.dv{position:relative;aspect-ratio:9/14;border-radius:20px;overflow:hidden;border:1px solid var(--d-ln);text-align:left;padding:14px;display:flex;flex-direction:column;color:#fff!important;background:#15151a}
+.dv:before{content:"";position:absolute;inset:0;background:var(--g);opacity:.9}
+.dv:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.72))}
+.dv>*{position:relative;z-index:1}
+.dv .dn{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;font-weight:600}
+.dv .dpl{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);display:grid;place-items:center;margin:auto auto;transition:transform .2s}
+.dv:hover .dpl{transform:scale(1.1)}
+.dv b{font-size:15px;font-weight:500;line-height:1.25}
+.dv q{font-size:11.5px;opacity:.85;margin-top:6px;line-height:1.4;quotes:"“" "”"}
+.dbot{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:40px}
+.dbot .dp{padding:20px}
+.dbot h3{margin:0;font-size:16px;font-weight:500}
+.dbot .dsub{font-size:12.5px;color:var(--d-mu);margin:3px 0 14px}
+.drec button{width:100%;display:flex;align-items:center;gap:12px;background:transparent;border:0;border-top:1px solid var(--d-ln);padding:11px 2px;font-size:13.5px;text-align:left}
+.drec button:first-child{border-top:0}
+.drec i{flex:none;width:28px;height:28px;border-radius:9px;background:var(--d-ch);display:grid;place-items:center;font-style:normal;color:var(--d-a1)}
+.drec small{margin-left:auto;color:var(--d-mu);font-size:12px}
+.drec .dempty{font-size:13px;color:var(--d-mu);padding:4px 0 10px}
+.drhy{display:flex;align-items:center;gap:20px}
+.drhy svg.dga{width:150px!important;height:86px!important;stroke:none}
+.drhy b{font-size:34px;font-weight:300;letter-spacing:-.03em}
+.drhy small{display:block;color:var(--d-mu);font-size:12px}
+.ddays{display:flex;gap:5px;margin-top:12px}
+.ddays em{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;background:var(--d-ch);color:var(--d-mu)}
+.ddays em.on{background:var(--d-ag);color:#fff}
+.dbar{position:sticky;bottom:18px;margin:34px auto 0;width:min(760px,100%);display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--d-pn) 82%,transparent);backdrop-filter:blur(16px);border:1px solid var(--d-ln);border-radius:20px;padding:7px 7px 7px 16px;z-index:40;box-shadow:0 24px 50px -24px rgba(18,18,24,.45)}
+.dbar svg{color:var(--d-a1)}
+.dbar input{flex:1;min-width:0;background:transparent!important;border:0!important;box-shadow:none!important;outline:0;color:var(--d-tx)!important;font:inherit;font-size:14.5px;padding:10px 4px}
+.dbar input::placeholder{color:var(--d-mu)}
+.dbar .dbtn.pri{padding:11px 18px}
+.ad-tabs{display:none}
+@media (max-width:1180px){.dareas{grid-template-columns:repeat(3,1fr)}.dvir{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){.dg{grid-template-columns:1fr}.dearn{grid-template-columns:1fr 1fr}.dbot{grid-template-columns:1fr}}
+@media (max-width:760px){
+ #ark-dash{padding:12px 14px 150px}
+ .dh-nav,.dh-ic .dh-hm{display:none}.dh{justify-content:space-between}
+ .dg{margin-top:14px;gap:12px}.dhero{padding:22px 20px}.dhero h1{font-size:34px}
+ .dstats{gap:18px}.dstats b{font-size:20px}
+ .dsec{margin-top:30px}.dsh h2{font-size:19px}
+ .dareas{grid-template-columns:1fr 1fr;gap:10px}.darea{padding:14px}
+ .dearn,.dvir{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 8px;gap:10px}
+ .de{flex:0 0 78%;scroll-snap-align:start}.dv{flex:0 0 42%;scroll-snap-align:start}
+ .dbar{bottom:78px;border-radius:18px}
+ .ad-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--d-pn);border-top:1px solid var(--d-ln);padding:6px 8px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:center}
+ .ad-tabs button{border:0;background:transparent;color:var(--d-mu);display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:10.5px;font-weight:500;padding:4px 10px}
+ .ad-tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ .ad-tabs button.on{color:var(--d-tx)}
+ .ad-tabs .ad-plus span{width:46px;height:46px;border-radius:16px;background:var(--d-tx);color:var(--d-bg);display:grid;place-items:center;margin-top:-18px;box-shadow:0 12px 24px -10px rgba(18,18,24,.5)}
+}
+/* ---------- janela de criação ---------- */
+#ark-cs{--d-bg:#f4f4f7;--d-pn:#ffffff;--d-pn2:#fafafc;--d-ln:rgba(18,18,24,.08);--d-tx:#121218;--d-mu:#7b7b88;--d-ch:#f0f0f4;position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(10,10,14,.42);backdrop-filter:blur(8px);animation:adf .2s}
+:root.dark #ark-cs{--d-bg:#0b0b0e;--d-pn:#141418;--d-pn2:#18181d;--d-ln:rgba(255,255,255,.08);--d-tx:#ececf2;--d-mu:#8d8d9a;--d-ch:#1e1e25}
+@keyframes adf{from{opacity:0}}
+#ark-cs .cs-box{width:min(680px,calc(100% - 24px));max-height:calc(100% - 40px);overflow:auto;background:var(--d-pn);color:var(--d-tx);border:1px solid var(--d-ln);border-radius:28px;padding:24px;box-shadow:0 40px 90px -30px rgba(0,0,0,.55);animation:adu .25s}
+@keyframes adu{from{transform:translateY(16px);opacity:.4}}
+#ark-cs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#ark-cs h2{margin:0;font-size:24px;font-weight:300;letter-spacing:-.02em}
+#ark-cs .cs-sub{color:var(--d-mu);font-size:13px;margin:6px 0 18px}
+#ark-cs .cs-x{float:right;width:34px;height:34px;border-radius:50%;border:1px solid var(--d-ln);background:transparent;color:var(--d-tx);cursor:pointer;display:grid;place-items:center}
+#ark-cs .cs-types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#ark-cs .cs-t{border:1px solid var(--d-ln);background:var(--d-pn2);color:var(--d-tx);border-radius:18px;padding:16px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:8px;min-height:118px;transition:border-color .15s}
+#ark-cs .cs-t:hover{border-color:rgba(124,58,237,.45)}
+#ark-cs .cs-t .ci{width:36px;height:36px;border-radius:11px;background:var(--d-ch);display:grid;place-items:center;color:var(--brand,#7c3aed)}
+#ark-cs .cs-t b{font-size:14.5px;font-weight:500}
+#ark-cs .cs-t small{color:var(--d-mu);font-size:12px;line-height:1.4}
+#ark-cs .cs-tools{display:flex;flex-direction:column;gap:8px}
+#ark-cs .cs-tool{display:flex;align-items:center;gap:12px;border:1px solid var(--d-ln);background:var(--d-pn2);color:var(--d-tx);border-radius:16px;padding:12px 14px;cursor:pointer;font:inherit;text-align:left}
+#ark-cs .cs-tool.on{border-color:var(--brand,#7c3aed)}
+#ark-cs .cs-tool .ci{width:36px;height:36px;border-radius:11px;background:var(--d-ch);display:grid;place-items:center;font-size:17px;flex:none}
+#ark-cs .cs-tool b{display:block;font-size:14px;font-weight:500}
+#ark-cs .cs-tool small{color:var(--d-mu);font-size:12px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#ark-cs .cs-tool .cr{margin-left:auto;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--d-mu);flex:none}
+#ark-cs .cs-tool.on .cr{border:5px solid var(--brand,#7c3aed)}
+#ark-cs label{display:block;font-size:13px;font-weight:500;margin:18px 0 8px}
+#ark-cs textarea{width:100%;min-height:92px;resize:vertical;border-radius:16px;border:1px solid var(--d-ln);background:var(--d-pn2);color:var(--d-tx);font:inherit;font-size:14.5px;padding:12px 14px;outline:0}
+#ark-cs textarea:focus{border-color:var(--brand,#7c3aed)}
+#ark-cs .cs-ft{display:flex;gap:10px;margin-top:18px;align-items:center}
+#ark-cs .cs-back{border:1px solid var(--d-ln);background:transparent;color:var(--d-tx);border-radius:14px;padding:11px 16px;font:inherit;font-weight:500;cursor:pointer}
+#ark-cs .cs-go{margin-left:auto;border:0;border-radius:14px;padding:12px 22px;background:var(--d-tx);color:var(--d-bg);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+#ark-cs .cs-steps{display:flex;gap:6px;margin-bottom:16px;width:80px}
+#ark-cs .cs-steps i{height:3px;flex:1;border-radius:3px;background:var(--d-ch)}
+#ark-cs .cs-steps i.on{background:linear-gradient(90deg,var(--brand,#7c3aed),var(--brand2,#db2777))}
+@media (max-width:760px){#ark-cs{align-items:flex-end}#ark-cs .cs-box{width:100%;border-radius:26px 26px 0 0;max-height:92%;padding:20px 16px calc(18px + env(safe-area-inset-bottom))}#ark-cs .cs-types{grid-template-columns:1fr 1fr}#ark-cs .cs-t{min-height:108px}#ark-cs .cs-ft{position:sticky;bottom:-18px;background:var(--d-pn);padding:10px 0 4px}}
+/* ---------- telas de criação: mesmo acabamento (respeita claro/escuro do app) ---------- */
+body.ark-dash.ark-tool #main .px-fhead,body.ark-dash.ark-tool #main .ark-wtop,body.ark-dash.ark-tool #main .px-form,body.ark-dash.ark-tool #main .px-ai,body.ark-dash.ark-tool #main .px-out{border-radius:24px!important}
+body.ark-dash.ark-tool #main .px-fhead h1,body.ark-dash.ark-tool #main .px-fhead h2{font-weight:400!important;letter-spacing:-.025em}
+body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
+@media (max-width:760px){body.ark-dash.ark-tool #main{padding-bottom:84px}body.ark-dash.ark-tool .ad-tabs{display:flex}}
+</style>
+<script>
+/* v49.57 — PAINEL PREMIUM */
+(function(){try{window.ARK_VERSION="v49.57";
+ const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const fx=id=>{try{return byId(id)}catch(e){return null}};
+ const on=()=>{try{return localStorage.getItem("ark_dash")!=="0"&&localStorage.getItem("ark_ui_simple")!=="0"}catch(e){return!0}};
+ /* ícones de linha */
+ const P={video:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/>',photo:'<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/>',ads:'<path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19V5M9 7h6"/>',brand:'<path d="m12 3 8 6-8 12L4 9Z"/><path d="M4 9h16M12 3 9 9l3 12 3-12-3-6"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',chat:'<path d="M4 5h16v11H9l-5 4Z"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',play:'<path d="M8 5v14l11-7Z"/>',plus:'<path d="M12 5v14M5 12h14"/>',home:'<path d="M4 11 12 4l8 7v9H4Z"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',tools:'<path d="M14 6a4 4 0 0 0 5 5l-8 8a2 2 0 0 1-3-3l8-8a4 4 0 0 0-2-2Z"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',fire:'<path d="M12 21c4 0 7-2.7 7-6.5 0-4-3-6.5-4-9.5-1.5 2-2 3.5-2 5-1-1-2-2-2-4-2 2-6 5-6 8.5C5 18.3 8 21 12 21Z"/>'};
+ const I=k=>`<svg viewBox="0 0 24 24">${P[k]||P.spark}</svg>`;
+ const TYPES=[
+  {id:"video",ic:"video",name:"Vídeo",desc:"Reels, avatar falante e vídeos com IA",tools:["avatar-falante","prompt-video","photo-video","trend-video"]},
+  {id:"foto",ic:"photo",name:"Foto",desc:"Produto, retrato, UGC e cenários",tools:["product-photo","headshot","ugc"]},
+  {id:"ads",ic:"ads",name:"Anúncio ou post",desc:"Posts, carrossel e anúncios que vendem",tools:["ad-angles","carousel","feed-branding"]},
+  {id:"ebook",ic:"book",name:"E-book",desc:"PLR, livros e materiais para vender",tools:["prompt-ebook","ebook-creator","plr-recipes"]},
+  {id:"marca",ic:"brand",name:"Marca",desc:"Logo, identidade e banners",tools:["logo","feed-branding"]},
+  {id:"site",ic:"web",name:"Site ou página",desc:"Landing page e site pronto",tools:["site-builder"]}];
+ const AREAS=[{a:"imagens",ic:"photo",n:"Fotos e imagens"},{a:"videos",ic:"video",n:"Vídeos e avatar"},{a:"marketing",ic:"ads",n:"Anúncios e vendas"},{a:"ebooks",ic:"book",n:"E-books e livros"},{a:"marca",ic:"brand",n:"Marca e design"},{a:"sites",ic:"web",n:"Sites e apps"}];
+ const AREACAT={imagens:["produto","retrato","familia","festas","casa","astro"],videos:["video"],marketing:["posts-ads","varejo","copy"],ebooks:["ebooks"],marca:["branding"],sites:["site-seo","apps"]};
+ const nArea=a=>{try{const s=document.querySelector(`#ark-snav [data-sarea="${a}"] small`);if(s&&+s.textContent)return+s.textContent;const cs=(typeof CATEGORIES!=="undefined"?CATEGORIES:[]).filter(c=>(AREACAT[a]||[]).includes(c.id));return cs.reduce((s,c)=>s+(c.features||[]).length,0)}catch(e){return 0}};
+ /* ideias para ganhar dinheiro com o app (sem promessa de resultado) */
+ const EARN=[
+  {k:"Produto digital",t:"Venda e-books prontos",d:"Crie e-books PLR completos, com capa e páginas, e venda em plataformas como Hotmart, Kiwify ou Eduzz.",tool:"prompt-ebook",q:"E-book sobre receitas fit para vender como produto digital"},
+  {k:"Serviço local",t:"Fotos de produto para lojas",d:"Ofereça pacotes de fotos profissionais para lojas do seu bairro e lojistas do Instagram, sem estúdio.",tool:"product-photo",q:""},
+  {k:"Serviço local",t:"Vídeos com avatar para negócios",d:"Entregue vídeos de apresentação para clínicas, barbearias e imobiliárias, sem câmera e sem gravar.",tool:"avatar-falante",q:"Vídeo de 30 segundos apresentando uma clínica, tom acolhedor e confiante"},
+  {k:"Recorrente",t:"Social media com IA",d:"Cuide dos posts e carrosséis de pequenos negócios e cobre um valor mensal pela gestão do perfil.",tool:"carousel",q:""},
+  {k:"Marketplace",t:"Printables para vender",d:"Planners e materiais imprimíveis vendidos em marketplaces, no Brasil e fora, com poucos cliques.",tool:"planner-habits",q:""},
+  {k:"Serviço",t:"Sites para pequenos negócios",d:"Monte páginas de venda e sites simples para quem ainda não tem presença online.",tool:"site-builder",q:""}];
+ /* formatos de vídeo que costumam viralizar */
+ const VIRAL=[
+  {n:"Antes e depois",h:"Olha a diferença em 7 dias",g:"linear-gradient(160deg,#7c3aed,#2e1065)"},
+  {n:"3 erros",h:"3 erros que fazem você perder clientes",g:"linear-gradient(160deg,#db2777,#4a044e)"},
+  {n:"POV",h:"POV: você descobriu o atalho que ninguém conta",g:"linear-gradient(160deg,#0ea5e9,#1e1b4b)"},
+  {n:"Mito ou verdade",h:"Mito ou verdade? A resposta vai te surpreender",g:"linear-gradient(160deg,#f97316,#431407)"},
+  {n:"Bastidores",h:"Como é feito por trás das câmeras",g:"linear-gradient(160deg,#14b8a6,#042f2e)"},
+  {n:"Tutorial rápido",h:"Aprenda isso em 30 segundos",g:"linear-gradient(160deg,#6366f1,#0f172a)"}];
+ const pickTool=ids=>ids.map(fx).find(Boolean);
+ const toolsOf=t=>t.tools.map(fx).filter(Boolean);
+ const guess=q=>{q=String(q||"").toLowerCase();return/avatar|v[ií]deo|reels?|tiktok|shorts|vsl|falando|anima/.test(q)?"video":/e-?book|livro|plr|apostila|planner|guia/.test(q)?"ebook":/logo|marca|identidade|banner/.test(q)?"marca":/site|landing|p[áa]gina/.test(q)?"site":/an[úu]ncio|post|carrossel|feed|campanha|copy|legenda/.test(q)?"ads":/foto|imagem|produto|retrato|ensaio/.test(q)?"foto":""};
+
+ /* histórico: nunca trava o painel (se o navegador não responder em 1,5 s, segue sem ele) */
+ let H=null,HT=0;async function hist(){if(H&&Date.now()-HT<15000)return H;try{H=await Promise.race([Promise.resolve().then(()=>DB.all()).catch(()=>[]),new Promise(r=>setTimeout(()=>r(null),1500))])}catch(e){H=null}H=Array.isArray(H)?H:[];HT=Date.now();return H}
+ const ago=ts=>{const m=Math.round((Date.now()-(ts||0))/6e4);return m<1?T("agora"):m<60?m+" min":m<1440?Math.round(m/60)+" h":Math.round(m/1440)+" d"};
+ const greet=()=>{const h=new Date().getHours();return h<12?T("Bom dia"):h<18?T("Boa tarde"):T("Boa noite")};
+ const lang=()=>{let l="pt";try{l=localStorage.getItem("studio_lang")||"pt"}catch(e){}return{pt:"pt-BR",en:"en-US",es:"es-ES"}[l]||"pt-BR"};
+
+ async function dashHTML(){const it=await hist();let name="";try{name=(typeof pxUser==="function"&&pxUser()||"").split(/[\s@]/)[0]}catch(e){}const d=new Date();
+  const wk=Date.now()-7*864e5,week=it.filter(x=>x&&x.ts>wk).length,last=it.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,4);
+  const days=[...Array(7)].map((_,k)=>{const dd=new Date();dd.setHours(0,0,0,0);dd.setDate(dd.getDate()-(6-k));const a=+dd,b=a+864e5;return{l:["D","S","T","Q","Q","S","S"][dd.getDay()],on:it.some(x=>x&&x.ts>=a&&x.ts<b)}});
+  let streak=0;for(let k=6;k>=0;k--){if(days[k].on)streak++;else if(k<6)break}
+  const goal=10,frac=Math.min(1,week/goal);
+  const ins=EARN[(d.getDate()+d.getMonth())%EARN.length],insT=fx(ins.tool)?ins:EARN[0];
+  const pop=["avatar-falante","product-photo","prompt-ebook","carousel","logo","headshot","ugc","site-builder"].map(fx).filter(Boolean).slice(0,6);
+  const earn=EARN.filter(x=>fx(x.tool)).slice(0,6),vtool=pickTool(["prompt-video","avatar-falante"]);
+  return`<div class="dh"><div class="dh-logo"><div class="px-logo">A</div>ArkLab AI</div>
+    <nav class="dh-nav"><button class="on" data-adn="home">${E(T("Início"))}</button><button data-adscroll="d-tools">${E(T("Ferramentas"))}</button><button data-adscroll="d-earn">${E(T("Ganhar"))}</button><button data-adscroll="d-viral">${E(T("Virais"))}</button><button data-adn="history">${E(T("Projetos"))}</button></nav>
+    <div class="dh-ic"><button class="dh-hm" data-adn="chat" title="${E(T("Assistente"))}">${I("chat")}</button><button data-adtheme title="${E(T("Tema claro/escuro"))}">${I("moon")}</button><button class="dh-hm" data-adn="classic" title="${E(T("Início clássico"))}">${I("menu")}</button><button class="dh-av" data-adn="history" title="${E(T("Minhas criações"))}">${E((name||"A").slice(0,1).toUpperCase())}</button></div></div>
+   <div class="dg">
+    <section class="dp dhero"><small>${E(d.toLocaleDateString(lang(),{weekday:"long",day:"numeric",month:"long"}))}</small>
+     <h1>${E(greet())}${name?", "+E(name):""}</h1><p>${E(T("O que vamos criar hoje? Escolha o tipo, escreva uma frase e o ArkLab AI faz o resto."))}</p>
+     <div class="dcta"><button class="dbtn pri" data-adn="create">${I("plus")}${E(T("Criar"))}</button><button class="dbtn" data-adn="chat">${I("chat")}${E(T("Perguntar à IA"))}</button></div>
+     <div class="dstats"><div><b>${it.length}</b>${E(T("criações salvas"))}</div><div><b>${week}</b>${E(T("nesta semana"))}</div><div><b>${streak}</b>${E(T(streak===1?"dia seguido":"dias seguidos"))}</div></div></section>
+    <section class="dp dins"><span class="dtag">${E(T("Insight do dia"))}</span><h3>${E(T(insT.t))}</h3><p>${E(T(insT.d))}</p>
+     <ul class="dsteps"><li><i>1</i>${E(T("Crie a primeira peça no app"))}</li><li><i>2</i>${E(T("Mostre como amostra para o seu público ou cliente"))}</li><li><i>3</i>${E(T("Venda pacotes ou o produto pronto"))}</li></ul>
+     <button class="dbtn" style="margin-top:18px" data-adtool="${E(insT.tool)}" data-adq="${E(insT.q)}">${E(T("Começar agora"))}${I("arrow")}</button></section>
+   </div>
+   <section class="dsec" id="d-tools"><div class="dsh"><div><span class="dtag">${E(T("Ferramentas"))}</span><h2>${E(T("Tudo o que você pode criar"))}</h2></div><button class="dlink" data-adn="tools">${E(T("Ver todas"))}${I("arrow")}</button></div>
+    <div class="dareas">${AREAS.map(a=>`<button class="darea" data-sarea="${a.a}"><span class="di">${I(a.ic)}</span><b>${E(T(a.n))}</b><small>${nArea(a.a)||""} ${nArea(a.a)?E(T("ferramentas")):""}</small></button>`).join("")}</div>
+    <div class="dpop">${pop.map(f=>`<button data-go="${E(f.id)}">${E(T(f.name))}</button>`).join("")}</div></section>
+   <section class="dsec" id="d-earn"><div class="dsh"><div><span class="dtag">${E(T("Ganhar"))}</span><h2>${E(T("Como ganhar com o ArkLab AI"))}</h2><p>${E(T("Ideias de serviços e produtos que você cria aqui dentro"))}</p></div></div>
+    <div class="dearn">${earn.map(x=>`<button class="de" data-adtool="${E(x.tool)}" data-adq="${E(x.q)}"><span class="dk">${E(T(x.k))}</span><b>${E(T(x.t))}</b><p>${E(T(x.d))}</p><div class="df"><span>${E(T((fx(x.tool)||{}).name||""))}</span><span>${E(T("Começar"))}${I("arrow")}</span></div></button>`).join("")}</div></section>
+   ${vtool?`<section class="dsec" id="d-viral"><div class="dsh"><div><span class="dtag">${E(T("Virais"))}</span><h2>${E(T("Vídeos que viralizam"))}</h2><p>${E(T("Formatos que costumam prender a atenção no Reels e no TikTok. Toque e crie o seu."))}</p></div></div>
+    <div class="dvir">${VIRAL.map(v=>`<button class="dv" style="--g:${v.g}" data-adtool="${E(vtool.id)}" data-adq="${E(T("Vídeo vertical no formato")+" “"+T(v.n)+"”. "+T("Gancho")+": "+T(v.h))}"><span class="dn">${E(T(v.n))}</span><span class="dpl">${I("play")}</span><b>${E(T(v.h))}</b></button>`).join("")}</div></section>`:""}
+   <div class="dbot"><section class="dp"><h3>${E(T("Continuar"))}</h3><div class="dsub">${E(T("Suas últimas criações"))}</div><div class="drec">${last.length?last.map(x=>`<button data-adn="history"><i>${I(x.kind==="image"?"photo":x.kind==="ebook"?"book":"ads")}</i>${E(String(x.feature||x.title||T("Criação")).slice(0,40))}<small>${ago(x.ts)}</small></button>`).join(""):`<div class="dempty">${E(T("Nada por aqui ainda. A primeira peça fica pronta em menos de um minuto."))}</div><button data-adn="create"><i>${I("plus")}</i>${E(T("Criar agora"))}<small>${I("arrow")}</small></button>`}</div></section>
+    <section class="dp"><h3>${E(T("Seu ritmo"))}</h3><div class="dsub">${E(T("Criações nos últimos 7 dias"))}</div><div class="drhy"><svg class="dga" viewBox="0 0 150 86"><defs><linearGradient id="adg" x1="0" x2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs><path d="M12 78a63 63 0 0 1 126 0" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="6" stroke-linecap="round"/><path d="M12 78a63 63 0 0 1 126 0" fill="none" stroke="url(#adg)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(.5,frac*100).toFixed(1)} 100"/></svg><div><b>${week}</b><small>${E(T("Meta"))}: ${goal} ${E(T("por semana"))}</small></div></div>
+     <div class="ddays">${days.map(x=>`<em class="${x.on?"on":""}">${x.l}</em>`).join("")}</div></section></div>
+   <form class="dbar" data-adbar>${I("spark")}<input name="q" autocomplete="off" placeholder="${E(T("Descreva o que você quer criar…"))}"><button class="dbtn pri" type="submit">${E(T("Criar"))}</button></form>`}
+ function tabs(){let t=document.getElementById("ark-tabs");if(!t){t=document.createElement("div");t.id="ark-tabs";t.className="ad-tabs";document.body.appendChild(t)}const hm=document.body.classList.contains("ark-home"),hs=location.hash==="#history";
+  const h=`<button data-adn="home" class="${hm?"on":""}">${I("home")}${E(T("Início"))}</button><button data-adn="tools">${I("grid")}${E(T("Ferramentas"))}</button><button data-adn="create" class="ad-plus"><span>${I("plus")}</span>${E(T("Criar"))}</button><button data-adn="history" class="${hs?"on":""}">${I("clock")}${E(T("Projetos"))}</button><button data-adn="menu">${I("menu")}${E(T("Menu"))}</button>`;t.dataset.h!==h&&(t.innerHTML=h,t.dataset.h=h)}
+
+ /* ---------- aplica: o painel só esconde o início antigo depois de pronto ---------- */
+ let busy=0,rendering=0;
+ async function apply(){if(busy)return;busy=1;try{const ok=on(),b=document.body,wrap=document.querySelector("#main .px-wrap"),home=!!document.querySelector("#main .px-hero")&&!b.classList.contains("ark-areaopen")&&!b.classList.contains("ark-chatmode"),tool=!!document.querySelector("#main .px-fgrid,#main .px-form");
+   b.classList.toggle("ark-dash",ok);b.classList.toggle("ark-tool",ok&&tool&&!home);
+   let d=document.getElementById("ark-dash");
+   if(ok&&home&&wrap){if(!d||!wrap.contains(d)){d&&d.remove();d=document.createElement("div");d.id="ark-dash";wrap.prepend(d)}
+    if(!d.dataset.ok&&!rendering){rendering=1;try{const h=await dashHTML();if(document.body.contains(d)){d.innerHTML=h;d.dataset.ok=1}}catch(e){console.warn("[ArkLab] painel",e)}finally{rendering=0}}
+    b.classList.toggle("ark-home",!!d.dataset.ok)}
+   else{b.classList.remove("ark-home");d&&d.remove()}
+   ok?tabs():(document.getElementById("ark-tabs")||{remove(){}}).remove()}catch(e){console.warn("[ArkLab] painel",e);document.body.classList.remove("ark-home")}busy=0}
+ let tm=null;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(apply,80)}).observe(document.body,{childList:!0,subtree:!0});setTimeout(apply,50);
+
+ /* ---------- janela de criação: 1) o quê  2) jeito + uma frase  3) abre já preenchida ---------- */
+ let CS={type:"",tool:"",text:""};
+ function csRender(){const box=document.querySelector("#ark-cs .cs-box");if(!box)return;const t=TYPES.find(x=>x.id===CS.type),tl=t?toolsOf(t):[];
+  if(t&&!CS.tool&&tl[0])CS.tool=tl[0].id;
+  box.innerHTML=`<button class="cs-x" data-cs="close" aria-label="${E(T("Fechar"))}">${I("x")}</button><div class="cs-steps"><i class="on"></i><i class="${t?"on":""}"></i></div>`+(!t?`<h2>${E(T("O que você quer criar?"))}</h2><div class="cs-sub">${E(T("Escolha um tipo. Depois é só escrever uma frase."))}</div><div class="cs-types">${TYPES.filter(x=>toolsOf(x).length).map(x=>`<button class="cs-t" data-cst="${x.id}"><span class="ci">${I(x.ic)}</span><b>${E(T(x.name))}</b><small>${E(T(x.desc))}</small></button>`).join("")}</div><div class="cs-ft"><button class="cs-back" data-cs="tools">${E(T("Ver todas as ferramentas"))}</button></div>`
+  :`<h2>${E(T(t.name))}</h2><div class="cs-sub">${E(T("Escolha o jeito e descreva o que você quer."))}</div><div class="cs-tools">${tl.map(f=>`<button class="cs-tool${CS.tool===f.id?" on":""}" data-csf="${E(f.id)}"><span class="ci">${f.icon||"✨"}</span><span><b>${E(T(f.name))}</b><small>${E(T(f.desc||""))}</small></span><span class="cr"></span></button>`).join("")}</div>
+   <label for="cs-q">${E(T("Descreva em uma frase"))} <small style="color:var(--d-mu);font-weight:400">(${E(T("opcional"))})</small></label><textarea id="cs-q" placeholder="${E(T("Ex.: vídeo de 30 segundos apresentando minha barbearia, tom confiante"))}">${E(CS.text)}</textarea>
+   <div class="cs-ft"><button class="cs-back" data-cs="back">${E(T("Voltar"))}</button><button class="cs-go" data-cs="go">${E(T("Continuar"))}</button></div>`)}
+ function csOpen(type,text){CS={type:type||"",tool:"",text:text||""};let m=document.getElementById("ark-cs");if(!m){m=document.createElement("div");m.id="ark-cs";m.innerHTML='<div class="cs-box" role="dialog" aria-modal="true"></div>';document.body.appendChild(m)}csRender();setTimeout(()=>{const q=document.getElementById("cs-q");q&&!matchMedia("(max-width:760px)").matches&&q.focus()},60)}
+ function csClose(){const m=document.getElementById("ark-cs");m&&m.remove()}
+ function openTool(id,text){csClose();if(!fx(id))return csOpen();try{go(id)}catch(e){return}if(!text)return;let n=0;const tk=setInterval(()=>{n++;const f=document.querySelector("#main .px-form textarea, #main .px-form input[type=text]:not([data-ebpages])");if(f||n>30){clearInterval(tk);if(f){f.value=text;f.dispatchEvent(new Event("input",{bubbles:!0}));f.dispatchEvent(new Event("change",{bubbles:!0}))}}},100)}
+ window.ARK_CREATE=csOpen;
+ function nav(k){if(k==="create")return csOpen();if(k==="home"){document.body.classList.remove("ark-chatmode");return go("home")}if(k==="history")return go("history");
+  if(k==="chat"||k==="classic"){go("home");setTimeout(()=>{document.body.classList.add("ark-chatmode");apply();k==="chat"&&setTimeout(()=>{const i=document.getElementById("chat-input");i&&i.focus()},120)},60);return}
+  if(k==="tools"){try{const b=document.querySelector('[data-sn="all"]');if(b){b.click();return}}catch(e){}go("home");return}
+  if(k==="menu"){const s=document.getElementById("sb");s&&s.classList.toggle("open");return}}
+ document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
+  const n=t.closest("[data-adn]");if(n){e.preventDefault();nav(n.dataset.adn);return}
+  const sc=t.closest("[data-adscroll]");if(sc){e.preventDefault();const el=document.getElementById(sc.dataset.adscroll);el&&el.scrollIntoView({behavior:"smooth",block:"start"});return}
+  const th=t.closest("[data-adtheme]");if(th){e.preventDefault();document.documentElement.classList.toggle("dark");try{localStorage.setItem("studio_dark",document.documentElement.classList.contains("dark")?"1":"")}catch(x){}return}
+  const at=t.closest("[data-adtool]");if(at){e.preventDefault();openTool(at.dataset.adtool,at.dataset.adq||"");return}
+  if(t.closest('[data-go="home"],[data-sn="home"]'))document.body.classList.remove("ark-chatmode");
+  if(t.closest('[data-sn="create"]')&&on()){e.preventDefault();e.stopImmediatePropagation();csOpen();return}
+  const m=document.getElementById("ark-cs");if(!m||!m.contains(t))return;
+  if(t===m){csClose();return}
+  const st=t.closest("[data-cst]");if(st){CS.type=st.dataset.cst;CS.tool="";csRender();return}
+  const sf=t.closest("[data-csf]");if(sf){const q=document.getElementById("cs-q");q&&(CS.text=q.value);CS.tool=sf.dataset.csf;csRender();return}
+  const c=t.closest("[data-cs]");if(!c)return;const k=c.dataset.cs;
+  if(k==="close")csClose();else if(k==="back"){CS.type="";CS.tool="";csRender()}else if(k==="tools"){csClose();nav("tools")}
+  else if(k==="go"){const q=document.getElementById("cs-q");openTool(CS.tool,(q&&q.value||"").trim())}},!0);
+ document.addEventListener("submit",e=>{const f=e.target;if(!f||!f.matches||!f.matches("[data-adbar]"))return;e.preventDefault();const q=(f.q.value||"").trim(),ty=guess(q);if(!q)return csOpen();if(ty)return csOpen(ty,q);
+  nav("chat");setTimeout(()=>{const i=document.getElementById("chat-input"),b=document.querySelector('[data-act="chat"]');if(i){i.value=q;b&&b.click()}},260)},!0);
+ document.addEventListener("keydown",e=>{e.key==="Escape"&&document.getElementById("ark-cs")&&csClose()});
+ try{const p0=DB.put.bind(DB);DB.put=function(){H=null;const d=document.getElementById("ark-dash");d&&delete d.dataset.ok;return p0.apply(DB,arguments)}}catch(e){}
+ window.addEventListener("popstate",()=>document.body.classList.remove("ark-chatmode"));
+ try{Object.assign(TR,{"Bom dia":["Good morning","Buenos días"],"Boa tarde":["Good afternoon","Buenas tardes"],"Boa noite":["Good evening","Buenas noches"],"Ganhar":["Earn","Ganar"],"Virais":["Viral","Virales"],"Projetos":["Projects","Proyectos"],"Ferramentas":["Tools","Herramientas"],"Início clássico":["Classic home","Inicio clásico"],"O que vamos criar hoje? Escolha o tipo, escreva uma frase e o ArkLab AI faz o resto.":["What are we creating today? Pick the type, write one sentence and ArkLab AI does the rest.","¿Qué vamos a crear hoy? Elige el tipo, escribe una frase y ArkLab AI hace el resto."],"Perguntar à IA":["Ask the AI","Preguntar a la IA"],"criações salvas":["saved creations","creaciones guardadas"],"nesta semana":["this week","esta semana"],"dia seguido":["day in a row","día seguido"],"dias seguidos":["days in a row","días seguidos"],"Insight do dia":["Insight of the day","Insight del día"],"Crie a primeira peça no app":["Create the first piece in the app","Crea la primera pieza en la app"],"Mostre como amostra para o seu público ou cliente":["Show it as a sample to your audience or client","Muéstrala como muestra a tu público o cliente"],"Venda pacotes ou o produto pronto":["Sell packages or the finished product","Vende paquetes o el producto listo"],"Começar agora":["Start now","Empezar ahora"],"Começar":["Start","Empezar"],"Tudo o que você pode criar":["Everything you can create","Todo lo que puedes crear"],"Ver todas":["See all","Ver todas"],"ferramentas":["tools","herramientas"],"Fotos e imagens":["Photos and images","Fotos e imágenes"],"Vídeos e avatar":["Videos and avatar","Videos y avatar"],"Anúncios e vendas":["Ads and sales","Anuncios y ventas"],"E-books e livros":["E-books and books","E-books y libros"],"Marca e design":["Brand and design","Marca y diseño"],"Sites e apps":["Websites and apps","Sitios y apps"],"Como ganhar com o ArkLab AI":["How to earn with ArkLab AI","Cómo ganar con ArkLab AI"],"Ideias de serviços e produtos que você cria aqui dentro":["Ideas for services and products you create right here","Ideas de servicios y productos que creas aquí"],"Produto digital":["Digital product","Producto digital"],"Serviço local":["Local service","Servicio local"],"Recorrente":["Recurring","Recurrente"],"Marketplace":["Marketplace","Marketplace"],"Serviço":["Service","Servicio"],"Venda e-books prontos":["Sell ready-made e-books","Vende e-books listos"],"Crie e-books PLR completos, com capa e páginas, e venda em plataformas como Hotmart, Kiwify ou Eduzz.":["Create complete PLR e-books, with cover and pages, and sell them on platforms like Hotmart, Kiwify or Eduzz.","Crea e-books PLR completos, con portada y páginas, y véndelos en plataformas como Hotmart, Kiwify o Eduzz."],"Fotos de produto para lojas":["Product photos for stores","Fotos de producto para tiendas"],"Ofereça pacotes de fotos profissionais para lojas do seu bairro e lojistas do Instagram, sem estúdio.":["Offer professional photo packages to local stores and Instagram sellers, no studio needed.","Ofrece paquetes de fotos profesionales a tiendas de tu barrio y vendedores de Instagram, sin estudio."],"Vídeos com avatar para negócios":["Avatar videos for businesses","Videos con avatar para negocios"],"Entregue vídeos de apresentação para clínicas, barbearias e imobiliárias, sem câmera e sem gravar.":["Deliver presentation videos for clinics, barbershops and real estate agencies, with no camera and no recording.","Entrega videos de presentación para clínicas, barberías e inmobiliarias, sin cámara y sin grabar."],"Social media com IA":["AI social media","Social media con IA"],"Cuide dos posts e carrosséis de pequenos negócios e cobre um valor mensal pela gestão do perfil.":["Handle posts and carousels for small businesses and charge a monthly fee for managing the profile.","Encárgate de los posts y carruseles de pequeños negocios y cobra una cuota mensual por gestionar el perfil."],"Printables para vender":["Printables to sell","Imprimibles para vender"],"Planners e materiais imprimíveis vendidos em marketplaces, no Brasil e fora, com poucos cliques.":["Planners and printables sold on marketplaces, at home and abroad, in a few clicks.","Planners e imprimibles vendidos en marketplaces, en tu país y fuera, con pocos clics."],"Sites para pequenos negócios":["Websites for small businesses","Sitios para pequeños negocios"],"Monte páginas de venda e sites simples para quem ainda não tem presença online.":["Build sales pages and simple websites for those who are not online yet.","Crea páginas de venta y sitios sencillos para quien aún no está en internet."],"Vídeos que viralizam":["Videos that go viral","Videos que se hacen virales"],"Formatos que costumam prender a atenção no Reels e no TikTok. Toque e crie o seu.":["Formats that tend to hold attention on Reels and TikTok. Tap and create yours.","Formatos que suelen captar la atención en Reels y TikTok. Toca y crea el tuyo."],"Antes e depois":["Before and after","Antes y después"],"3 erros":["3 mistakes","3 errores"],"POV":["POV","POV"],"Mito ou verdade":["Myth or truth","Mito o verdad"],"Bastidores":["Behind the scenes","Detrás de cámaras"],"Tutorial rápido":["Quick tutorial","Tutorial rápido"],"Olha a diferença em 7 dias":["Look at the difference in 7 days","Mira la diferencia en 7 días"],"3 erros que fazem você perder clientes":["3 mistakes that make you lose clients","3 errores que te hacen perder clientes"],"POV: você descobriu o atalho que ninguém conta":["POV: you found the shortcut nobody tells you","POV: descubriste el atajo que nadie cuenta"],"Mito ou verdade? A resposta vai te surpreender":["Myth or truth? The answer will surprise you","¿Mito o verdad? La respuesta te sorprenderá"],"Como é feito por trás das câmeras":["How it is made behind the scenes","Cómo se hace detrás de cámaras"],"Aprenda isso em 30 segundos":["Learn this in 30 seconds","Aprende esto en 30 segundos"],"Vídeo vertical no formato":["Vertical video in the format","Video vertical en el formato"],"Gancho":["Hook","Gancho"],"Continuar":["Continue","Continuar"],"Suas últimas criações":["Your latest creations","Tus últimas creaciones"],"Nada por aqui ainda. A primeira peça fica pronta em menos de um minuto.":["Nothing here yet. Your first piece is ready in under a minute.","Nada por aquí aún. Tu primera pieza está lista en menos de un minuto."],"Criar agora":["Create now","Crear ahora"],"Seu ritmo":["Your rhythm","Tu ritmo"],"Criações nos últimos 7 dias":["Creations in the last 7 days","Creaciones en los últimos 7 días"],"Meta":["Goal","Meta"],"por semana":["per week","por semana"],"Descreva o que você quer criar…":["Describe what you want to create…","Describe lo que quieres crear…"],"Menu":["Menu","Menú"],"O que você quer criar?":["What do you want to create?","¿Qué quieres crear?"],"Escolha um tipo. Depois é só escrever uma frase.":["Pick a type. Then just write one sentence.","Elige un tipo. Luego solo escribe una frase."],"Ver todas as ferramentas":["See all tools","Ver todas las herramientas"],"Escolha o jeito e descreva o que você quer.":["Pick the way and describe what you want.","Elige la forma y describe lo que quieres."],"Descreva em uma frase":["Describe it in one sentence","Descríbelo en una frase"],"opcional":["optional","opcional"],"Ex.: vídeo de 30 segundos apresentando minha barbearia, tom confiante":["E.g.: 30-second video presenting my barbershop, confident tone","Ej.: video de 30 segundos presentando mi barbería, tono seguro"],"Voltar":["Back","Volver"],"Fechar":["Close","Cerrar"],"Vídeo":["Video","Video"],"Foto":["Photo","Foto"],"Anúncio ou post":["Ad or post","Anuncio o post"],"E-book":["E-book","E-book"],"Marca":["Brand","Marca"],"Site ou página":["Website or page","Sitio o página"],"Reels, avatar falante e vídeos com IA":["Reels, talking avatar and AI videos","Reels, avatar parlante y videos con IA"],"Produto, retrato, UGC e cenários":["Product, portrait, UGC and scenes","Producto, retrato, UGC y escenarios"],"Posts, carrossel e anúncios que vendem":["Posts, carousels and ads that sell","Posts, carrusel y anuncios que venden"],"PLR, livros e materiais para vender":["PLR, books and materials to sell","PLR, libros y materiales para vender"],"Logo, identidade e banners":["Logo, identity and banners","Logo, identidad y banners"],"Landing page e site pronto":["Landing page and ready website","Landing page y sitio listo"],"agora":["now","ahora"],"Criação":["Creation","Creación"]})}catch(e){}
+}catch(e){console.warn("[ArkLab] v49.57 painel",e)}})();
+</script>
+
 </body>
 </html>
