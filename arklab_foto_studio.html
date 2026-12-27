@@ -3265,8 +3265,12 @@ for(let i=0;i<D.length;i+=4){let al=AD[i+3]/255;al=Math.max(0,Math.min(1,(al-.18
 async function avSprite(src,P,kind){try{if(!window.ARK_LIPPRO)return null;await ARK_LIPPRO.load();const lm=ARK_LIPPRO.lm;if(!lm)return null;
  const r0=P.W/P.H,ar=r0>1.5?"16:9":r0>1.15?"4:3":r0>.87?"1:1":r0>.65?"3:4":"9:16",mime=src.slice(5,src.indexOf(";")),data=src.split(",")[1],eye=kind==="blink";
  const keep=" Keep EVERYTHING else identical pixel by pixel: the same person and identity, same face shape, eyebrows, nose, beard, skin, hair, expression, head position, clothes, background, light and framing. Do not move the head, do not crop or zoom. No text.";
- const pr=eye?"Edit this exact image. Change ONLY the eyes: the person is in the middle of a natural blink, both eyes gently and fully closed with relaxed eyelids and natural eyelashes, the same skin around the eyes. Keep the mouth exactly as it is."+keep
-  :"Edit this exact image. Change ONLY the mouth: the person is speaking in a natural conversation, the mouth relaxed and naturally open about one finger width, as when saying 'ah', the upper front teeth naturally visible, the lower teeth slightly visible, natural tongue inside, realistic lips. Do not smile wider, keep the eyes as they are."+keep;
+ const MP={mouth:"the mouth relaxed and naturally open about one finger width, as when saying 'ah' in the middle of a word, the upper front teeth naturally visible, the lower teeth slightly visible, natural tongue inside",
+  half:"the lips just slightly parted, as in the middle of a soft syllable, a thin natural gap between the lips with only the edge of the upper front teeth barely visible",
+  wide:"saying 'ee': the lips relaxed and gently spread sideways, the teeth almost together and naturally visible between the lips, the mouth only slightly open",
+  round:"saying 'oo': the lips naturally rounded and pushed slightly forward into a small soft oval opening, no teeth showing"},
+  pr=eye?"Edit this exact image. Change ONLY the eyes: the person is in the middle of a natural blink, both eyes gently and fully closed with relaxed eyelids and natural eyelashes, the same skin around the eyes. Keep the mouth exactly as it is."+keep
+  :"Edit this exact image. Change ONLY the mouth: the person is speaking naturally in a calm conversation, "+(MP[kind]||MP.mouth)+", realistic natural lips with their real color and texture, natural beard and skin around the mouth. Do not smile, do not change the jaw width, keep the eyes as they are."+keep;
  const out=await genImage([{text:"Image to edit:"},{inlineData:{mimeType:mime,data}},{text:pr}],ar,pr);if(!out)return null;
  const ib=await avLoad(src),io=await avLoad(out),W=P.W,H=P.H;
  const det=im=>{const c=document.createElement("canvas"),k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const f=(lm.detect(c).faceLandmarks||[])[0];return f?f.map(p=>[p.x,p.y]):null};
@@ -3274,7 +3278,8 @@ async function avSprite(src,P,kind){try{if(!window.ARK_LIPPRO)return null;await 
  /* controle de qualidade: a IA realmente abriu a boca / fechou os olhos? */
  const dd=(f,a,b,w,h)=>Math.hypot((f[a][0]-f[b][0])*w,(f[a][1]-f[b][1])*h),iw=io.naturalWidth,ih=io.naturalHeight;
  if(eye){const ear=f=>(dd(f,159,145,1,1)/dd(f,33,133,1,1)+dd(f,386,374,1,1)/dd(f,362,263,1,1))/2,e0=ear(fb),e1=ear(fo);if(!(e1<e0*.55&&e1<.14))return null}
- else{const mo=(f,w,h)=>dd(f,13,14,w,h)/dd(f,61,291,w,h);if(!(mo(fo,iw,ih)>.12&&mo(fo,iw,ih)>mo(fb,W,H)+.08))return null}
+ else{const mo=(f,w,h)=>dd(f,13,14,w,h)/dd(f,61,291,w,h),mw0=(f,w,h)=>dd(f,61,291,w,h)/dd(f,234,454,w,h),o1=mo(fo,iw,ih),o0=mo(fb,W,H),w1=mw0(fo,iw,ih),w0=mw0(fb,W,H);
+  if(kind==="half"?!(o1>o0+.025&&o1<.24):kind==="wide"?!(w1>w0*1.025&&o1<.3):kind==="round"?!(w1<w0*.96&&o1>o0+.02):!(o1>.12&&o1>o0+.08))return null}
  /* semelhança (escala, rotação, posição) que leva a foto da IA para cima da original: olhos, nariz e laterais do rosto */
  const ids=eye?[1,2,6,168,234,454,127,356,61,291,152]:[33,133,362,263,1,6,168,234,454,127,356];const A=ids.map(i=>[fo[i][0]*iw,fo[i][1]*ih]),B=ids.map(i=>[fb[i][0]*W,fb[i][1]*H]);
  let ax=0,ay=0,bx=0,by=0;A.forEach((p,k)=>{ax+=p[0];ay+=p[1];bx+=B[k][0];by+=B[k][1]});const n=A.length;ax/=n;ay/=n;bx/=n;by/=n;let sxx=0,sxy=0,ss=0;A.forEach((p,k)=>{const x=p[0]-ax,y=p[1]-ay,u=B[k][0]-bx,v=B[k][1]-by;sxx+=x*u+y*v;sxy+=x*v-y*u;ss+=x*x+y*y});
@@ -3293,9 +3298,24 @@ async function avSprite(src,P,kind){try{if(!window.ARK_LIPPRO)return null;await 
  else{/* máscara da boca: do meio do buço até acima do queixo, bordas bem suaves */const cxm=(X(61)+X(291))/2,top=Y(2)+(Y(0)-Y(2))*.55,bot=Y(17)+(Y(152)-Y(17))*.32,rx=mw*.7,cym=(top+bot)/2,ry=(bot-top)/2,fe=Math.max(2,mw*.16);
   mg.filter=`blur(${fe.toFixed(1)}px)`;mg.beginPath();mg.ellipse(cxm,cym,rx,ry,rot,0,7);mg.fill();piv=(Y(13)+Y(0))/2}
  mg.filter="none";const MD=mg.getImageData(0,0,W,H).data;
- for(let i=0;i<D.length;i+=4){D[i]=Math.min(255,D[i]*gn[0]);D[i+1]=Math.min(255,D[i+1]*gn[1]);D[i+2]=Math.min(255,D[i+2]*gn[2]);D[i+3]=MD[i+3]}g.putImageData(ID,0,0);
+ for(let i=0;i<D.length;i+=4){D[i]=Math.min(255,D[i]*gn[0]);D[i+1]=Math.min(255,D[i+1]*gn[1]);D[i+2]=Math.min(255,D[i+2]*gn[2]);D[i+3]=MD[i+3]}
+ /* v49.61: TEXTURA REAL — a imagem da IA vem mais lisa que a foto (fica com cara de 3D/plástico). Onde a pele e a barba não mudaram, devolvemos o
+    detalhe fino da foto original (poros, pelos, granulado da câmera); onde mudou (lábios, dentes), realçamos o detalhe da própria IA na mesma medida da foto. */
+ {const bl=(cv,r)=>{const c=document.createElement("canvas");c.width=W;c.height=H;const q=c.getContext("2d",{willReadFrequently:!0});q.filter=`blur(${r}px)`;q.drawImage(cv,0,0);q.filter="none";return q.getImageData(0,0,W,H).data};
+  const sc=document.createElement("canvas");sc.width=W;sc.height=H;sc.getContext("2d").putImageData(ID,0,0);
+  const R=Math.max(1.2,W/900),BD=bcv.getContext("2d",{willReadFrequently:!0}).getImageData(0,0,W,H).data,BB=bl(bcv,R),SB=bl(sc,R);
+  let eb=0,es=0,ne=0;for(let i=0;i<D.length;i+=16)if(MD[i+3]>200){eb+=Math.abs(BD[i]-BB[i]);es+=Math.abs(D[i]-SB[i]);ne++}const gainS=ne&&es>0?Math.max(1,Math.min(2.6,eb/es)):1.3;
+  for(let i=0;i<D.length;i+=4){if(!MD[i+3])continue;const df=(Math.abs(SB[i]-BB[i])+Math.abs(SB[i+1]-BB[i+1])+Math.abs(SB[i+2]-BB[i+2]))/3,sim=1-Math.max(0,Math.min(1,(df-6)/22));
+   for(let k=0;k<3;k++){const j=i+k,v=SB[j]+sim*(BD[j]-BB[j])+(1-sim)*(D[j]-SB[j])*gainS;D[j]=v<0?0:v>255?255:v}}}
+ g.putImageData(ID,0,0);
  return{c:al,piv,W,H}}catch(e){console.warn("[ArkLab] "+(kind==="blink"?"piscar real":"boca real"),e);return null}}
 const avOpen=(src,P)=>avSprite(src,P,"mouth");
+/* v49.61: formatos reais da boca da própria pessoa (entreaberta, "a", "e/i", "o/u"), feitos UMA vez por avatar e reaproveitados em todas as cenas */
+const AVSET=new Map();
+function avShapes(src,P,st){const k=String(src.length)+":"+String(src).slice(-120);if(AVSET.has(k))return AVSET.get(k);
+ const pr=(async()=>{const o={};const L=[["mouth","Criando a boca real do avatar (dentes e lábios de verdade)…"],["half",""],["wide",""],["round",""],["blink","Criando a piscada real do avatar (olhos de verdade)…"]];
+  for(const[kd,msg]of L){if(kd==="blink"?window.ARK_BLINK_AI===!1:window.ARK_LIPOPEN_AI===!1)continue;if(kd!=="mouth"&&kd!=="blink"&&!o.mouth)continue;st&&st(T(msg||"Criando os formatos reais da boca do avatar…"));o[kd]=await avSprite(src,P,kd)}return o})();
+ AVSET.set(k,pr);return pr}
 /* v49.59: o corpo da pessoa vive sem deformar nada — respiração, balanço leve, aproximação de câmera e um leve "acompanhar" das sílabas fortes.
    A pessoa inteira se move como um bloco rígido (nenhuma parte do rosto é esticada), e o cenário se move menos que ela, como numa câmera real (paralaxe). */
 const avNz=(t,s)=>Math.sin(t*.61+s)*.5+Math.sin(t*1.13+s*1.7)*.3+Math.sin(t*2.07+s*2.3)*.2;
@@ -3308,6 +3328,7 @@ async function avDepth(E,k){try{if(window.ARK_NO3D||!E.p||typeof d3Model!=="func
  const r=await d3TO(p(c.toDataURL("image/jpeg",.9)),45e3),dc=r.depth.toCanvas(),bc=document.createElement("canvas");bc.width=dc.width;bc.height=dc.height;const g=bc.getContext("2d");g.filter="blur(3px)";g.drawImage(dc,0,0);
  const im=await avLoad(pc.toDataURL("image/jpeg",.92));D3.map.set(im.src,bc);E.pi=im;E.k3=k||0}catch(e){console.warn("[ArkLab] profundidade do cenário",e)}}
 window.__ARKOPEN=window.__ARKOPEN||new Map();window.ARK_AVDEPTH=avDepth;window.ARK_AVCOMPOSE=(E,t,c)=>avCompose(E,t,c);
+try{Object.assign(TR,{"Criando os formatos reais da boca do avatar…":["Creating the avatar's real mouth shapes…","Creando las formas reales de la boca del avatar…"]})}catch(e){}
 /* posição da pessoa no quadro (enquadramento da cena) */
 function avPlace(P,OW,OH,fk,orient){const bw=P.box[2]-P.box[0],bh=P.box[3]-P.box[1],z=fk==="close"?1.35:fk==="waist"?.86:1;let s=orient==="landscape"?OH*.96/bh:Math.max(OW*.98/bw,OH*.74/bh);s*=z;const top=OH*(fk==="close"?.07:fk==="waist"?.2:.13),cxp=orient==="landscape"?OW*.36:OW/2,bcx=(P.box[0]+P.box[2])/2;
  /* foto cortada embaixo (meio corpo): a pessoa vai até a borda de baixo do vídeo, sem "corte" visível */
@@ -3369,7 +3390,7 @@ Return ONLY {"title":"","avatar":"","gender":"F","kind":"","music":"","scenes":[
   let avSrc=per[0]?`data:${per[0].mimeType};base64,${per[0].data}`:null;
   if(!avSrc){st(T("Criando o avatar (boca fechada e natural, pronto para a sincronia labial)…"));const pp=`Create ONE ${ar} studio portrait photo of a real person: ${desc}. The person is ${mouth}. Framed from the waist up, centered, the whole head and shoulders inside the frame with space above the head. Soft, even, flattering key light on the face, natural skin texture, catchlights in the eyes, plain light-grey seamless studio background. ${sty} No text, captions, logos or watermarks.`;avSrc=await genImage([{text:pp}],ar,pp);B.avatar=avSrc}
   /* 1) recorte da pessoa: o mesmo rosto, pixel por pixel, em todas as cenas */
-  st(T("Recortando o avatar para manter o rosto 100% igual em todas as cenas…"));let P=null;try{P=await avCut(avSrc)}catch(e){console.warn("[ArkLab] recorte do avatar",e)}let PO=null;if(P&&window.ARK_LIPOPEN_AI!==!1){st(T("Criando a boca real do avatar (dentes e lábios de verdade)…"));PO=await avOpen(avSrc,P)}let PB=null;if(P&&window.ARK_BLINK_AI!==!1){st(T("Criando a piscada real do avatar (olhos de verdade)…"));PB=await avSprite(avSrc,P,"blink")}
+  st(T("Recortando o avatar para manter o rosto 100% igual em todas as cenas…"));let P=null;try{P=await avCut(avSrc)}catch(e){console.warn("[ArkLab] recorte do avatar",e)}let PO=null,PB=null,PS={};if(P){PS=await avShapes(avSrc,P,st)||{};PO=PS.mouth||null;PB=PS.blink||null}
   const PL=places.map(f=>`data:${f.mimeType};base64,${f.data}`),plateOf={},clipOf={};
   const platePrompt=s=>`Create ONE ${ar} realistic photo of an EMPTY background for a talking-head video: ${s.place||"a modern professional studio"}. Camera at chest height, as if a person were standing in the center foreground (but leave the foreground empty — nobody close to the camera). Natural life far in the background is welcome (a few people far away, softly out of focus). Shallow depth of field, beautiful soft bokeh, cinematic color grade, realistic light. ${sty} No text, captions, logos or watermarks.`;
   const gen=async s=>{const k=B.scenes.indexOf(s),fk=fr[k%fr.length],pi=PL.length?Math.min(PL.length-1,Math.floor(k*PL.length/B.scenes.length)):-1,pk=pi>=0?"pl"+pi:(s.place||"studio").toLowerCase();
@@ -3378,7 +3399,7 @@ Return ONLY {"title":"","avatar":"","gender":"F","kind":"","music":"","scenes":[
    if(vidBg&&pi<0){let cl=clipOf[pk];if(cl===undefined){s.busy="Buscando vídeo real para o fundo…";brGrid();cl=clipOf[pk]=await avClip(B,s).catch(()=>null);if(cl){try{cl.v=await avFrames(cl.url,OW,OH)}catch(e){cl=clipOf[pk]=null}}}if(cl&&cl.v){E.v=cl.v;s.cred=cl.cred;bgEl=cl.v.frames[0]}}
    if(!bgEl){let pu=plateOf[pk];if(!pu){s.busy="Criando o cenário com IA…";brGrid();pu=plateOf[pk]=pi>=0?PL[pi]:await genImage([{text:platePrompt(s)}],ar,platePrompt(s))}E.p=await avPlate(pu,OW,OH);bgEl=E.p}
    const L=avPlace(P,OW,OH,fk,orient);E.person=avPerson(P,L,OW,OH,bgEl);E.L=L;
-   const c=document.createElement("canvas");c.width=OW;c.height=OH;avCompose(E,0,c);const u=c.toDataURL("image/jpeg",.92);AVBG.set(avKey(u),E);E.mo={ph:k*1.37+.4};(PO||PB)&&window.__ARKOPEN.set(avKey(u),{c:PO&&PO.c,piv:PO?PO.piv:0,W:P.W,H:P.H,L:E.L,eye:PB&&PB.c});E.p&&!E.v&&avDepth(E,k);(window.__ARKNOLR||(window.__ARKNOLR=new Set())).add(avKey(u));return u};
+   const c=document.createElement("canvas");c.width=OW;c.height=OH;avCompose(E,0,c);const u=c.toDataURL("image/jpeg",.92);AVBG.set(avKey(u),E);E.mo={ph:k*1.37+.4};(PO||PB)&&window.__ARKOPEN.set(avKey(u),{c:PO&&PO.c,piv:PO?PO.piv:0,W:P.W,H:P.H,L:E.L,eye:PB&&PB.c,half:PS.half&&PS.half.c,wide:PS.wide&&PS.wide.c,round:PS.round&&PS.round.c});E.p&&!E.v&&avDepth(E,k);(window.__ARKNOLR||(window.__ARKNOLR=new Set())).add(avKey(u));return u};
   B.scenes=sc.map(s=>({line:s.line,image:s.place,place:s.place,search:s.search,alt:"",label:"",shot:"avatar",want:"img",talkable:!0,gen}));
   brVoInit(B);brGrid();await brScene(B,B.scenes[0],"img");
   let qi=1;await Promise.all([0,1,2].map(async w0=>{await new Promise(z=>setTimeout(z,w0*800));while(qi<B.scenes.length){const s=B.scenes[qi++];if(!s.u&&!s.busy)await brScene(B,s,"img")}}));await brFill(B,3);
@@ -15230,6 +15251,13 @@ function spMap(s,box,L,OP){const im=s.__im,SW=im.naturalWidth,SH=im.naturalHeigh
 function sprite(c,s,box,L,OP,on){const m=spMap(s,box,L,OP);if(on<.03)return!0;
  const a=Math.min(1,sst(.03,.38,on)),fy=.5+.5*Math.min(1,on/.85),py=m.oy+OP.piv*m.sy;
  c.save();c.globalAlpha=a;c.setTransform(1,0,0,1,0,0);c.translate(m.ox,py);c.scale(m.sx,m.sy*fy);c.translate(0,-OP.piv);c.imageSmoothingQuality="high";c.drawImage(OP.c,0,0);c.restore();return!0}
+/* v49.61: boca com vários formatos reais (entreaberta → "a"; "e/i" esticada; "o/u" arredondada; fechada em m/b/p) trocados suavemente pelo som de cada sílaba */
+function spriteV(c,s,box,L,OP,on,tth,prs,rnd){const m=spMap(s,box,L,OP),o=Math.max(0,Math.min(1,on)),p=Math.min(1,Math.max(0,prs||0)),r=Math.max(-1,Math.min(1,rnd||0));
+ /* pesos de cada formato real (a foto original é a boca fechada); depois "afiados" para quase sempre um formato dominar — sem lábio duplo */
+ const g=sst(.04,.3,o)*(1-p),aO=sst(.35,.85,o);let wR=OP.round?g*Math.max(0,r):0,wW=OP.wide?g*Math.min(1,Math.max(0,-r)+Math.max(0,tth||0)*.25):0;const rest=Math.max(0,g-wR-wW);
+ let wH=OP.half?rest*(1-aO):0,wO=rest*(OP.half?aO:1);const W0=[1-g,wH,wO,wW,wR],P=2.6;let sm=0;for(let k=0;k<5;k++){W0[k]=Math.pow(Math.max(0,W0[k]),P);sm+=W0[k]}if(sm<=1e-6)return!0;for(let k=0;k<5;k++)W0[k]/=sm;
+ if(W0[0]>.985)return!0;const IM=[null,OP.half,OP.c,OP.wide,OP.round];let C=W0[0];
+ for(let k=1;k<5;k++){const w=W0[k];if(!IM[k]||w<.004){continue}C+=w;const a=w/C;c.save();c.globalAlpha=Math.min(1,a);c.setTransform(1,0,0,1,0,0);c.translate(m.ox,m.oy);c.scale(m.sx,m.sy);c.imageSmoothingQuality="high";c.drawImage(IM[k],0,0);c.restore()}return!0}
 /* v49.59: piscada natural (a cada 2,5 a 5,5 s; fecha rápido, abre mais devagar; às vezes duas seguidas) */
 function blinkAt(t,ph){let x=.8+(ph||0)%1.7,i=0;const h=n=>{const v=Math.sin(n*127.1+(ph||0)*311.7)*43758.5453;return v-Math.floor(v)};while(x+.32<t&&i<400){x+=(h(i)<.12?.38:2.5+3*h(i+.5));i++}const d=t-x;if(d<0||d>.3)return 0;return d<.07?sst(0,.07,d):d<.11?1:1-sst(.11,.3,d)}
 function avMapBox(E,box,L){const T=E&&E.tf;if(!T)return box;const bx=(box[2]-box[0])/L.w,by=(box[3]-box[1])/L.h,ax=box[0]-bx*L.x,ay=box[1]-by*L.y;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -15258,7 +15286,7 @@ window.ARK_LIPWARP=function(c,s,t,box,W,H,M){
   /* suavização entre quadros: tira trancos de um quadro só sem atrasar a boca */
   {const sm=L.__sm||(L.__sm={t:-9,v:[0,0,0,0]}),dt=t-sm.t,v=[on,tth,prs,rnd];if(dt>0&&dt<.12){for(let j=0;j<4;j++){/* abre um pouco mais rápido do que fecha, como a fala real */const tau=j===2?.03:v[j]>sm.v[j]?.052:.075,k=1-Math.exp(-dt/tau);sm.v[j]+=(v[j]-sm.v[j])*k}}else sm.v=v.slice();sm.t=t;[on,tth,prs,rnd]=sm.v}
   if(on<.02&&prs<.05&&tth<.05){if(!(window.ARK_LIPSHARP!=null?+window.ARK_LIPSHARP:.55))return;on=0;tth=0;prs=0}
-  /* v49.58: abertura mais contida, como na fala real (a boca não fica escancarada) */on*=window.ARK_LIPOPEN!=null?+window.ARK_LIPOPEN:.72;tth*=.8;{const im=s.__im,OP=im&&window.__ARKOPEN&&__ARKOPEN.size&&__ARKOPEN.get(String(im.src||"").length+":"+String(im.src||"").slice(-96));if(OP&&OP.c&&!M&&sprite(c,s,box,L,OP,on/.72)){PRO.used++;return}}if(draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd)){PRO.used++;return}
+  /* v49.58: abertura mais contida, como na fala real (a boca não fica escancarada) */on*=window.ARK_LIPOPEN!=null?+window.ARK_LIPOPEN:.72;tth*=.8;{const im=s.__im,OP=im&&window.__ARKOPEN&&__ARKOPEN.size&&__ARKOPEN.get(String(im.src||"").length+":"+String(im.src||"").slice(-96));if(OP&&OP.c&&!M&&(OP.half||OP.wide||OP.round?spriteV(c,s,box,L,OP,on/.72,tth,prs,rnd):sprite(c,s,box,L,OP,on/.72))){PRO.used++;return}}if(draw(c,s,t,box,W,H,L,VZ,on,tth,prs,rnd)){PRO.used++;return}
  }catch(e){console.warn("[ArkLab] lip PRO",e);L&&(L.__pro=0)}
  return OLD.apply(this,arguments)};
 
@@ -15452,6 +15480,34 @@ try{const wrapE=f=>{if(!f||f.__lp)return f;const w=async function(a){if(PRO.st==
    try{if(!(cancel&&cancel.on)){await DN.prep(scs,srcs,st,cancel);NN&&NN.prep&&!(cancel&&cancel.on)&&await NN.prep(scs.filter(s=>!s.__dt),srcs,st,cancel)}}catch(e){console.warn("[ArkLab] Avatar Neural HD",e)}return r}}
  try{Object.assign(TR,{"Baixando o Avatar Neural HD (só na primeira vez, ~170 MB)…":["Downloading Neural HD Avatar (first time only, ~170 MB)…","Descargando el Avatar Neural HD (solo la primera vez, ~170 MB)…"],"Avatar Neural HD":["Neural HD Avatar","Avatar Neural HD"]})}catch(e){}
 }catch(e){console.warn("[ArkLab] v49.60 Avatar Neural HD",e)}})();
+/* v49.61: FREQUÊNCIAS DA VOZ → LÁBIOS. A boca passa a seguir o SOM real da locução, não só o texto: a 1ª formante (F1) diz o quanto a
+   mandíbula abre ("a" abre mais; "i" e "u" quase nada) e a 2ª (F2) diz se os lábios esticam ("i", "e") ou arredondam ("o", "u"). Leitura por LPC a cada 10 ms,
+   no próprio navegador, ~30 ms para 6 s de fala. Só ajusta a forma da boca: a sincronia (quando abre e fecha) continua a mesma que já foi aprovada. */
+(function(){try{
+function arkFormants(pcm,rate){const tr=10000,dec=Math.max(1,Math.round(rate/tr)),R=rate/dec;
+ /* passa-baixa simples + decimação */const N=Math.floor(pcm.length/dec),x=new Float32Array(N);{const k=dec;for(let i=0;i<N;i++){let s=0;for(let j=0;j<k;j++)s+=pcm[i*k+j]||0;x[i]=s/k}}
+ const x0=x.slice();for(let i=N-1;i>0;i--)x[i]-=.94*x[i-1];
+ const win=Math.round(R*.025),hop=Math.round(R*.01),ord=Math.min(14,2+Math.round(R/1000)),ham=new Float32Array(win);for(let i=0;i<win;i++)ham[i]=.54-.46*Math.cos(2*Math.PI*i/(win-1));
+ const out=[];let emax=1e-9;const fr=new Float32Array(win),r=new Float64Array(ord+1);
+ for(let s=0;s+win<=N;s+=hop){let e=0;for(let i=0;i<win;i++){fr[i]=x[s+i]*ham[i];e+=fr[i]*fr[i]}e=Math.sqrt(e/win);emax=Math.max(emax,e);
+  let zc=0;for(let i=1;i<win;i++)if((x0[s+i]>=0)!==(x0[s+i-1]>=0))zc++;
+  for(let k=0;k<=ord;k++){let a=0;for(let i=k;i<win;i++)a+=fr[i]*fr[i-k];r[k]=a}r[0]*=1.0001;
+  /* Levinson-Durbin */const a=new Float64Array(ord+1);a[0]=1;let err=r[0];if(err<=0){out.push({e,f1:0,f2:0,zc});continue}
+  for(let i=1;i<=ord;i++){let acc=r[i];for(let j=1;j<i;j++)acc+=a[j]*r[i-j];const k=-acc/err,tmp=a.slice();for(let j=1;j<i;j++)a[j]=tmp[j]+k*tmp[i-j];a[i]=k;err*=1-k*k}
+  /* raízes (Durand-Kerner) */const n=ord,re=new Float64Array(n),im=new Float64Array(n);for(let i=0;i<n;i++){const ang=2*Math.PI*i/n+.4;re[i]=.9*Math.cos(ang);im[i]=.9*Math.sin(ang)}
+  for(let it=0;it<60;it++){let mv=0;for(let i=0;i<n;i++){/* p(z) = z^n + a1 z^(n-1) + ... */let pr=1,pi=0;for(let j=1;j<=n;j++){const nr=pr*re[i]-pi*im[i]+a[j],ni=pr*im[i]+pi*re[i];pr=nr;pi=ni}
+    let dr=1,di=0;for(let j=0;j<n;j++){if(j===i)continue;const ar=re[i]-re[j],ai=im[i]-im[j],nr=dr*ar-di*ai,ni=dr*ai+di*ar;dr=nr;di=ni}const den=dr*dr+di*di||1e-12,qr=(pr*dr+pi*di)/den,qi=(pi*dr-pr*di)/den;re[i]-=qr;im[i]-=qi;mv=Math.max(mv,Math.abs(qr)+Math.abs(qi))}if(mv<1e-9)break}
+  const F=[];for(let i=0;i<n;i++){if(im[i]<=0)continue;const f=Math.atan2(im[i],re[i])*R/(2*Math.PI),bw=-Math.log(Math.hypot(re[i],im[i]))*R/Math.PI;if(f>180&&f<R/2-200&&bw<500)F.push(f)}F.sort((p,q)=>p-q);
+  out.push({e,f1:F[0]||0,f2:F[1]||0,zc})}
+ for(const o of out)o.v=o.e/emax>.08&&o.zc/win<.3&&o.f1>0?1:0;return{hz:100,fr:out}}
+ window.ARK_FORMANTS=arkFormants;const OV=window.ARK_VISEME;if(!OV)return;
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const APPLY=(v,s,t,M)=>{try{if(window.ARK_FMT===!1||!v||!(v.open>.01)||!s||M&&s.mouths&&s.mouths.length>1)return v;const A=s.audio;if(!A||!A.pcm||!A.rate)return v;
+   const FT=s.__fmt||(s.__fmt=arkFormants(A.pcm,A.rate));const rel=t-(s.aStart!=null?s.aStart:s.t0||0),fi=rel*FT.hz;if(fi<0||fi>=FT.fr.length)return v;
+   /* média ponderada de ±30 ms, só nos quadros com voz */let w=0,f1=0,f2=0;for(let d=-3;d<=3;d++){const o=FT.fr[Math.round(fi)+d];if(!o||!o.v||!o.f2)continue;const k=1-Math.abs(d)/4;w+=k;f1+=o.f1*k;f2+=o.f2*k}if(w<.6)return v;f1/=w;f2/=w;
+   const opF=cl((f1-280)/(720-280),0,1),rf=cl((1380-f2)/520,-1,1),gk=cl(w/2.5,0,1),S=window.ARK_FMT_W!=null?+window.ARK_FMT_W:1;
+   return{open:Math.max(0,v.open*(1+S*gk*(.9*opF-.45))),round:v.round*(1-.6*S*gk)+rf*.6*S*gk,teeth:Math.max(0,v.teeth*(1+S*gk*(rf<0?.35*-rf:-.4*rf))),press:v.press}}catch(e){return v}};window.ARK_FMT_APPLY=APPLY;window.ARK_VISEME=function(s,t,M){return APPLY(OV.apply(this,arguments),s,t,M)};
+}catch(e){console.warn("[ArkLab] v49.61 frequências da voz",e)}})();
 </script>
 <script id="v4946-vitrine3d">
 /* v49.46 — VITRINE: PRODUTO EM 3D REAL
@@ -15897,7 +15953,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
 </style>
 <script>
 /* v49.57 — PAINEL PREMIUM */
-(function(){try{window.ARK_VERSION="v49.60";
+(function(){try{window.ARK_VERSION="v49.61";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const fx=id=>{try{return byId(id)}catch(e){return null}};
  const on=()=>{try{return localStorage.getItem("ark_dash")!=="0"&&localStorage.getItem("ark_ui_simple")!=="0"}catch(e){return!0}};
