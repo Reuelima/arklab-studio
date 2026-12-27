@@ -3399,7 +3399,7 @@ Return ONLY {"title":"","avatar":"","gender":"F","kind":"","music":"","scenes":[
    if(vidBg&&pi<0){let cl=clipOf[pk];if(cl===undefined){s.busy="Buscando vídeo real para o fundo…";brGrid();cl=clipOf[pk]=await avClip(B,s).catch(()=>null);if(cl){try{cl.v=await avFrames(cl.url,OW,OH)}catch(e){cl=clipOf[pk]=null}}}if(cl&&cl.v){E.v=cl.v;s.cred=cl.cred;bgEl=cl.v.frames[0]}}
    if(!bgEl){let pu=plateOf[pk];if(!pu){s.busy="Criando o cenário com IA…";brGrid();pu=plateOf[pk]=pi>=0?PL[pi]:await genImage([{text:platePrompt(s)}],ar,platePrompt(s))}E.p=await avPlate(pu,OW,OH);bgEl=E.p}
    const L=avPlace(P,OW,OH,fk,orient);E.person=avPerson(P,L,OW,OH,bgEl);E.L=L;
-   const c=document.createElement("canvas");c.width=OW;c.height=OH;avCompose(E,0,c);const u=c.toDataURL("image/jpeg",.92);AVBG.set(avKey(u),E);E.mo={ph:k*1.37+.4};(PO||PB)&&window.__ARKOPEN.set(avKey(u),{c:PO&&PO.c,piv:PO?PO.piv:0,W:P.W,H:P.H,L:E.L,eye:PB&&PB.c,half:PS.half&&PS.half.c,wide:PS.wide&&PS.wide.c,round:PS.round&&PS.round.c});E.p&&!E.v&&avDepth(E,k);(window.__ARKNOLR||(window.__ARKNOLR=new Set())).add(avKey(u));return u};
+   const c=document.createElement("canvas");c.width=OW;c.height=OH;avCompose(E,0,c);const u=c.toDataURL("image/jpeg",.92);AVBG.set(avKey(u),E);E.mo={ph:k*1.37+.4};(PO||PB)&&window.__ARKOPEN.set(avKey(u),{c:PO&&PO.c,piv:PO?PO.piv:0,W:P.W,H:P.H,L:E.L,OW,OH,eye:PB&&PB.c,half:PS.half&&PS.half.c,wide:PS.wide&&PS.wide.c,round:PS.round&&PS.round.c});E.p&&!E.v&&avDepth(E,k);(window.__ARKNOLR||(window.__ARKNOLR=new Set())).add(avKey(u));return u};
   B.scenes=sc.map(s=>({line:s.line,image:s.place,place:s.place,search:s.search,alt:"",label:"",shot:"avatar",want:"img",talkable:!0,gen}));
   brVoInit(B);brGrid();await brScene(B,B.scenes[0],"img");
   let qi=1;await Promise.all([0,1,2].map(async w0=>{await new Promise(z=>setTimeout(z,w0*800));while(qi<B.scenes.length){const s=B.scenes[qi++];if(!s.u&&!s.busy)await brScene(B,s,"img")}}));await brFill(B,3);
@@ -8884,6 +8884,7 @@ window.ARK_LIVE=async function(scs,srcs,g,st,cancel,kind,vidset){
   const F=FACES.get(s.img);if(F&&s.segs&&s.segs.some(g=>g&&g.who)){s.mouths=F.map(o=>Object.assign({},o));if(s.cpos)Object.entries(s.cpos).forEach(([nm,pos])=>{if(!Array.isArray(pos)||s.mouths.some(o=>o.name&&o.name.toLowerCase()===nm.toLowerCase()))return;let best=null,bd=9;s.mouths.forEach(o=>{if(o.name)return;const d=Math.abs(o.cx-(+pos[0]))+Math.abs(o.y-(+pos[1]))*.5;d<bd&&(bd=d,best=o)});best&&(best.name=nm)});s.mouths.length>1&&nMulti++}
   /* v49.4 REGRA: cena com sincronia labial = SÓ a boca se mexe. Sem piscar, sem trocar a foto por versões da IA, sem balanço de cabeça/respiração e sem tremor de câmera — nada que deforme o rosto */
   s.live="lip";s.liveBase=s.img;s.liveAlts=[];s.eyesN=null;s.lmo=null;s.lipOnly=1});
+ try{window.ARK_ONETRACK&&window.ARK_ONETRACK(scs,srcs)}catch(e){console.warn("[ArkLab] rastreamento único",e)}
  const lmN=LM.session(nLip);window.__ARKLIP={scenes:scs.length,lip:nLip,multi:nMulti,faces:[...FACES.values()].reduce((q,f)=>Math.max(q,f.length),0),learned:lmN};console.info("[ArkLab] sincronia labial:",window.__ARKLIP);nLip&&st&&st(`🗣️ ${T("Sincronia labial pronta em")} ${nLip} ${T(nLip===1?"cena":"cenas")} · 🧠 ${T("modelo treinado com")} ${lmN} ${T(lmN===1?"vídeo":"vídeos")} · 🌊 ${T("ondas da voz:")} ${(LW.stats().frames/1000).toFixed(1)} ${T("mil quadros aprendidos")}`)};
 /* v48.9: sincronia labial com os lábios da PRÓPRIA foto — a IA só localiza a boca e os olhos; o movimento é feito na própria imagem (sem colar boca de outra foto) */
 const nb01=b=>{if(!b)return null;if(b.box_2d)b=b.box_2d;if(Array.isArray(b)&&b.length===4){let[y0,x0,y1,x1]=b.map(Number);const s=Math.max(y0,x0,y1,x1)>1.5?1000:1;b={x:x0/s,y:y0/s,w:(x1-x0)/s,h:(y1-y0)/s}}let x=+b.x,y=+b.y,w=+b.w,h=+b.h;if([x,y,w,h].some(v=>!isFinite(v)))return null;if(Math.max(x,y,w,h)>1.5){x/=1000;y/=1000;w/=1000;h/=1000}return w>0&&h>0&&w<.6&&h<.4&&x>=0&&y>=0&&x+w<=1.01&&y+h<=1.01?{x,y,w:Math.min(w,1-x),h:Math.min(h,1-y)}:null};
@@ -8933,12 +8934,13 @@ function lipZ(s){if(s.__z!==undefined)return s.__z;const a=s.audio;if(!a||!a.pcm
  const srt=Array.from(z).sort((p,q)=>p-q),md=srt[n>>1]||0,sp=((srt[Math.floor(n*.9)]||0)-(srt[Math.floor(n*.1)]||0))||1e-3;let v=0;for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,(z[i]-md)/sp*2));v+=(x-v)*.3;z[i]=v}s.__z=z;return z}
 window.ARK_LIPROUND=function(s,t){const z=lipZ(s);if(!z)return 0;const p=(t-(s.aStart!=null?s.aStart:s.t0||0))*60;if(p<0||p>=z.length-1)return 0;const i=p|0,f=p-i;return-(z[i]*(1-f)+z[i+1]*f)};
 /* v48.9: formatos de boca (método Rhubarb Lip Sync: A fechada p/b/m, B dentes, C aberta, D bem aberta, E arredondada, F bico, G f/v, X repouso) tirados do TEXTO da locução e alinhados aos trechos de voz do ÁUDIO */
-const VSH={A:{o:0,r:0,t:0,p:1},B:{o:.32,r:-.6,t:.9,p:0},C:{o:.62,r:-.3,t:.45,p:0},D:{o:1,r:-.1,t:.35,p:0},E:{o:.6,r:.55,t:.1,p:0},F:{o:.34,r:1,t:0,p:0},G:{o:.18,r:-.2,t:1,p:0},H:{o:.42,r:-.2,t:.55,p:0},X:{o:0,r:0,t:0,p:0}};
+const VSH={A:{o:0,r:0,t:0,p:1},B:{o:.32,r:-.6,t:.9,p:0},C:{o:.62,r:-.3,t:.45,p:0},D:{o:1,r:-.1,t:.35,p:0},E:{o:.6,r:.55,t:.1,p:0},F:{o:.34,r:1,t:0,p:0},G:{o:.18,r:-.2,t:1,p:0},H:{o:.42,r:-.2,t:.55,p:0},X:{o:0,r:0,t:0,p:0}};window.ARK_VSH=VSH;
 function g2v(w){w=String(w||"").toLowerCase().normalize("NFC");const out=[];for(let i=0;i<w.length;i++){const c=w[i],n=w[i+1]||"";
  if(/[áàâ]/.test(c))out.push(["D",2.3]);else if(/[aã]/.test(c))out.push([i>=w.length-2||c==="ã"?"C":"D",i>=w.length-2?1.6:2.1]);else if(/[eéê]/.test(c))out.push(["C",1.9]);else if(/[iíy]/.test(c))out.push(["B",1.6]);else if(/[oóôõ]/.test(c))out.push(["E",2]);else if(/[uúü]/.test(c))out.push(["F",1.7]);
  else if(/[mbp]/.test(c))out.push(["A",1]);else if(/[fv]/.test(c))out.push(["G",1]);else if(c==="l"&&n==="h"){out.push(["H",1]);i++}else if(c==="n"&&n==="h"){out.push(["H",1]);i++}else if(c==="c"&&n==="h"){out.push(["B",1]);i++}
  else if(/[lndtr]/.test(c))out.push(["H",.8]);else if(/[szçxjcg]/.test(c))out.push(["B",.9]);else if(/[kqw]/.test(c))out.push(["C",.8]);else if(/[a-z]/.test(c))out.push(["C",.7])}return out.length?out:[["C",1]]}
 function visTrack(s,key,tx,w0,w1){s.__vt=s.__vt||{};if(key in s.__vt)return s.__vt[key];const e=lipEnv(s),a=s.audio;tx=String(tx||"").replace(/^[^:\n]{1,24}:\s*/gm,"");if(!e||!a||!tx.trim())return s.__vt[key]=null;
+ /* v49.62: método fonético — fonemas reais alinhados no áudio (Viterbi); se não alinhar bem, segue o método anterior */try{const PA=window.ARK_PHONALIGN&&window.ARK_PHONALIGN(a.pcm,a.rate,tx,w0,w1);if(PA&&PA.length){s.__phon=1;return s.__vt[key]=PA}}catch(x){console.warn("[ArkLab] método fonético",x)}
  const n=e.length,f0=Math.max(0,Math.floor(w0*60)),f1=Math.min(n,Math.ceil(w1*60)),on=new Uint8Array(n);for(let i=f0;i<f1;i++)on[i]=e[i]>.1?1:0;for(let i=f0+1;i<f1-1;i++)if(!on[i]&&on[i-1]){let j=i;while(j<f1&&!on[j])j++;if(j<f1&&j-i<8)for(let q=i;q<j;q++)on[q]=1;i=j}
  const seg=[];for(let i=f0;i<f1;i++)if(on[i]){let j=i;while(j<f1&&on[j])j++;seg.push([i/60,j/60]);i=j}if(!seg.length)return s.__vt[key]=null;
  const tot=seg.reduce((q,x)=>q+x[1]-x[0],0),at=f=>{let r=f*tot;for(const[a0,a1]of seg){if(r<=a1-a0)return a0+r;r-=a1-a0}return seg[seg.length-1][1]};
@@ -8997,15 +8999,15 @@ const LW=(()=>{const K="ark_lipwave_v1",NB=6,CTX=3,DIM=(NB+1)*(2*CTX+1)+1,OUT=3;
   stats(){load();return{videos:M.n,frames:M.fr}},reset(){M={dim:DIM,n:0,fr:0,A:new Float64Array(DIM*DIM),B:new Float64Array(DIM*OUT),W:null};save()}}})();window.ARK_LIPWAVE=LW;
 function frameTrack(s,key,tx,w0,w1){s.__ft=s.__ft||{};if(key in s.__ft)return s.__ft[key];const tr=visTrack(s,key,tx,w0,w1),e=lipEnv(s);if(!tr||!e)return s.__ft[key]=null;
  const HZ=120,T0=Math.max(0,(isFinite(w0)?w0:0)-.2),T1=Math.min(e.length/60,(isFinite(w1)&&w1<1e8?w1:e.length/60)+.25),n=Math.max(4,Math.ceil((T1-T0)*HZ)+1);
- const O=new Float32Array(n),Rn=new Float32Array(n),TH=new Float32Array(n),P=new Float32Array(n),RAW=new Float32Array(n),TO=new Float32Array(n),TR=new Float32Array(n),TT=new Float32Array(n),WW=LW.weight(),MDL=LM.get(),LAG=MDL.lag||0,GN=MDL.gain||1;let ui=0;
+ const O=new Float32Array(n),Rn=new Float32Array(n),TH=new Float32Array(n),P=new Float32Array(n),RAW=new Float32Array(n),TO=new Float32Array(n),TR=new Float32Array(n),TT=new Float32Array(n),WW=s.__phon?0:LW.weight(),MDL=LM.get(),LAG=s.__phon?0:MDL.lag||0,GN=MDL.gain||1;let ui=0;
  for(let k=0;k<n;k++){const tt=T0+k/HZ+.035+LAG;while(ui<tr.length-1&&tr[ui].t1<tt)ui++;const u=tr[ui];let v=VSH.X;
-  if(u&&tt>=u.t0-.02&&tt<=u.t1+.02){const a=VSH[u.c]||VSH.X,nx=tr[ui+1]&&tr[ui+1].t0-u.t1<.12?VSH[tr[ui+1].c]||VSH.X:VSH.X,d=Math.max(.001,u.t1-u.t0),q=Math.max(0,Math.min(1,((tt-u.t0)/d-.5)/.5)),w=q*q*(3-2*q)*.65;v={o:a.o*(1-w)+nx.o*w,r:a.r*(1-w)+nx.r*w,t:a.t*(1-w)+nx.t*w,p:a.p*(1-w)+(nx.p||0)*w}}
-  const ep=Math.min(e.length-1.001,Math.max(0,(T0+k/HZ)*60)),ei=ep|0,lv=(e[ei]||0)*(1-(ep-ei))+(e[ei+1]||e[ei]||0)*(ep-ei),gate=Math.min(1,lv*3.2),loud=.7+.3*Math.min(1,lv*1.4);
+  if(u&&tt>=u.t0-.02&&tt<=u.t1+.02){const a=VSH[u.c]||VSH.X,nx=tr[ui+1]&&tr[ui+1].t0-u.t1<.12?VSH[tr[ui+1].c]||VSH.X:VSH.X,d=Math.max(.001,u.t1-u.t0),q=Math.max(0,Math.min(1,((tt-u.t0)/d-.5)/.5)),w=q*q*(3-2*q)*(s.__phon?window.__PHW||.4:.65);v={o:a.o*(1-w)+nx.o*w,r:a.r*(1-w)+nx.r*w,t:a.t*(1-w)+nx.t*w,p:a.p*(1-w)+(nx.p||0)*w}}
+  const ep=Math.min(e.length-1.001,Math.max(0,(T0+k/HZ)*60)),ei=ep|0,lv=(e[ei]||0)*(1-(ep-ei))+(e[ei+1]||e[ei]||0)*(ep-ei),gate=Math.min(1,lv*3.2),loud=s.__phon?(window.__PHA!=null?window.__PHA:.1)+(1-(window.__PHA!=null?window.__PHA:.1))*Math.min(1,lv*1.7):.7+.3*Math.min(1,lv*1.4);
   RAW[k]=v.o;TO[k]=v.o;TR[k]=v.r;TT[k]=v.t;let vo=v.o,vr=v.r,vt=v.t;if(WW>0&&v.p<.3){const pr=LW.predict(s,Math.round((T0+k/HZ)*60));if(pr){vo=vo*(1-WW)+Math.max(0,Math.min(1.1,pr[0]))*WW;vr=vr*(1-WW)+Math.max(0,Math.min(1,pr[1]))*WW;vt=vt*(1-WW)+Math.max(0,Math.min(1,pr[2]))*WW}}
   O[k]=Math.min(1.15,vo*gate*loud*GN);Rn[k]=vr*Math.min(1,gate*1.6);TH[k]=vt*Math.min(1,gate*1.5);P[k]=v.p*Math.min(1,gate*2)}
  try{LW.train(s,T0,HZ,TO,TR,TT,e)}catch(x){}
  const smooth=(A,tau)=>{const al=1-Math.exp(-1/(HZ*tau));let y=A[0];for(let k=0;k<n;k++){y+=(A[k]-y)*al;A[k]=y}y=A[n-1];for(let k=n-1;k>=0;k--){y+=(A[k]-y)*al;A[k]=y}};
- smooth(O,.05);smooth(Rn,.075);smooth(TH,.06);smooth(P,.026);smooth(O,.018);
+ smooth(O,s.__phon?(window.__PHT||.012):.05);smooth(Rn,s.__phon?.06:.075);smooth(TH,.06);smooth(P,.026);smooth(O,.018);
  /* v49.7: calibra o pico — a suavização corta metade da abertura de cada sílaba; aqui cada fala volta a abrir a boca por inteiro (fechamentos m/b/p continuam) */
  {const vs=[];for(let k=0;k<n;k++)if(O[k]>.05)vs.push(O[k]);if(vs.length>24){vs.sort((x,y)=>x-y);const p90=vs[Math.floor(vs.length*.9)],sc=Math.max(1,Math.min(2.3,.84/Math.max(.05,p90)));if(sc>1.02){for(let k=0;k<n;k++){O[k]=Math.min(1.1,O[k]*sc);TH[k]=Math.min(1,TH[k]*Math.sqrt(sc))}}s.__lipCal=sc}}
  for(let k=0;k<n;k++){if(O[k]>.04){const kk=k*60/HZ,j=Math.sin(kk*.37+key.length)*.5+Math.sin(kk*.113+1.7)*.5;O[k]*=1+.07*j}P[k]=Math.min(1,P[k]*1.6);if(P[k]>.25)O[k]*=1-Math.min(1,(P[k]-.25)*1.6)}
@@ -15505,9 +15507,115 @@ function arkFormants(pcm,rate){const tr=10000,dec=Math.max(1,Math.round(rate/tr)
  const APPLY=(v,s,t,M)=>{try{if(window.ARK_FMT===!1||!v||!(v.open>.01)||!s||M&&s.mouths&&s.mouths.length>1)return v;const A=s.audio;if(!A||!A.pcm||!A.rate)return v;
    const FT=s.__fmt||(s.__fmt=arkFormants(A.pcm,A.rate));const rel=t-(s.aStart!=null?s.aStart:s.t0||0),fi=rel*FT.hz;if(fi<0||fi>=FT.fr.length)return v;
    /* média ponderada de ±30 ms, só nos quadros com voz */let w=0,f1=0,f2=0;for(let d=-3;d<=3;d++){const o=FT.fr[Math.round(fi)+d];if(!o||!o.v||!o.f2)continue;const k=1-Math.abs(d)/4;w+=k;f1+=o.f1*k;f2+=o.f2*k}if(w<.6)return v;f1/=w;f2/=w;
-   const opF=cl((f1-280)/(720-280),0,1),rf=cl((1380-f2)/520,-1,1),gk=cl(w/2.5,0,1),S=window.ARK_FMT_W!=null?+window.ARK_FMT_W:1;
+   const opF=cl((f1-280)/(720-280),0,1),rf=cl((1380-f2)/520,-1,1),gk=cl(w/2.5,0,1),S=window.ARK_FMT_W!=null?+window.ARK_FMT_W:s.__phon?.35:1;
    return{open:Math.max(0,v.open*(1+S*gk*(.9*opF-.45))),round:v.round*(1-.6*S*gk)+rf*.6*S*gk,teeth:Math.max(0,v.teeth*(1+S*gk*(rf<0?.35*-rf:-.4*rf))),press:v.press}}catch(e){return v}};window.ARK_FMT_APPLY=APPLY;window.ARK_VISEME=function(s,t,M){return APPLY(OV.apply(this,arguments),s,t,M)};
 }catch(e){console.warn("[ArkLab] v49.61 frequências da voz",e)}})();
+/* v49.62: MÉTODO FONÉTICO — o avatar passa a "saber" os sons do português. O texto da locução vira fonemas reais (a mesma pronúncia
+   que a voz usa: tônica, vogais nasais, "t/d" chiados, "l" final em "u", "e/o" finais em "i/u") e cada fonema é ALINHADO no áudio, quadro a
+   quadro (10 ms), por um alinhador forçado (Viterbi) que escuta a voz: energia, ruído de "s/x/f", fechamento de "p/b/m" e as frequências
+   F1/F2 de cada vogal. Resultado: a boca fecha exatamente no "p", morde o lábio no "f/v", estica no "i", arredonda no "o/u", e as consoantes
+   de língua (t, d, n, l, r, k) herdam a forma da vogal vizinha, como numa pessoa real. Se o texto não bater com o áudio, volta ao método anterior. */
+(function(){try{
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* formas de boca por fonema: o=abertura, r=-1 esticado..+1 arredondado, t=dentes, p=lábios pressionados */
+const PH={a:[1,-.1,.35],ɐ:[.78,-.15,.4],æ:[.62,-.2,.45],ɛ:[.72,-.45,.5],e:[.5,-.6,.65],i:[.26,-.9,.85],y:[.24,-.85,.8],ə:[.4,-.2,.4],ɔ:[.76,.5,.15],o:[.52,.75,.05],ʊ:[.3,.9,0],u:[.27,1,0],j:[.22,-.8,.8],w:[.22,.95,0]};
+const VOW="aɐæɛeiyəɔoʊu",GLI="jw";
+function toks(ipa){/* IPA (formato Kokoro/ArkLab) → fonemas */const out=[];let st=0;const S=String(ipa||"").replace(/A/g,"ej").replace(/I/g,"aj").replace(/W/g,"aw").replace(/ʧ/g,"ʧ").replace(/ʤ/g,"ʤ").replace(/ɡ/g,"g");
+ for(let i=0;i<S.length;i++){const c=S[i];if(c==="ˈ"){st=2;continue}if(c==="ˌ"){st=1;continue}if(c===" "){out.push({p:"_",b:1});st=0;continue}
+  if(/[.,!?;:…]/.test(c)){out.push({p:"_",b:2});st=0;continue}if(c==="\u0303"){const l=out[out.length-1];l&&(l.n=1);continue}
+  if(c==="ŋ"){const l=out[out.length-1];l&&(l.n=1,l.d=(l.d||0)+.6);continue}
+  if(VOW.includes(c)){const prevV=out.length&&VOW.includes(out[out.length-1].p)&&!out[out.length-1].b;out.push({p:c,v:1,s:st,g:prevV&&"iuʊy".includes(c)?1:0});if(st&&!prevV)st=st;continue}
+  if(GLI.includes(c)){out.push({p:c,v:1,g:1,s:0});continue}
+  if("pbmfvtdnlɾrxkgszʃʒʧʤɲ".includes(c)){out.push({p:c});st=0;continue}}
+ /* acento só no 1º núcleo da sílaba marcada */let last=0;for(const t of out){if(t.v&&!t.g){if(t.s){last=t.s}else t.s=0}if(t.p==="_")last=0}
+ const r=[];for(const t of out){if(t.p==="_"&&(!r.length||r[r.length-1].p==="_")){if(r.length&&t.b>r[r.length-1].b)r[r.length-1].b=t.b;continue}r.push(t)}while(r.length&&r[r.length-1].p==="_")r.pop();return r}
+/* classe acústica de cada fonema */
+const CLS=p=>"pbmfvtdnlɾrxkgszʃʒʧʤɲ".includes(p)?{p:"P",t:"P",k:"P",b:"B",d:"B",g:"B",m:"N",n:"N",ɲ:"N",f:"F",v:"F",s:"S",z:"S",ʃ:"S",ʒ:"S",ʧ:"S",ʤ:"S",l:"L",ɾ:"T",r:"R",x:"R"}[p]:p==="_"?"_":"V";
+/* alvos de formantes (Hz, voz adulta) */const FT={a:[740,1300],ɐ:[620,1280],æ:[640,1450],ɛ:[590,1800],e:[430,2000],i:[300,2250],y:[320,2150],ə:[500,1450],ɔ:[600,950],o:[440,880],ʊ:[360,850],u:[330,800],j:[300,2200],w:[330,780]};
+/* duração esperada (quadros de 10 ms) e mínima */
+const DUR=t=>{const r=DUR0(t),l=PL.get(t.p+(t.s===2?"'":""));return l?[r[0]*.4+l*.6,r[1]]:r};
+const DUR0=t=>{const c=CLS(t.p);if(c==="V")return t.g?[5,2]:t.s===2?[12,4]:t.s===1?[8,3]:[7,3];if(c==="_")return t.b>1?[22,4]:[6,2];if(c==="T")return[4,2];if(c==="S")return[10,3];if(c==="P")return[8,3];if(c==="B")return[7,2];if(c==="N")return[7,2];if(c==="R")return[7,2];if(c==="F")return[9,3];return[6,2]};
+/* APRENDIZADO: a cada vídeo o software mede quanto dura cada som nesta voz e guarda neste navegador; o próximo alinhamento já
+   espera o ritmo real de cada fonema (vozes rápidas, lentas, femininas, masculinas) */
+const PL=(()=>{const K="ark_phon_v1";let m;try{m=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){m={}}m.d=m.d||{};m.n=m.n||0;
+ return{get:p=>{const q=m.d[p];return q&&q[1]>=6?q[0]:null},learn(seg){for(const g of seg){const p=g.u.p;if(p==="_")continue;const d=(g.t1-g.t0)*100,k=p+(g.u.s===2?"'":"");const q=m.d[k]||(m.d[k]=[d,0]);q[1]++;const al=Math.max(.06,1/(q[1]+1));q[0]+=(cl(d,1,40)-q[0])*al}m.n++;try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}},stats:()=>({videos:m.n,sons:Object.keys(m.d).length})}})();
+window.ARK_PHONLEARN=PL;
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],k=i+j+len/2,vr=re[k]*cr-im[k]*ci,vi=re[k]*ci+im[k]*cr;re[i+j]=ur+vr;im[i+j]=ui+vi;re[k]=ur-vr;im[k]=ui-vi;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}}
+function feats(pcm,rate){/* 100 quadros/s: energia (dB), parte aguda (s/x/f), parte grave (vozeado/nasal), F1/F2 */const dec=Math.max(1,Math.round(rate/16000)),R=rate/dec,N=Math.floor(pcm.length/dec),x=new Float32Array(N);
+ for(let i=0;i<N;i++){let s=0;for(let j=0;j<dec;j++)s+=pcm[i*dec+j]||0;x[i]=s/dec}const hop=Math.round(R/100),win=512,nF=Math.floor(N/hop),E=new Float32Array(nF),HF=new Float32Array(nF),LF=new Float32Array(nF),re=new Float32Array(win),im=new Float32Array(win),hz=R/win;
+ for(let f=0;f<nF;f++){const o=f*hop-win/2+hop/2;for(let i=0;i<win;i++){const v=x[o+i]||0;re[i]=v*(.5-.5*Math.cos(2*Math.PI*i/(win-1)));im[i]=0}fft(re,im);let tot=1e-12,hi=0,lo=0;
+  for(let k=2;k<win/2;k++){const p=re[k]*re[k]+im[k]*im[k],f0=k*hz;tot+=p;if(f0>3500)hi+=p;if(f0<900)lo+=p}E[f]=10*Math.log10(tot);HF[f]=hi/tot;LF[f]=lo/tot}
+ const srt=Array.from(E).sort((a,b)=>a-b),ref=srt[Math.floor(nF*.97)]||0;for(let f=0;f<nF;f++)E[f]-=ref;
+ let F1=new Float32Array(nF),F2=new Float32Array(nF);try{const A=window.ARK_FORMANTS&&window.ARK_FORMANTS(pcm,rate);if(A)for(let f=0;f<nF&&f<A.fr.length;f++){const q=A.fr[f];if(q.v){F1[f]=q.f1;F2[f]=q.f2}}}catch(e){}
+ /* normalização do falante (voz feminina/masculina) */const v1=[],v2=[];for(let f=0;f<nF;f++)if(F1[f]&&E[f]>-20){v1.push(F1[f]);v2.push(F2[f])}const md=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]||0};const k1=v1.length>20?cl(md(v1)/520,.8,1.4):1,k2=v2.length>20?cl(md(v2)/1500,.8,1.35):1;
+ return{n:nF,E,HF,LF,F1,F2,k1,k2}}
+function emit(F,f,t){const e=F.E[f],hf=F.HF[f],lf=F.LF[f],c=CLS(t.p);let s=0;
+ if(c==="_")return-Math.max(0,e+34)/2.5-(t.b>1?0:.4);
+ s-=Math.max(0,-36-e)/2.5;
+ if(c==="V"){s-=Math.max(0,-17-e)/3;s-=hf*8;const f1=F.F1[f],f2=F.F2[f],T=FT[t.p];if(f1&&T){const d=((f1-T[0]*F.k1)/170)**2+((f2-T[1]*F.k2)/420)**2;s-=Math.min(d,5)*.9}else s-=.6;if(t.g)s-=.3}
+ else if(c==="N"){s-=Math.abs(e+15)/5;s-=hf*7;s-=(1-lf)*2.5;const f1=F.F1[f];f1&&(s-=Math.max(0,f1-480*F.k1)/180)}
+ else if(c==="S"){s-=(1-Math.min(1,hf*1.6))*5;s-=Math.max(0,e+4)/4}
+ else if(c==="F"){s-=Math.abs(e+24)/6;s-=Math.abs(Math.min(1,hf*1.5)-.55)*3}
+ else if(c==="P"){s-=Math.max(0,e+24)/4}
+ else if(c==="B"){s-=Math.abs(e+21)/6;s-=hf*3}
+ else if(c==="L"){s-=Math.abs(e+11)/6;s-=hf*5;const f1=F.F1[f];f1&&(s-=Math.max(0,f1-520*F.k1)/200)}
+ else if(c==="T"){s-=Math.abs(e+12)/7;s-=hf*4}
+ else if(c==="R"){s-=Math.abs(e+20)/6;s-=Math.abs(Math.min(1,hf*1.4)-.4)*2.5}
+ return s}
+function align(F,ph,f0,f1){/* Viterbi com duração mínima por fonema e pausas opcionais entre palavras */const U=[{p:"_",b:3,opt:1}];for(const t of ph)U.push(t.p==="_"?Object.assign({opt:t.b<2?1:1},t):t);U.push({p:"_",b:3,opt:1});
+ const nF=f1-f0;let tot=0;for(const u of U)if(u.p!=="_")tot+=DUR(u)[0];let sp=0;for(let f=f0;f<f1;f++)F.E[f]>-30&&sp++;const rs=cl(sp/Math.max(1,tot),.55,1.8);
+ const S=[];U.forEach((u,ui)=>{let[ex,mn]=DUR(u);if(u.p!=="_"){ex*=rs;mn=Math.max(1,Math.round(mn*Math.min(1,rs)))}if(ui===0||ui===U.length-1){ex=Math.max(ex,30);mn=1}const loop=Math.log(1-1/Math.max(1.5,ex-mn+1)),out=Math.log(1/Math.max(1.5,ex-mn+1));for(let k=0;k<mn;k++)S.push({u:ui,last:k===mn-1,first:k===0,loop,out})});
+ const nS=S.length;if(nS>nF*1.05)return null;const firstOf=new Int32Array(U.length).fill(-1);S.forEach((s,i)=>{s.first&&(firstOf[s.u]=i)});
+ const NEG=-1e18;let D=new Float64Array(nS).fill(NEG),D2=new Float64Array(nS);const BP=new Int32Array(nF*nS);
+ const EM=new Float32Array(U.length);const fillEM=f=>{for(let u=0;u<U.length;u++)EM[u]=emit(F,f,U[u])};
+ fillEM(f0);D[0]=EM[0];if(U[0].opt)D[firstOf[1]]=EM[1];
+ for(let f=f0+1;f<f1;f++){fillEM(f);D2.fill(NEG);const bo=(f-f0)*nS;
+  for(let i=0;i<nS;i++){const di=D[i];if(di<=NEG/2)continue;const s=S[i];
+   /* ficar */if(s.last){const v=di+s.loop;if(v>D2[i]){D2[i]=v;BP[bo+i]=i}}
+   /* avançar */const go=s.last?di+s.out:di;if(i+1<nS){const v=go;if(v>D2[i+1]){D2[i+1]=v;BP[bo+i+1]=i}}
+   /* pular pausa opcional */if(s.last&&s.u+2<U.length&&U[s.u+1].opt){const j=firstOf[s.u+2],v=go+(U[s.u+1].b>1?-2.5:-.15);if(v>D2[j]){D2[j]=v;BP[bo+j]=i}}}
+  for(let i=0;i<nS;i++)D2[i]>NEG/2&&(D2[i]+=EM[S[i].u]);const t=D;D=D2;D2=t}
+ let end=nS-1;const pen=S[nS-1].u;{const j=firstOf[U.length-1];/* pode terminar no último fonema ou na pausa final */let lastPh=-1;for(let i=nS-1;i>=0;i--)if(S[i].u===U.length-2&&S[i].last){lastPh=i;break}if(lastPh>=0&&D[lastPh]>D[end])end=lastPh}
+ if(D[end]<=NEG/2)return null;const path=new Int32Array(nF);let i=end;for(let f=f1-1;f>=f0;f--){path[f-f0]=i;if(f>f0)i=BP[(f-f0)*nS+i]}
+ const seg=[];let cur=-1,st=0;for(let k=0;k<nF;k++){const u=S[path[k]].u;if(u!==cur){cur>=0&&seg.push({u:cur,a:st,b:k});cur=u;st=k}}seg.push({u:cur,a:st,b:nF});
+ /* qualidade: fala onde há som, pausa onde há silêncio */let ok=0,n=0;for(const g of seg){const isP=U[g.u].p==="_";for(let k=g.a;k<g.b;k++){const loud=F.E[f0+k]>-30,quiet=F.E[f0+k]<-40;if(loud||quiet){n++;if(loud&&!isP||quiet&&(isP||CLS(U[g.u].p)==="P"))ok++}}}
+ return{U,seg:seg.map(g=>({u:U[g.u],t0:(f0+g.a)/100,t1:(f0+g.b)/100})),q:n?ok/n:0}}
+/* fonema → forma de boca (com coarticulação: consoantes de língua herdam a vogal vizinha) */
+const VK={};function key(o,r,t,p){o=Math.round(o*40)/40;r=Math.round(r*20)/20;t=Math.round(t*20)/20;const k="ph"+o+"|"+r+"|"+t+"|"+p;VK[k]||(VK[k]={o,r,t,p});window.ARK_VSH&&!window.ARK_VSH[k]&&(window.ARK_VSH[k]=VK[k]);return k}
+function shapes(seg){const out=[];const vowelNear=(i,dir)=>{for(let j=i+dir;j>=0&&j<seg.length;j+=dir){const p=seg[j].u.p;if(p==="_")return null;if(CLS(p)==="V")return seg[j].u}return null};
+ for(let i=0;i<seg.length;i++){const g=seg[i],u=g.u,c=CLS(u.p);let k;
+  if(u.p==="_")k=u.b<2&&seg[i+1]&&"pbm".includes(seg[i+1].u.p)&&g.t1-g.t0<.25?"A":"X";
+  else if(c==="V"){const P=PH[u.p]||PH.ə,Q=window.__PHQ||[.9,.45],sm=u.g?.85:u.s===2?1:u.s===1?.9:Q[0],nz=u.n?.88:1;k=key((P[0]*(1-Q[1])+Q[1])*sm*nz,P[1],P[2],0)}
+  else if("pbm".includes(u.p))k="A";
+  else if("fv".includes(u.p))k="G";
+  else if("ʃʒʧʤ".includes(u.p)){const nv=vowelNear(i,1);k=key(.2,Math.max(.55,nv?(PH[nv.p]||PH.ə)[1]:0),.9,0)}
+  else if("sz".includes(u.p)){const nv=vowelNear(i,1);k=key(.14,nv?Math.min(-.3,(PH[nv.p]||PH.ə)[1]*.6):-.5,1,0)}
+  else{const nv=vowelNear(i,1)||vowelNear(i,-1),P=nv?PH[nv.p]||PH.ə:PH.ə,f={t:.36,d:.36,n:.34,l:.42,ɾ:.55,r:.48,x:.5,k:.5,g:.5,ɲ:.3}[u.p]||.4;k=key(P[0]*f*(window.__PHC||.35)+.04,P[1]*.85,Math.max(P[2],.55),0)}
+  out.push({c:k,t0:g.t0,t1:g.t1})}
+ /* p/b/m: lábios fechados no mínimo 45 ms, mesmo em fala rápida */for(let i=0;i<out.length;i++)if(out[i].c==="A"&&out[i].t1-out[i].t0<.045){const m=(out[i].t0+out[i].t1)/2;out[i].t0=Math.max(i?out[i-1].t0+.02:0,m-.0225);out[i].t1=m+.0225;i&&(out[i-1].t1=out[i].t0);out[i+1]&&(out[i+1].t0=Math.max(out[i+1].t0,out[i].t1))}
+ for(let i=out.length-1;i>=0;i--)if(!(out[i].t1>out[i].t0+.004))out.splice(i,1);
+ /* arredondamento antecipado: "o/u/ʃ" puxam o bico até 120 ms antes */for(let i=out.length-1;i>0;i--){const a=VK[out[i].c];if(!a||a.r<.5)continue;for(let j=i-1;j>=0&&out[i].t0-out[j].t1<.12;j--){const b=VK[out[j].c];if(!b||out[j].c==="A"||out[j].c==="G")break;if(CLS(seg[j].u.p)==="V")break;out[j].c=key(b.o,Math.max(b.r,a.r*.8),b.t,0)}}
+ return out}
+function isPT(tx){const t=" "+String(tx||"").toLowerCase()+" ";if(/[ãõçáéíóúâêô]/.test(t))return!0;const pt=(t.match(/ (de|que|não|com|para|uma|você|seu|sua|os|as|do|da|em|no|na|é|mais|como|por) /g)||[]).length,en=(t.match(/ (the|and|you|your|with|for|this|that|is|are|to|of|in|it) /g)||[]).length;return pt>=en&&pt>0}
+window.ARK_PHONALIGN=function(pcm,rate,tx,w0,w1){const G=window.PTG2P_FN||(window.ARK_KOKORO&&window.ARK_KOKORO.g2p);if(window.ARK_PHON===!1||!pcm||!rate||!isPT(tx)||!G)return null;
+ const ipa=G(tx),ph=toks(ipa);if(ph.length<2)return null;const F=feats(pcm,rate),f0=Math.max(0,Math.floor((isFinite(w0)?w0:0)*100)-5),f1=Math.min(F.n,Math.ceil((isFinite(w1)&&w1<1e8?w1:F.n/100)*100)+8);if(f1-f0<20)return null;
+ const A=align(F,ph,f0,f1);if(!A||A.q<.72){console.info("[ArkLab] método fonético: alinhamento fraco, usando o método anterior",A&&A.q);return null}
+ try{PL.learn(A.seg)}catch(e){}const out=shapes(A.seg);out.__q=A.q;out.__ph=A.seg;return out};
+window.__ARK_FON={toks,feats,align,shapes,isPT};
+}catch(e){console.warn("[ArkLab] v49.62 método fonético",e)}})();
+/* v49.62: RASTREAMENTO ÚNICO — no Avatar Falante PRO todas as cenas usam a MESMA foto recortada do avatar; agora a boca também é
+   localizada uma vez só: as medidas de cada cena voltam para a foto do avatar, o software tira o consenso (mediana) e recoloca a mesma
+   boca em todas as cenas pelo enquadramento conhecido. Sem boca "pulando" de tamanho ou de lugar de uma cena para outra. */
+(function(){try{
+window.ARK_ONETRACK=function(scs,srcs){if(window.ARK_ONEIMG===!1)return 0;const O=window.__ARKOPEN;if(!O||!O.get||!scs||!srcs)return 0;const K=u=>{u=String(u||"");return u.length+":"+u.slice(-96)},rows=[];
+ for(const s of scs){const b=s&&s.lips;if(!b||!(b.w>0)||s.mouths&&s.mouths.length>1)continue;const o=O.get(K(srcs[s.img]));if(!o||!o.L||!(o.L.w>0)||!(o.OW>0)||!(o.OH>0))continue;const W=o.OW,H=o.OH,L=o.L;
+  rows.push({s,W,H,L,a:{x:(b.x*W-L.x)/L.w,y:(b.y*H-L.y)/L.h,w:b.w*W/L.w,h:b.h*H/L.h,line:b.line!=null?(b.line*H-L.y)/L.h:null,ly:b.ly!=null?b.ly:null}})}
+ if(rows.length<2)return 0;const md=k=>{const v=rows.map(r=>r.a[k]).filter(x=>x!=null&&isFinite(x)).sort((p,q)=>p-q);return v.length?v[v.length>>1]:null};
+ const C={x:md("x"),y:md("y"),w:md("w"),h:md("h"),line:md("line"),ly:md("ly")};if(![C.x,C.y,C.w,C.h].every(v=>v!=null&&isFinite(v)))return 0;
+ for(const r of rows){const{W,H,L,s}=r,nb=Object.assign({},s.lips,{x:(L.x+C.x*L.w)/W,y:(L.y+C.y*L.h)/H,w:C.w*L.w/W,h:C.h*L.h/H,one:1});if(C.line!=null)nb.line=(L.y+C.line*L.h)/H;if(C.ly!=null)nb.ly=C.ly;s.lips=nb}
+ window.__ARKONE=rows.length;console.info("[ArkLab] rastreamento único da boca em",rows.length,"cenas");return rows.length};
+}catch(e){console.warn("[ArkLab] v49.62 rastreamento único",e)}})();
 </script>
 <script id="v4946-vitrine3d">
 /* v49.46 — VITRINE: PRODUTO EM 3D REAL
@@ -15953,7 +16061,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
 </style>
 <script>
 /* v49.57 — PAINEL PREMIUM */
-(function(){try{window.ARK_VERSION="v49.61";
+(function(){try{window.ARK_VERSION="v49.62";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const fx=id=>{try{return byId(id)}catch(e){return null}};
  const on=()=>{try{return localStorage.getItem("ark_dash")!=="0"&&localStorage.getItem("ark_ui_simple")!=="0"}catch(e){return!0}};
