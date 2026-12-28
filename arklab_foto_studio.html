@@ -3271,7 +3271,7 @@ async function avSprite(src,P,kind){try{if(!window.ARK_LIPPRO)return null;await 
   round:"saying 'oo': the lips naturally rounded and pushed slightly forward into a small soft oval opening, no teeth showing",closed:"the lips gently closed together and relaxed, as in a short pause between words, no teeth showing, both lips fully visible with their natural shape"},
   pr=eye?"Edit this exact image. Change ONLY the eyes: the person is in the middle of a natural blink, both eyes gently and fully closed with relaxed eyelids and natural eyelashes, the same skin around the eyes. Keep the mouth exactly as it is."+keep
   :"Edit this exact image. Change ONLY the mouth: the person is speaking naturally in a calm conversation, "+(MP[kind]||MP.mouth)+", realistic natural lips with their real color and texture, natural beard and skin around the mouth. Do not smile, do not change the jaw width, keep the eyes as they are."+keep;
- const out=await genImage([{text:"Image to edit:"},{inlineData:{mimeType:mime,data}},{text:pr}],ar,pr,window.ARK_AV2K===!1?{}:{imageSize:"2K"});if(!out)return null;
+ const out=await genImage([{text:"Image to edit:"},{inlineData:{mimeType:mime,data}},{text:pr}],ar,pr,window.ARK_AV2K===!0?{imageSize:"2K"}:{});if(!out)return null;
  const ib=await avLoad(src),io=await avLoad(out),W=P.W,H=P.H;
  const det=im=>{const c=document.createElement("canvas"),k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const f=(lm.detect(c).faceLandmarks||[])[0];return f?f.map(p=>[p.x,p.y]):null};
  const fb=det(ib),fo=det(io);if(!fb||!fo)return null;
@@ -15647,7 +15647,7 @@ window.ARK_LIPTONE=function(al,base,lm){const W=al.width,H=al.height,mw=lm.mw,x0
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 function build(OP){const L0=OP.lm.mouth,mw=L0.mw,W=OP.W,H=OP.H,B=L0.B;let lx=1e9,hx=-1e9;for(const p of B.slice(0,40)){lx=Math.min(lx,p[0]);hx=Math.max(hx,p[0])}
  const rx=Math.max(0,Math.floor(lx-mw*.75)),ry=Math.max(0,Math.floor(L0.nose[1]-mw*.12)),rx1=Math.min(W,Math.ceil(hx+mw*.75)),ry1=Math.min(H,Math.ceil(L0.chin[1]+mw*.2)),rw=rx1-rx,rh=ry1-ry;if(rw<16||rh<16)return null;
- const q=Math.min(1,Math.sqrt(320000/(rw*rh))),gw=Math.max(8,Math.round(rw*q)),gh=Math.max(8,Math.round(rh*q)),N=gw*gh;
+ const q=Math.min(1,Math.sqrt((window.__MROI||720000)/(rw*rh))),gw=Math.max(8,Math.round(rw*q)),gh=Math.max(8,Math.round(rh*q)),N=gw*gh;
  const grab=cv=>{const c=document.createElement("canvas");c.width=gw;c.height=gh;const g=c.getContext("2d",{willReadFrequently:!0});g.imageSmoothingQuality="high";g.drawImage(cv,rx,ry,rw,rh,0,0,gw,gh);return g.getImageData(0,0,gw,gh).data};
  const toG=p=>[(p[0]-rx)*q,(p[1]-ry)*q],U=new Float32Array(N),S={};
  const anc=L0.A.map(toG);for(let k=0;k<=5;k++){anc.push([gw*k/5,0],[gw*k/5,gh-1])}for(let k=1;k<4;k++){anc.push([0,gh*k/4],[gw-1,gh*k/4])}
@@ -15674,7 +15674,7 @@ window.ARK_SPRITEM=function(c,m,OP,on,tth,prs,rnd){let M=OP.__mf;if(M===void 0){
  const yU=curve(T,[20,21,22,23,24,25,26,27,28,29,30],gw),yD=curve(T,[20,30,31,32,33,34,35,36,37,38,39],gw);
  /* campo (alvo → imagem) numa malha grossa, separado para o lábio de cima e o de baixo */
  const field=(Q,ids)=>{const F=new Float32Array(nx*ny*2);for(let iy=0;iy<ny;iy++)for(let ix=0;ix<nx;ix++){const x=ix*ST,y=iy*ST;let sw=1e-6,sx=0,sy=0;for(const i of ids){const dx=x-T[i][0],dy=y-T[i][1],gg=Math.exp(-(dx*dx+dy*dy)*i2);sw+=gg;sx+=gg*(Q[i][0]-T[i][0]);sy+=gg*(Q[i][1]-T[i][1])}for(const a of anc){const dx=x-a[0],dy=y-a[1];sw+=Math.exp(-(dx*dx+dy*dy)*i2)}const n=(iy*nx+ix)*2;F[n]=sx/sw;F[n+1]=sy/sw}return F};
- const imgs=[[w0,B,BP]].concat(ws.map(([k,w])=>[w,S[k].d,S[k].P])).map(([w,d,P])=>({w,d,FU:field(P,UPI),FL:field(P,LOI)}));
+ const imgs=((L)=>{/* v49.66: um formato domina por vez (sem somar várias fotos da boca = sem fantasma/blur nos lábios e dentes) */const D=window.__MDOM!=null?window.__MDOM:3;let s0=0,s1=0;L.forEach(x=>s0+=x[0]);L.forEach(x=>{x[0]=Math.pow(Math.max(0,x[0]),D);s1+=x[0]});L.forEach(x=>x[0]*=s0/(s1||1));return L})([[w0,B,BP]].concat(ws.map(([k,w])=>[w,S[k].d,S[k].P]))).map(([w,d,P])=>({w,d,FU:field(P,UPI),FL:field(P,LOI)}));
  const fl=(F,x,y)=>{const gx=x/ST,gy=y/ST,ix=Math.min(nx-2,gx|0),iy=Math.min(ny-2,gy|0),fx=gx-ix,fy=gy-iy,a=(iy*nx+ix)*2,b=a+nx*2;return[(F[a]*(1-fx)+F[a+2]*fx)*(1-fy)+(F[b]*(1-fx)+F[b+2]*fx)*fy,(F[a+1]*(1-fx)+F[a+3]*fx)*(1-fy)+(F[b+1]*(1-fx)+F[b+3]*fx)*fy]};
  const smp=(d,x,y,k)=>{x=x<0?0:x>gw-1.001?gw-1.001:x;y=y<0?0:y>gh-1.001?gh-1.001:y;const xi=x|0,yi=y|0,fx=x-xi,fy=y-yi,i=(yi*gw+xi)*4+k,j=i+gw*4;return(d[i]*(1-fx)+d[i+4]*fx)*(1-fy)+(d[j]*(1-fx)+d[j+4]*fx)*fy};
  for(let y=0,j=0;y<gh;y++)for(let x=0;x<gw;x++,j++){if(U[j]<.004){od[j*4+3]=0;continue}const e=E[j],up=y<(yU[x]+yD[x])*.5;let R=0,G=0,Bc=0,r0=0,g0=0,b0=0;
@@ -15682,7 +15682,7 @@ window.ARK_SPRITEM=function(c,m,OP,on,tth,prs,rnd){let M=OP.__mf;if(M===void 0){
    if(n===0){r0=cr;g0=cgc;b0=cb;R+=im.w*cr;G+=im.w*cgc;Bc+=im.w*cb}else{const a=smp(im.d,sx,sy,3)/255;R+=im.w*(a*cr+(1-a)*r0);G+=im.w*(a*cgc+(1-a)*g0);Bc+=im.w*(a*cb+(1-a)*b0)}}
   const q4=j*4;od[q4]=R;od[q4+1]=G;od[q4+2]=Bc;od[q4+3]=255*U[j]*fade}
  /* v49.65: nitidez — a deformação reamostra a boca e deixava a região mais lisa que o resto do rosto; um realce leve (3x3) devolve a textura */
- {const A=window.__MSH!=null?window.__MSH:.55;if(A>0){const sd=M.SH||(M.SH=new Uint8ClampedArray(od.length));sd.set(od);for(let y=1;y<gh-1;y++)for(let x=1;x<gw-1;x++){const j=(y*gw+x)*4;if(!sd[j+3])continue;for(let k=0;k<3;k++){const c0=sd[j+k],b=(sd[j+k-4]+sd[j+k+4]+sd[j+k-gw*4]+sd[j+k+gw*4])*.25;od[j+k]=c0+A*(c0-b)}}}}
+ {const A=window.__MSH!=null?window.__MSH:.7;if(A>0){const sd=M.SH||(M.SH=new Uint8ClampedArray(od.length));sd.set(od);for(let y=1;y<gh-1;y++)for(let x=1;x<gw-1;x++){const j=(y*gw+x)*4;if(!sd[j+3])continue;for(let k=0;k<3;k++){const c0=sd[j+k],b=(sd[j+k-4]+sd[j+k+4]+sd[j+k-gw*4]+sd[j+k+gw*4])*.25;od[j+k]=c0+A*(c0-b)}}}}
  M.cg.putImageData(ID,0,0);c.save();c.setTransform(1,0,0,1,0,0);c.translate(m.ox,m.oy);c.scale(m.sx,m.sy);c.imageSmoothingQuality="high";c.drawImage(M.cv,0,0,gw,gh,M.rx,M.ry,M.rw,M.rh);c.restore();
  /* MANDÍBULA (v49.64): o queixo desce junto com o lábio de baixo, deformando a própria imagem final (sem emenda de cor).
     Nas referências o queixo se move 4–6x mais que no nosso; boca que abre com o queixo parado é o que dava o efeito "3D". */
@@ -15694,28 +15694,39 @@ window.ARK_SPRITEM=function(c,m,OP,on,tth,prs,rnd){let M=OP.__mf;if(M===void 0){
     c.putImageData(dst,X0,Y0)}}}}catch(e){console.warn("[ArkLab] mandíbula",e);window.ARK_JAW=!1}
  window.__ARKMORPH=(window.__ARKMORPH||0)+1;return!0};
 }catch(e){console.warn("[ArkLab] v49.63/64 boca fluida",e)}})();
-/* v49.65: MODELO DO AVATAR EM 2K — antes de criar as bocas, a foto enviada (ou gerada) vira um retrato 2K nítido da MESMA pessoa,
+/* v49.65/66: MODELO DO AVATAR EM 2K — antes de criar as bocas, a foto enviada (ou gerada) vira um retrato 2K nítido da MESMA pessoa,
    no padrão das plataformas de avatar (HeyGen, Google Vids/Veo): lábios levemente entreabertos com os dentes de cima aparecendo,
    rosto nítido e luz suave. Um controle de qualidade compara o rosto (proporções, posição e enquadramento) com a foto original;
    se a IA mudar a pessoa ou não mostrar os dentes, o app usa a foto original. Todas as bocas passam a ser geradas em 2K. */
 (function(){try{
 const T=s=>{try{return I18N.t(s)}catch(e){return s}};
-try{Object.assign(TR,{"Criando o modelo do avatar em 2K, com os dentes aparecendo…":["Creating the 2K avatar model, with the teeth showing…","Creando el modelo del avatar en 2K, con los dientes a la vista…"]})}catch(e){}
+try{Object.assign(TR,{"Criando o modelo do avatar em 2K, com os dentes aparecendo…":["Creating the 2K avatar model, with the teeth showing…","Creando el modelo del avatar en 2K, con los dientes a la vista…"],"O modelo 2K não ficou igual ao rosto enviado; usando a sua foto original.":["The 2K model did not match the uploaded face; using your original photo.","El modelo 2K no quedó igual al rostro enviado; usando tu foto original."]})}catch(e){}
 const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 async function face(im){await ARK_LIPPRO.load();const lm=ARK_LIPPRO.lm;if(!lm)return null;const c=document.createElement("canvas"),k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const f=(lm.detect(c).faceLandmarks||[])[0];return f?f.map(p=>[p.x*im.naturalWidth,p.y*im.naturalHeight]):null}
 const d=(f,a,b)=>Math.hypot(f[a][0]-f[b][0],f[a][1]-f[b][1]);
-async function qc(src,out){try{if(!window.ARK_LIPPRO)return!0;const a=await load(src),b=await load(out),A=await face(a),B=await face(b);if(!A||!B)return!1;
+/* v49.66: em vez de recusar quando a IA mexe um pouco no enquadramento, o modelo é ALINHADO à foto original pelos pontos do rosto
+   (olhos, nariz, queixo e laterais). Só é recusado se o rosto mudar de forma (outra pessoa) ou se a boca não mostrar os dentes. */
+const ID=[33,263,133,362,1,168,6,152,234,454,10,61,291];
+async function qc(src,out){try{if(!window.ARK_LIPPRO)return null;const a=await load(src),b=await load(out),A=await face(a),B=await face(b);if(!A||!B){console.info("[ArkLab] modelo 2K: rosto não encontrado");return null}
  const io=f=>d(f,33,263),r=(f,x,y)=>d(f,x,y)/io(f),near=(x,y,t)=>Math.abs(x/y-1)<t;
- /* mesma pessoa: proporções do rosto */if(!near(r(A,1,152),r(B,1,152),.08)||!near(r(A,234,454),r(B,234,454),.07)||!near(r(A,61,291),r(B,61,291),.14))return!1;
- /* mesmo enquadramento: tamanho e posição do rosto na foto */const sa=io(A)/a.naturalWidth,sb=io(B)/b.naturalWidth;if(!near(sa,sb,.1))return!1;if(Math.abs(A[1][0]/a.naturalWidth-B[1][0]/b.naturalWidth)>.05||Math.abs(A[1][1]/a.naturalHeight-B[1][1]/b.naturalHeight)>.05)return!1;
- /* dentes aparecendo: boca levemente entreaberta (nem fechada, nem escancarada) */const o=d(B,13,14)/d(B,61,291);return o>.04&&o<.26}catch(e){console.warn("[ArkLab] modelo 2K (controle)",e);return!1}}
+ if(!near(r(A,1,152),r(B,1,152),.13)||!near(r(A,234,454),r(B,234,454),.11)||!near(r(A,33,1),r(B,33,1),.13)){console.info("[ArkLab] modelo 2K: proporções do rosto mudaram");return null}
+ const o=d(B,13,14)/d(B,61,291);if(!(o>.03&&o<.34)){console.info("[ArkLab] modelo 2K: boca sem dentes à mostra ("+o.toFixed(3)+")");return null}
+ /* semelhança (escala+rotação+posição) que leva os pontos do modelo aos da foto original */
+ let mx=0,my=0,nx=0,ny=0;const n=ID.length;ID.forEach(i=>{mx+=B[i][0];my+=B[i][1];nx+=A[i][0];ny+=A[i][1]});mx/=n;my/=n;nx/=n;ny/=n;
+ let sr=0,si=0,ss=0;ID.forEach(i=>{const px=B[i][0]-mx,py=B[i][1]-my,qx=A[i][0]-nx,qy=A[i][1]-ny;sr+=px*qx+py*qy;si+=px*qy-py*qx;ss+=px*px+py*py});
+ const ar=sr/ss,ai=si/ss,bx=nx-(ar*mx-ai*my),by=ny-(ai*mx+ar*my);
+ let err=0;ID.filter(i=>i!==61&&i!==291).forEach(i=>{const x=ar*B[i][0]-ai*B[i][1]+bx,y=ai*B[i][0]+ar*B[i][1]+by;err+=Math.hypot(x-A[i][0],y-A[i][1])});err/=(n-2)*io(A);
+ if(err>.075){console.info("[ArkLab] modelo 2K: rosto diferente do original ("+err.toFixed(3)+")");return null}
+ const W=a.naturalWidth,H=a.naturalHeight,k=Math.max(1,2048/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext("2d");x.imageSmoothingQuality="high";
+ x.drawImage(a,0,0,c.width,c.height);x.setTransform(k*ar,k*ai,-k*ai,k*ar,k*bx,k*by);x.drawImage(b,0,0);x.setTransform(1,0,0,1,0,0);
+ return c.toDataURL("image/jpeg",.95)}catch(e){console.warn("[ArkLab] modelo 2K (controle)",e);return null}}
 window.ARK_AVMODEL2K=function(src,ar,st){if(window.ARK_AVMODEL===!1||!src)return Promise.resolve(null);const K=String(src.length)+":"+String(src).slice(-120),C=window.__AVM||(window.__AVM=new Map());if(C.has(K))return C.get(K);
  const p=(async()=>{try{st&&st(T("Criando o modelo do avatar em 2K, com os dentes aparecendo…"));let base=src;try{if(typeof sharpUp==="function"){const u=await sharpUp(src,2048);u&&u.src&&(base=u.src)}}catch(e){}
   const mime=base.slice(5,base.indexOf(";")),data=base.split(",")[1];
   const pr="Edit this exact photo into a sharp, high-resolution 2K portrait of the SAME real person, for a professional talking-avatar video. Keep the identity EXACTLY: the same face shape, eyes, eyebrows, nose, beard, skin tone, hair, age, clothes, pose, head position, framing, camera distance and background. Change ONLY the mouth and the image quality: the lips relaxed and slightly parted as in the middle of natural speech, the upper front teeth naturally visible (natural and clean, not exaggerated), no smile, relaxed jaw. Make the face crisp and detailed: natural skin texture, sharp lips, sharp teeth, sharp eyes, soft even light on the face. Do not crop, zoom or move the person. No text.";
   for(let a=0;a<2;a++){let out=null;try{out=await genImage([{text:"Image to edit:"},{inlineData:{mimeType:mime,data}},{text:pr}],ar,pr,{imageSize:"2K"})}catch(e){}if(!out)continue;
-   if(await qc(src,out)){try{if(typeof sharpUp==="function"){const u=await sharpUp(out,2048);u&&u.src&&(out=u.src)}}catch(e){}console.info("[ArkLab] modelo 2K do avatar pronto");return out}}
-  console.info("[ArkLab] modelo 2K recusado pelo controle de qualidade; usando a foto original");return null}catch(e){console.warn("[ArkLab] modelo 2K",e);return null}})();
+   const al=await qc(src,out);if(al){console.info("[ArkLab] modelo 2K do avatar pronto (alinhado à foto original)");return al}}
+  console.info("[ArkLab] modelo 2K recusado pelo controle de qualidade; usando a foto original");st&&st(T("O modelo 2K não ficou igual ao rosto enviado; usando a sua foto original."));return null}catch(e){console.warn("[ArkLab] modelo 2K",e);return null}})();
  C.set(K,p);return p};
 }catch(e){console.warn("[ArkLab] v49.65 modelo 2K",e)}})();
 </script>
@@ -16163,7 +16174,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
 </style>
 <script>
 /* v49.57 — PAINEL PREMIUM */
-(function(){try{window.ARK_VERSION="v49.65";
+(function(){try{window.ARK_VERSION="v49.66";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const fx=id=>{try{return byId(id)}catch(e){return null}};
  const on=()=>{try{return localStorage.getItem("ark_dash")!=="0"&&localStorage.getItem("ark_ui_simple")!=="0"}catch(e){return!0}};
