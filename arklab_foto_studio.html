@@ -9002,7 +9002,7 @@ const LW=(()=>{const K="ark_lipwave_v1",NB=6,CTX=3,DIM=(NB+1)*(2*CTX+1)+1,OUT=3;
   stats(){load();return{videos:M.n,frames:M.fr}},reset(){M={dim:DIM,n:0,fr:0,A:new Float64Array(DIM*DIM),B:new Float64Array(DIM*OUT),W:null};save()}}})();window.ARK_LIPWAVE=LW;
 function frameTrack(s,key,tx,w0,w1){s.__ft=s.__ft||{};if(key in s.__ft)return s.__ft[key];const tr=visTrack(s,key,tx,w0,w1),e=lipEnv(s);if(!tr||!e)return s.__ft[key]=null;
  const HZ=120,T0=Math.max(0,(isFinite(w0)?w0:0)-.2),T1=Math.min(e.length/60,(isFinite(w1)&&w1<1e8?w1:e.length/60)+.25),n=Math.max(4,Math.ceil((T1-T0)*HZ)+1);
- const O=new Float32Array(n),Rn=new Float32Array(n),TH=new Float32Array(n),P=new Float32Array(n),RAW=new Float32Array(n),TO=new Float32Array(n),TR=new Float32Array(n),TT=new Float32Array(n),WW=s.__phon?0:LW.weight(),MDL=LM.get(),LAG=s.__phon?(window.__PHL!=null?window.__PHL:.2):MDL.lag||0,GN=MDL.gain||1;let ui=0;
+ const O=new Float32Array(n),Rn=new Float32Array(n),TH=new Float32Array(n),P=new Float32Array(n),RAW=new Float32Array(n),TO=new Float32Array(n),TR=new Float32Array(n),TT=new Float32Array(n),WW=s.__phon?0:LW.weight(),MDL=LM.get(),LAG=s.__phon?(window.__PHL!=null?window.__PHL:.3):MDL.lag||0,GN=MDL.gain||1;let ui=0;
  for(let k=0;k<n;k++){const tt=T0+k/HZ+.035+LAG;while(ui<tr.length-1&&tr[ui].t1<tt)ui++;const u=tr[ui];let v=VSH.X;
   if(u&&tt>=u.t0-.02&&tt<=u.t1+.02){const a=VSH[u.c]||VSH.X,nx=tr[ui+1]&&tr[ui+1].t0-u.t1<.12?VSH[tr[ui+1].c]||VSH.X:VSH.X,d=Math.max(.001,u.t1-u.t0),q=Math.max(0,Math.min(1,((tt-u.t0)/d-.5)/.5)),w=q*q*(3-2*q)*(s.__phon?window.__PHW||.2:.65);v={o:a.o*(1-w)+nx.o*w,r:a.r*(1-w)+nx.r*w,t:a.t*(1-w)+nx.t*w,p:a.p*(1-w)+(nx.p||0)*w}}
   const ep=Math.min(e.length-1.001,Math.max(0,(T0+k/HZ)*60)),ei=ep|0,lv=(e[ei]||0)*(1-(ep-ei))+(e[ei+1]||e[ei]||0)*(ep-ei),gate=Math.min(1,lv*3.2),loud=s.__phon?(window.__PHA!=null?window.__PHA:.3)+(1-(window.__PHA!=null?window.__PHA:.3))*Math.min(1,lv*1.7):.7+.3*Math.min(1,lv*1.4);
@@ -15647,7 +15647,7 @@ window.ARK_LIPTONE=function(al,base,lm){const W=al.width,H=al.height,mw=lm.mw,x0
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 function build(OP){const L0=OP.lm.mouth,mw=L0.mw,W=OP.W,H=OP.H,B=L0.B;let lx=1e9,hx=-1e9;for(const p of B.slice(0,40)){lx=Math.min(lx,p[0]);hx=Math.max(hx,p[0])}
  const rx=Math.max(0,Math.floor(lx-mw*.75)),ry=Math.max(0,Math.floor(L0.nose[1]-mw*.12)),rx1=Math.min(W,Math.ceil(hx+mw*.75)),ry1=Math.min(H,Math.ceil(L0.chin[1]+mw*.2)),rw=rx1-rx,rh=ry1-ry;if(rw<16||rh<16)return null;
- const q=Math.min(1,Math.sqrt((window.__MROI||720000)/(rw*rh))),gw=Math.max(8,Math.round(rw*q)),gh=Math.max(8,Math.round(rh*q)),N=gw*gh;
+ const q=Math.min(1,Math.sqrt((window.__MROI||(OP.__slow?340000:720000))/(rw*rh))),gw=Math.max(8,Math.round(rw*q)),gh=Math.max(8,Math.round(rh*q)),N=gw*gh;
  const grab=cv=>{const c=document.createElement("canvas");c.width=gw;c.height=gh;const g=c.getContext("2d",{willReadFrequently:!0});g.imageSmoothingQuality="high";g.drawImage(cv,rx,ry,rw,rh,0,0,gw,gh);return g.getImageData(0,0,gw,gh).data};
  const toG=p=>[(p[0]-rx)*q,(p[1]-ry)*q],U=new Float32Array(N),S={};
  const anc=L0.A.map(toG);for(let k=0;k<=5;k++){anc.push([gw*k/5,0],[gw*k/5,gh-1])}for(let k=1;k<4;k++){anc.push([0,gh*k/4],[gw-1,gh*k/4])}
@@ -15659,17 +15659,17 @@ function build(OP){const L0=OP.lm.mouth,mw=L0.mw,W=OP.W,H=OP.H,B=L0.B;let lx=1e9
 /* lados da boca: 0..10 contorno de cima, 11..19 contorno de baixo, 20..30 dentro em cima, 31..39 dentro embaixo, 40.. queixo */
 const UPI=[0,1,2,3,4,5,6,7,8,9,10,20,21,22,23,24,25,26,27,28,29,30],LOI=[0,10,11,12,13,14,15,16,17,18,19,20,30,31,32,33,34,35,36,37,38,39];for(let k=40;k<69;k++)LOI.push(k);
 function curve(P,ids,gw){/* y da curva em cada coluna */const pts=ids.map(i=>P[i]).sort((a,b)=>a[0]-b[0]),y=new Float32Array(gw);for(let x=0;x<gw;x++){if(x<=pts[0][0]){y[x]=pts[0][1];continue}if(x>=pts[pts.length-1][0]){y[x]=pts[pts.length-1][1];continue}for(let i=1;i<pts.length;i++)if(pts[i][0]>=x){const a=pts[i-1],b=pts[i],t=(x-a[0])/Math.max(1e-3,b[0]-a[0]);y[x]=a[1]+(b[1]-a[1])*t;break}}return y}
-window.ARK_SPRITEM=function(c,m,OP,on,tth,prs,rnd){let M=OP.__mf;if(M===void 0){try{M=OP.__mf=build(OP)}catch(e){console.warn("[ArkLab] boca fluida (preparo)",e);M=OP.__mf=null}}if(!M)return!1;
+window.ARK_SPRITEM=function(c,m,OP,on,tth,prs,rnd){const _t0=performance.now();let M=OP.__mf;if(M===void 0){try{M=OP.__mf=build(OP)}catch(e){console.warn("[ArkLab] boca fluida (preparo)",e);M=OP.__mf=null}}if(!M)return!1;
  const GA=window.__MGA||1.15,o=Math.max(0,Math.min(1,on*GA)),p=Math.min(1,Math.max(0,prs||0)),r=Math.max(-1,Math.min(1,rnd||0)),S=M.S;
  /* pesos de cada formato (contínuos: com a deformação não existe lábio duplo) */
- const AO=window.__MAO||[.12,.75],g=sst(0,window.__MGO||.45,o)*(1-p)/* v49.67: a boca sai do fechado aos poucos (antes trocava em 1 quadro) */,aO=sst(AO[0],AO[1],o);/* "i/e" e "o/u" nunca fecham a boca toda (nas referências o "i" ainda abre ~5–10%) */let wR=S.round?g*Math.min(window.__MRC||.7,Math.max(0,r)*.85):0,wW=S.wide?g*Math.min(window.__MWC||.5,Math.max(0,-r)*.9+Math.max(0,tth||0)*.2):0;const rest=Math.max(0,g-wR-wW);let wH=S.half?rest*(1-aO):0,wO=rest-wH;
+ const AO=window.__MAO||[.12,.75],g=sst(0,window.__MGO||.45,o)*(1-p)/* v49.67: a boca sai do fechado aos poucos (antes trocava em 1 quadro) */,aO=sst(AO[0],AO[1],o);/* "i/e" e "o/u" nunca fecham a boca toda (nas referências o "i" ainda abre ~5–10%) */let wR=S.round?g*Math.min(window.__MRC||.9,Math.max(0,r)*.85):0,wW=S.wide?g*Math.min(window.__MWC||.8,Math.max(0,-r)*.9+Math.max(0,tth||0)*.2):0;const rest=Math.max(0,g-wR-wW);let wH=S.half?rest*(1-aO):0,wO=rest-wH;
  const ws=[["half",wH],["mouth",wO],["wide",wW],["round",wR]].filter(x=>x[1]>.006&&S[x[0]]);{/* o formato principal manda (como numa boca real), sem apagar a transição */const PW=window.__MPW||1.2;let a0=0,b0=0;ws.forEach(x=>a0+=x[1]);ws.forEach(x=>{x[1]=Math.pow(x[1],PW);b0+=x[1]});ws.forEach(x=>x[1]*=a0/(b0||1))}let tot=0;ws.forEach(x=>tot+=x[1]);/* v49.65: quando a foto-base já mostra os dentes (modelo 2K), o silêncio e o p/b/m usam a boca FECHADA gerada */if(S.closed&&1-tot>.006){ws.push(["closed",1-tot]);tot=1}if(tot<.012)return!0;const w0=Math.max(0,1-tot);
  M.TM&&M.TM.fill(0);const{gw,gh,N,B,BP,E,U,ID,anc,ST,nx,ny}=M,od=ID.data,fade=Math.min(1,tot*6),i2=1/(2*M.sg*M.sg);
  /* formato-alvo deste quadro (v49.64, calibrado pelos vídeos Veo/Google Vids):
     - pontos dos lábios = mistura dos pontos de cada formato, com amplitude maior nas vogais abertas (as referências abrem ~2x mais);
     - largura da boca viva: estica no "i/e" e junta no "o/u" (nas referências a largura varia ~15%, a nossa variava 1–4%) */
  const XG=1+(window.__MXG!=null?window.__MXG:0)*sst(.7,1.25,on*GA),cx=(BP[0][0]+BP[10][0])/2,cy=(BP[0][1]+BP[10][1])/2,mwq=Math.hypot(BP[10][0]-BP[0][0],BP[10][1]-BP[0][1]),
-  SC=g*((window.__MSP!=null?window.__MSP:0)*Math.max(0,-r)-(window.__MSR!=null?window.__MSR:0)*Math.max(0,r));
+  SC=g*((window.__MSP!=null?window.__MSP:.12)*Math.max(0,-r)-(window.__MSR!=null?window.__MSR:.1)*Math.max(0,r));
  const T=BP.map((b,i)=>{let x=0,y=0;for(const[k,w]of ws){x+=w*(S[k].P[i][0]-b[0]);y+=w*(S[k].P[i][1]-b[1])}x=b[0]+x*XG;y=b[1]+y*XG;if(i<40){const dxc=x-cx,dyc=y-cy;x=cx+dxc*(1+SC);y=cy+dyc*(1-SC*.35)}return[x,y]});
  const yU=curve(T,[20,21,22,23,24,25,26,27,28,29,30],gw),yD=curve(T,[20,30,31,32,33,34,35,36,37,38,39],gw);
  /* campo (alvo → imagem) numa malha grossa, separado para o lábio de cima e o de baixo */
@@ -15690,15 +15690,20 @@ window.ARK_SPRITEM=function(c,m,OP,on,tth,prs,rnd){let M=OP.__mf;if(M===void 0){
  /* v49.65: nitidez — a deformação reamostra a boca e deixava a região mais lisa que o resto do rosto; um realce leve (3x3) devolve a textura */
  {const A=window.__MSH!=null?window.__MSH:.7;if(A>0){const sd=M.SH||(M.SH=new Uint8ClampedArray(od.length));sd.set(od);for(let y=1;y<gh-1;y++)for(let x=1;x<gw-1;x++){const j=(y*gw+x)*4;if(!sd[j+3]||M.TM&&M.TM[y*gw+x])continue;for(let k=0;k<3;k++){const c0=sd[j+k],b=(sd[j+k-4]+sd[j+k+4]+sd[j+k-gw*4]+sd[j+k+gw*4])*.25;od[j+k]=c0+A*(c0-b)}}}}
  M.cg.putImageData(ID,0,0);c.save();c.setTransform(1,0,0,1,0,0);c.translate(m.ox,m.oy);c.scale(m.sx,m.sy);c.imageSmoothingQuality="high";c.drawImage(M.cv,0,0,gw,gh,M.rx,M.ry,M.rw,M.rh);c.restore();
- /* MANDÍBULA (v49.64): o queixo desce junto com o lábio de baixo, deformando a própria imagem final (sem emenda de cor).
+ /* v49.68: a boca faz parte do rosto — o queixo e a barba descem juntos com o lábio de baixo, e a boca alarga no "i/e" e arredonda no "o/u" (como nas referências)
+ MANDÍBULA (v49.64): o queixo desce junto com o lábio de baixo, deformando a própria imagem final (sem emenda de cor).
     Nas referências o queixo se move 4–6x mais que no nosso; boca que abre com o queixo parado é o que dava o efeito "3D". */
- try{if(window.ARK_JAW===!0){const lo=[11,12,13,14,15,16,17,18,19];let dl=0;for(const i of lo)dl+=T[i][1]-BP[i][1];dl/=lo.length;const J=dl/M.q*(window.__MJW!=null?window.__MJW:1);
+ try{if(window.ARK_JAW!==!1){const lo=[11,12,13,14,15,16,17,18,19];let dl=0;for(const i of lo)dl+=T[i][1]-BP[i][1];dl/=lo.length;const J=dl/M.q*(window.__MJW!=null?window.__MJW:.6);
   if(J>.4){const sx=m.sx,sy=m.sy,mw0=mwq/M.q,ccx=M.rx+cx/M.q,lipY=M.ry+Math.max(...lo.map(i=>BP[i][1]))/M.q,chin=M.L0chin||M.ry+M.rh,X0=Math.floor(m.ox+(ccx-mw0*1.05)*sx),X1=Math.ceil(m.ox+(ccx+mw0*1.05)*sx),Y0=Math.floor(m.oy+(lipY-mw0*.12)*sy),Y1=Math.ceil(m.oy+(chin+mw0*.55)*sy+J*sy),
    W2=X1-X0,H2=Y1-Y0;if(W2>8&&H2>8&&X0>=0&&Y0>=0&&X1<=c.canvas.width&&Y1<=c.canvas.height){const src=c.getImageData(X0,Y0,W2,H2),sd=src.data,dst=c.createImageData(W2,H2),dd=dst.data,Jp=J*sy,lyO=(lipY-mw0*.02)*sy+m.oy-Y0,chO=(chin)*sy+m.oy-Y0,cxO=ccx*sx+m.ox-X0,hw=mw0*.95*sx,fall=mw0*.45*sy;
     for(let y=0;y<H2;y++){const fy=y<lyO?0:y<lyO+mw0*.18*sy?sst(0,1,(y-lyO)/(mw0*.18*sy)):y<chO?1:1-sst(0,1,(y-chO)/fall);for(let x=0;x<W2;x++){const q=(y*W2+x)*4,gx=Math.exp(-Math.pow((x-cxO)/hw,4)),d=Jp*fy*gx;if(d<.05){dd[q]=sd[q];dd[q+1]=sd[q+1];dd[q+2]=sd[q+2];dd[q+3]=sd[q+3];continue}
      const yy=Math.max(0,y-d),yi=yy|0,f=yy-yi,i0=(yi*W2+x)*4,i1=Math.min(H2-1,yi+1)*W2*4+x*4;for(let k=0;k<4;k++)dd[q+k]=sd[i0+k]*(1-f)+sd[i1+k]*f}}
     c.putImageData(dst,X0,Y0)}}}}catch(e){console.warn("[ArkLab] mandíbula",e);window.ARK_JAW=!1}
- window.__ARKMORPH=(window.__ARKMORPH||0)+1;return!0};
+ window.__ARKMORPH=(window.__ARKMORPH||0)+1;
+ /* v49.68: vídeos longos — se o aparelho estiver lento para a boca em alta resolução (média > 55 ms por quadro nos primeiros quadros),
+    a região da boca passa para a resolução anterior (v49.65), para o vídeo longo não demorar demais; a decisão é tomada logo no começo */
+ try{const dt=performance.now()-_t0;M.nf=(M.nf||0)+1;M.ema=M.ema==null?dt:M.ema*.85+dt*.15;if(!OP.__slow&&M.nf>=12&&M.nf<=40&&M.ema>(window.__MSLOW||55)&&!window.__MROI){OP.__slow=1;OP.__mf=void 0;console.info("[ArkLab] boca: modo leve para vídeo longo ("+M.ema.toFixed(0)+" ms/quadro)")}}catch(e){}
+ return!0};
 }catch(e){console.warn("[ArkLab] v49.63/64 boca fluida",e)}})();
 /* v49.65/66: MODELO DO AVATAR EM 2K — antes de criar as bocas, a foto enviada (ou gerada) vira um retrato 2K nítido da MESMA pessoa,
    no padrão das plataformas de avatar (HeyGen, Google Vids/Veo): lábios levemente entreabertos com os dentes de cima aparecendo,
@@ -16180,7 +16185,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
 </style>
 <script>
 /* v49.57 — PAINEL PREMIUM */
-(function(){try{window.ARK_VERSION="v49.67";
+(function(){try{window.ARK_VERSION="v49.68";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const fx=id=>{try{return byId(id)}catch(e){return null}};
  const on=()=>{try{return localStorage.getItem("ark_dash")!=="0"&&localStorage.getItem("ark_ui_simple")!=="0"}catch(e){return!0}};
