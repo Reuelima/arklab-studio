@@ -2263,6 +2263,7 @@ async function render(o){const ims=await Promise.all(o.srcs.map(loadImg)),reel=o
  /* gravação */
  const vmimes=o.audio?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm"];
  const mime=vmimes.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m));if(!mime)throw new Error(T("Este navegador não consegue gravar vídeo."));
+ if(window.ARK_ENCODE&&window.ARK_FASTVID!==!1){try{const r=await ARK_ENCODE({cv,W:cv.width,H:cv.height,total:dur,fps:30,frame,audio:o.audio||null,onProgress:o.onProgress});const bl=r&&(r instanceof Blob?r:r.blob);if(bl&&bl.size>1e3)return{blob:bl,ext:"mp4"}}catch(e){console.warn("[ArkLab] MP4 rápido indisponível, gravando em tempo real",e&&e.message)}}
  const vs=cv.captureStream(30),tracks=[...vs.getVideoTracks()];let ac=null,src=null;
  if(o.audio){ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const b=ac.createBuffer(1,o.audio.pcm.length,o.audio.rate);b.copyToChannel(o.audio.pcm,0);src=ac.createBufferSource();src.buffer=b;const dst=ac.createMediaStreamDestination();src.connect(dst);tracks.push(...dst.stream.getAudioTracks())}
  frame(0);const rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:7e6,audioBitsPerSecond:128e3}),ch=[];rec.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);const done=new Promise(r=>rec.onstop=r);
@@ -2475,6 +2476,7 @@ async function render(o){const ims=await Promise.all(o.srcs.map(loadImg)),fmt=o.
  const audio=o.voice?mixAudio(P):null;
  const vm=audio?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm"];
  const mime=vm.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m));if(!mime)throw new Error(T("Este navegador não consegue gravar vídeo."));
+ if(window.ARK_ENCODE&&window.ARK_FASTVID!==!1){try{const r=await ARK_ENCODE({cv,W:cv.width,H:cv.height,total:total,fps:30,frame,audio:audio||null,onProgress:o.onProgress,cancel:o.cancel});const bl=r&&(r instanceof Blob?r:r.blob);if(bl&&bl.size>1e3)return{blob:bl,ext:"mp4"}}catch(e){console.warn("[ArkLab] MP4 rápido indisponível, gravando em tempo real",e&&e.message)}}
  const vs=cv.captureStream(30),tracks=[...vs.getVideoTracks()];let ac=null,src=null;
  if(audio){ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const b=ac.createBuffer(1,audio.pcm.length,audio.rate);b.copyToChannel(audio.pcm,0);src=ac.createBufferSource();src.buffer=b;const d=ac.createMediaStreamDestination();src.connect(d);tracks.push(...d.stream.getAudioTracks())}
  frame(0);const rec=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:W*H>1.5e6?8e6:6e6,audioBitsPerSecond:128e3}),ch=[];rec.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);const done=new Promise(r=>rec.onstop=r);
@@ -16252,7 +16254,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
 </style>
 <script>
 /* v49.57 — PAINEL PREMIUM */
-(function(){try{window.ARK_VERSION="v49.70";
+(function(){try{window.ARK_VERSION="v49.71";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const fx=id=>{try{return byId(id)}catch(e){return null}};
  const on=()=>{try{return localStorage.getItem("ark_dash")!=="0"&&localStorage.getItem("ark_ui_simple")!=="0"}catch(e){return!0}};
@@ -16385,7 +16387,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
    Central de Aprendizado, Favoritos e Mais ferramentas. Nenhuma ferramenta foi removida: cada uma vira uma modalidade
    do seu estúdio e continua com os mesmos campos, prompts e modelos. A busca acha todas pelo nome. "☰ Modo clássico" volta ao menu antigo. */
 (function(){try{
- window.ARK_VERSION="v49.70";
+ window.ARK_VERSION="v49.71";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const on=()=>{try{return localStorage.getItem("ark_ui_simple")!=="0"&&localStorage.getItem("ark_nav70")!=="0"}catch(e){return!0}};
  const F=id=>{try{return byId(id)}catch(e){return null}};
@@ -16565,6 +16567,72 @@ body.a7.ark-home .dins,body.a7.ark-home .dstats,body.a7.ark-home #d-earn,body.a7
 body.a7.ark-home .dg{grid-template-columns:1fr!important}
 body.a7 .dh-nav [data-adscroll="d-earn"],body.a7 .dh-nav [data-adscroll="d-viral"]{display:none!important}
 @media (max-width:700px){.a7-hd{padding:18px;gap:12px}.a7-hd .ai{width:48px;height:48px;font-size:26px}.a7-grid,.a7-sgrid{grid-template-columns:1fr}.a7-out{grid-template-columns:1fr 1fr}.a7-out button{font-size:13px;padding:12px}.a7-gr{grid-template-columns:1fr 1fr}.a7-gr small{display:none}.a7-steps li{font-size:12px}}
+</style>
+<script id="v4971-criacao-rapida">
+/* v49.71 — CRIAÇÃO RÁPIDA EM JANELA: ao abrir uma ferramenta, uma janela pede só o essencial (fotos, texto, formato e
+   quantidade) e cria na hora, com os ajustes padrão. "Ajustar todos os detalhes" fecha a janela e mostra o passo a passo
+   completo, como antes. A janela usa os campos reais da ferramenta (mesmo envio de fotos, mesmos prompts e modelos). */
+(function(){try{
+ window.ARK_VERSION="v49.71";
+ const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const on=()=>{try{return localStorage.getItem("ark_ui_simple")!=="0"&&localStorage.getItem("ark_nav70")!=="0"&&localStorage.getItem("ark_pop")!=="0"}catch(e){return!0}};
+ const M=s=>document.querySelector("#main "+s);
+ let openFor="",shown={},poll=null;
+ function okTool(){try{const f=state&&state.f;return!!(f&&!f.custom&&f.inputs&&f.inputs.length&&typeof route!=="undefined"&&route===f.id&&M(".px-form")&&M('[data-act="generate"]'))}catch(e){return!1}}
+ function pick(f){const req=f.inputs.filter(i=>i.required!==!1&&i.type!=="chips"),opt=f.inputs.filter(i=>i.required===!1&&i.type!=="chips");const L=[...req];
+  if(!req.some(i=>i.type==="image")){const oi=opt.find(i=>i.type==="image");oi&&L.unshift(oi)}const ot=opt.find(i=>i.type==="text");ot&&L.filter(i=>i.type==="text").length<2&&L.push(ot);return f.inputs.filter(i=>L.includes(i))}
+ const nFiles=k=>{try{return(state.files[k]||[]).length}catch(e){return 0}};
+ function chipsSel(k,lab){const c=M(`[data-chips="${k}"]`);if(!c)return"";const bs=[...c.querySelectorAll("[data-val]")];if(bs.length<2)return"";return`<label class="a8-f"><span>${E(T(lab))}</span><select data-a8chip="${k}">${bs.map(b=>`<option value="${E(b.dataset.val)}" ${b.classList.contains("on")?"selected":""}>${E(b.textContent.trim().replace(/\s+/g," "))}</option>`).join("")}</select></label>`}
+ function html(f){const ins=pick(f),btn=M('[data-act="generate"]');
+  return`<div class="a8-box" role="dialog" aria-modal="true" aria-label="${E(T("Criação rápida"))}"><div class="a8-h"><span class="a8-i">${f.icon||"✨"}</span><div><b>${E(T(f.name))}</b><small>${E(T("Criação rápida: só o essencial"))}</small></div><button class="a8-x" data-a8="close" aria-label="${E(T("Fechar"))}">✕</button></div>
+  <div class="a8-b">${ins.map(i=>i.type==="image"?`<div class="a8-f"><span>${E(T(i.label))}${i.required===!1&&!/opcional/i.test(T(i.label))?` <em>${E(T("opcional"))}</em>`:""}</span><button class="a8-up" data-a8up="${E(i.key)}"><b>📤</b><span data-a8n="${E(i.key)}">${nFiles(i.key)?`✅ ${nFiles(i.key)} ${E(T(nFiles(i.key)>1?"imagens":"imagem"))}`:E(T("Enviar imagem"))}</span></button></div>`
+   :`<label class="a8-f"><span>${E(T(i.label))}${i.required===!1&&!/opcional/i.test(T(i.label))?` <em>${E(T("opcional"))}</em>`:""}</span><textarea data-a8t="${E(i.key)}" rows="${i.area?3:1}" placeholder="${E(T(i.placeholder||""))}">${E((M(`[data-text="${i.key}"]`)||{}).value||"")}</textarea></label>`).join("")}
+   <div class="a8-row">${chipsSel("__ratio","Formato")}${chipsSel("__count","Quantidade")}${chipsSel("__ebfmt","Formato da página")}</div></div>
+  <div class="a8-ft"><button class="a8-adv" data-a8="adv">⚙️ ${E(T("Ajustar todos os detalhes"))}</button><button class="a8-go" data-a8="go">✨ ${E((btn&&btn.textContent.trim())||T("Criar agora"))}</button></div>
+  <label class="a8-nv"><input type="checkbox" data-a8="never"> ${E(T("Abrir sempre no modo completo"))}</label></div>`}
+ function openPop(){if(!okTool())return;const f=state.f;close(!0);const w=document.createElement("div");w.id="a8-pop";w.innerHTML=html(f);document.body.appendChild(w);document.body.classList.add("a8-on");openFor=f.id;shown[f.id]=1;
+  clearInterval(poll);poll=setInterval(()=>{if(!document.getElementById("a8-pop"))return clearInterval(poll);document.querySelectorAll("[data-a8n]").forEach(sp=>{const n=nFiles(sp.dataset.a8n),t=n?`✅ ${n} ${T(n>1?"imagens":"imagem")}`:T("Enviar imagem");sp.textContent!==t&&(sp.textContent=t)})},400);
+  setTimeout(()=>{const x=w.querySelector("textarea,button.a8-up");x&&x.focus()},60)}
+ function close(silent){const w=document.getElementById("a8-pop");w&&w.remove();document.body.classList.remove("a8-on");clearInterval(poll)}
+ function btnBar(){const b=M(".a7-mode");if(!b||!okTool())return;if(!b.querySelector(".a8-open")){const x=document.createElement("button");x.className="a8-open";x.dataset.a8="open";x.textContent="⚡ "+T("Criação rápida");b.appendChild(x)}}
+ function check(){try{if(!okTool()){if(document.getElementById("a8-pop")&&(typeof route==="undefined"||route!==openFor))close();return}btnBar();if(on()&&!shown[state.f.id]&&!document.getElementById("a8-pop"))openPop()}catch(e){}}
+ const _go=go;go=function(r){if(typeof r==="string"&&r!==openFor){close();shown={}}return _go.apply(this,arguments)};
+ let tm=null;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(check,150)}).observe(document.getElementById("main")||document.body,{childList:!0,subtree:!1});
+ setInterval(check,1200);
+ document.addEventListener("input",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.a8t!=null){const r=M(`[data-text="${t.dataset.a8t}"]`);if(r){r.value=t.value;r.dispatchEvent(new Event("input",{bubbles:!0}))}}});
+ document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset){if(t.dataset.a8chip){const b=M(`[data-chips="${t.dataset.a8chip}"] [data-val="${CSS.escape(t.value)}"]`);b&&b.click()}if(t.dataset.a8==="never"){try{localStorage.setItem("ark_pop",t.checked?"0":"1")}catch(x){}}}});
+ document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
+  if(t.id==="a8-pop"){close();return}
+  const up=t.closest("[data-a8up]");if(up){e.preventDefault();const k=up.dataset.a8up,i=M(`input[type=file][data-file="${k}"]:not([capture])`)||M(`input[type=file][data-file="${k}"]`);i&&i.click();return}
+  const a=t.closest("[data-a8]");if(!a||a.tagName==="INPUT")return;const k=a.dataset.a8;e.preventDefault();
+  if(k==="close"||k==="adv"){close();if(k==="adv")try{(M(".px-fgrid")||{}).scrollIntoView&&M(".px-fgrid").scrollIntoView({behavior:"smooth",block:"start"})}catch(x){}return}
+  if(k==="open"){openPop();return}
+  if(k==="go"){const f=state.f;for(const i of f.inputs){if(i.required===!1||i.type==="chips")continue;if(i.type==="image"&&!nFiles(i.key)){toast(T("Envie")+": "+T(i.label));return}if(i.type==="text"){const r=M(`[data-text="${i.key}"]`);if(r&&!r.value.trim()){toast(T("Preencha")+": "+T(i.label));const q=document.querySelector(`[data-a8t="${i.key}"]`);q&&q.focus();return}}}
+   close();const g=M('[data-act="generate"]');if(g){g.click();setTimeout(()=>{const r=document.getElementById("results");r&&r.scrollIntoView({behavior:"smooth",block:"start"})},200)}}});
+ document.addEventListener("keydown",e=>{e.key==="Escape"&&document.getElementById("a8-pop")&&close()});
+ try{Object.assign(TR,{"Criação rápida":["Quick create","Creación rápida"],"Criação rápida: só o essencial":["Quick create: just the essentials","Creación rápida: solo lo esencial"],"Enviar imagem":["Upload image","Subir imagen"],"imagem":["image","imagen"],"imagens":["images","imágenes"],"opcional":["optional","opcional"],"Ajustar todos os detalhes":["Adjust every detail","Ajustar todos los detalles"],"Criar agora":["Create now","Crear ahora"],"Abrir sempre no modo completo":["Always open the full mode","Abrir siempre en modo completo"],"Formato":["Format","Formato"],"Quantidade":["Quantity","Cantidad"],"Formato da página":["Page format","Formato de página"],"Envie":["Upload","Sube"],"Preencha":["Fill in","Completa"]})}catch(e){}
+}catch(e){console.warn("[ArkLab] v49.71 criação rápida",e)}})();
+</script>
+<style id="v4971-criacao-rapida-css">
+#a8-pop{position:fixed;inset:0;z-index:9000;background:rgba(15,10,30,.55)!important;display:flex;align-items:center;justify-content:center;padding:18px}
+#a8-pop .a8-box{width:min(560px,100%);max-height:calc(100vh - 36px);overflow:auto;background:var(--card,#fff);color:var(--text);border-radius:22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);display:flex;flex-direction:column}
+#a8-pop .a8-h{display:flex;align-items:center;gap:12px;padding:18px 20px 10px}
+#a8-pop .a8-i{font-size:26px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:var(--soft,rgba(124,58,237,.08));flex:none}
+#a8-pop .a8-h b{display:block;font-size:17px}#a8-pop .a8-h small{color:var(--muted);font-size:12.5px}
+#a8-pop .a8-x{margin-left:auto;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--muted);width:36px;height:36px;border-radius:10px}
+#a8-pop .a8-b{display:flex;flex-direction:column;gap:12px;padding:8px 20px 6px}
+#a8-pop .a8-f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}
+#a8-pop .a8-f em{font-style:normal;font-weight:600;color:var(--muted);font-size:11.5px}
+#a8-pop textarea,#a8-pop select{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg,#fff);color:inherit;font:500 14px inherit;resize:vertical}
+#a8-pop .a8-up{display:flex;align-items:center;gap:10px;border:1.5px dashed #a855f7;border-radius:14px;padding:14px;background:rgba(168,85,247,.06);color:inherit;font:700 14px inherit;cursor:pointer;text-align:left}
+#a8-pop .a8-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#a8-pop .a8-ft{display:flex;gap:10px;padding:14px 20px 8px;flex-wrap:wrap}
+#a8-pop .a8-adv{flex:1;min-width:160px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:14px;padding:12px;font:700 13px inherit;cursor:pointer}
+#a8-pop .a8-go{flex:1.4;min-width:180px;border:0;border-radius:14px;padding:12px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font:800 14px inherit;cursor:pointer;box-shadow:0 12px 26px -14px rgba(124,58,237,.8)}
+#a8-pop .a8-nv input{width:auto!important;height:auto!important;margin:0!important;flex:none}
+#a8-pop .a8-nv{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;color:var(--muted);padding:2px 20px 16px;cursor:pointer}
+.a7-mode .a8-open{margin-left:auto;border:0;border-radius:999px;padding:7px 14px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font:800 12.5px inherit;cursor:pointer}
+@media (max-width:600px){#a8-pop{align-items:flex-end;padding:0}#a8-pop .a8-box{border-radius:22px 22px 0 0;max-height:92vh}}
 </style>
 </body>
 </html>
