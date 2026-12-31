@@ -16254,7 +16254,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
 </style>
 <script>
 /* v49.57 — PAINEL PREMIUM */
-(function(){try{window.ARK_VERSION="v49.74";
+(function(){try{window.ARK_VERSION="v49.75";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const fx=id=>{try{return byId(id)}catch(e){return null}};
  const on=()=>{try{return localStorage.getItem("ark_dash")!=="0"&&localStorage.getItem("ark_ui_simple")!=="0"}catch(e){return!0}};
@@ -16387,7 +16387,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
    Central de Aprendizado, Favoritos e Mais ferramentas. Nenhuma ferramenta foi removida: cada uma vira uma modalidade
    do seu estúdio e continua com os mesmos campos, prompts e modelos. A busca acha todas pelo nome. "☰ Modo clássico" volta ao menu antigo. */
 (function(){try{
- window.ARK_VERSION="v49.74";
+ window.ARK_VERSION="v49.75";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const on=()=>{try{return localStorage.getItem("ark_ui_simple")!=="0"&&localStorage.getItem("ark_nav70")!=="0"}catch(e){return!0}};
  const F=id=>{try{return byId(id)}catch(e){return null}};
@@ -16575,10 +16575,10 @@ body.a7 .dh-nav [data-adscroll="d-earn"],body.a7 .dh-nav [data-adscroll="d-viral
    imagens sendo criadas em tela cheia, pode parar a geração e criar de novo. Os campos são os da própria ferramenta
    (mesmo envio de fotos, prompts e modelos). */
 (function(){try{
- window.ARK_VERSION="v49.74";
+ window.ARK_VERSION="v49.75";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
- const on=()=>LSg("ark_ui_simple")!=="0"&&LSg("ark_nav70")!=="0"&&LSg("ark_pop")!=="0";
+ const on=()=>LSg("ark_ui_simple")!=="0"&&LSg("ark_nav70")!=="0"&&LSg("ark_pop")==="1";/* v49.75: popup de criação desligado (formulário volta à página); ligar só com ark_pop=1 */
  const M=s=>document.querySelector("#main "+s);
  let openFor="",shown={},poll=null,tab=LSg("ark_poptab")==="full"?"full":"simple",ph=null,ph2=null;
  function okTool(){try{const f=state&&state.f;return!!(f&&!f.custom&&f.inputs&&f.inputs.length&&typeof route!=="undefined"&&route===f.id&&document.querySelector(".px-form")&&document.querySelector('[data-act="generate"]'))}catch(e){return!1}}
@@ -16673,7 +16673,7 @@ body.a8-res #main #results{grid-template-columns:repeat(auto-fill,minmax(260px,1
 /* v49.73 — ACESSO COM CÓDIGO NO E-MAIL: o login pede o e-mail, o servidor envia um código de 6 dígitos (vale 5 minutos,
    uso único) e só com o código certo a sessão é aberta. O painel do administrador passa a enviar a sessão junto da senha. */
 (function(){try{
- window.ARK_VERSION="v49.74";
+ window.ARK_VERSION="v49.75";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  let OTP=null,tick=null;/* {email, at} */
  const left=()=>OTP?Math.max(0,60-Math.floor((Date.now()-OTP.at)/1000)):0;
@@ -16706,7 +16706,7 @@ body.a8-res #main #results{grid-template-columns:repeat(auto-fill,minmax(260px,1
 <script id="v4974-estudios">
 /* v49.74 — Estúdio de Locução entra como estúdio em "Vídeos e avatares" (33 ambientes) e descrições mais claras em ferramentas de nomes parecidos. */
 (function(){try{
- window.ARK_VERSION="v49.74";
+ window.ARK_VERSION="v49.75";
  try{const F=CATEGORIES.flatMap(c=>c.features),set=(id,d)=>{const f=F.find(x=>x.id===id);f&&(f.desc=d)};
   set("img2prompt","Gera um prompt pronto (detalhado, curto ou para vídeo) para recriar a imagem em outra IA.");
   set("ab-test","Só texto: headlines e textos de anúncio para testar A/B, sem gerar imagem.")}catch(e){}
