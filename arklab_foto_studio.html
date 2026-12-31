@@ -16254,7 +16254,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
 </style>
 <script>
 /* v49.57 — PAINEL PREMIUM */
-(function(){try{window.ARK_VERSION="v49.73";
+(function(){try{window.ARK_VERSION="v49.74";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const fx=id=>{try{return byId(id)}catch(e){return null}};
  const on=()=>{try{return localStorage.getItem("ark_dash")!=="0"&&localStorage.getItem("ark_ui_simple")!=="0"}catch(e){return!0}};
@@ -16387,7 +16387,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
    Central de Aprendizado, Favoritos e Mais ferramentas. Nenhuma ferramenta foi removida: cada uma vira uma modalidade
    do seu estúdio e continua com os mesmos campos, prompts e modelos. A busca acha todas pelo nome. "☰ Modo clássico" volta ao menu antigo. */
 (function(){try{
- window.ARK_VERSION="v49.73";
+ window.ARK_VERSION="v49.74";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const on=()=>{try{return localStorage.getItem("ark_ui_simple")!=="0"&&localStorage.getItem("ark_nav70")!=="0"}catch(e){return!0}};
  const F=id=>{try{return byId(id)}catch(e){return null}};
@@ -16414,6 +16414,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
   {id:"avatar",g:"videos",ic:"🗣️",n:"Estúdio de Avatar",d:"Avatar falante com a boca sincronizada",t:["avatar-falante"]},
   {id:"veditor",g:"videos",ic:"✂️",n:"Editor de Vídeos PRO",d:"Edite seu vídeo com IA e crie cortes",t:["video-editor","ai-clips"]},
   {id:"vsl",g:"videos",ic:"🎥",n:"Estúdio de VSL",d:"Carta de vendas em vídeo de 3 a 6 minutos",t:["vsl"]},
+  {id:"locucao",g:"videos",ic:"🎙️",n:"Estúdio de Locução",d:"Locuções com vozes de IA, em vários idiomas e estilos",t:[],x:["voice-studio"]},
   {id:"anuncios",g:"vendas",ic:"📣",n:"Criador de Anúncios PRO",d:"Ângulos, ganchos, banners, roteiros e variações A/B",t:["ad-angles","quick-product-ad","quick-promo","invite-ad","banner","ab-test","ad-script","vehicle-ad","realestate-ad"]},
   {id:"afiliados",g:"vendas",ic:"🤝",n:"Estúdio de Afiliados",d:"Shopee e TikTok Shop: foto, UGC, vídeo, anúncio e descrição",t:["seo"],x:["product-photo","ugc","oneimg-video","quick-product-ad","captions"]},
   {id:"ofertas",g:"vendas",ic:"🏷️",n:"Estúdio de Ofertas",d:"Encartes, ofertas, preço e pôsteres",t:["supermarket","retail-premium","pharmacy","poster"]},
@@ -16439,7 +16440,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
  const ofTool={};S.forEach(s=>s.t.forEach(t=>{ofTool[t]||(ofTool[t]=s.id)}));
  const OUT=[["produtos","📸","Criar uma foto profissional"],["vvendas","🎬","Criar um vídeo para vender"],["afiliados","🤝","Divulgar um produto"],["anuncios","📣","Criar um anúncio"],["social","📱","Criar conteúdo para redes sociais"],["ebooks","📘","Criar um e-book"],["identidade","💎","Criar uma identidade visual"]];
  const MAP={marketing:"vendas",renda:"aprender"};
- const PSEUDO={guide:{id:"guide",icon:"📘",name:"Guia rápido",desc:"Como usar o ArkLab AI passo a passo"},assistant:{id:"assistant",icon:"💬",name:"Assistente IA",desc:"Converse e a IA escolhe a ferramenta e cria para você"}};
+ const PSEUDO={"voice-studio":{id:"voice-studio",icon:"🎙️",name:"Estúdio de Locução",desc:"Locuções com vozes de IA, em vários idiomas e estilos"},guide:{id:"guide",icon:"📘",name:"Guia rápido",desc:"Como usar o ArkLab AI passo a passo"},assistant:{id:"assistant",icon:"💬",name:"Assistente IA",desc:"Converse e a IA escolhe a ferramenta e cria para você"}};
  const tools=s=>s.t.map(F).filter(Boolean),xtr=s=>(s.x||[]).map(id=>F(id)||PSEUDO[id]).filter(Boolean);
  const brief=()=>{try{return window.ARK_BRIEF&&ARK_BRIEF.active()}catch(e){return null}};
  const visS=s=>{const b=brief();return!b||s.t.some(t=>b.has(t))||(s.x||[]).some(t=>b.has(t))};
@@ -16574,7 +16575,7 @@ body.a7 .dh-nav [data-adscroll="d-earn"],body.a7 .dh-nav [data-adscroll="d-viral
    imagens sendo criadas em tela cheia, pode parar a geração e criar de novo. Os campos são os da própria ferramenta
    (mesmo envio de fotos, prompts e modelos). */
 (function(){try{
- window.ARK_VERSION="v49.73";
+ window.ARK_VERSION="v49.74";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  const on=()=>LSg("ark_ui_simple")!=="0"&&LSg("ark_nav70")!=="0"&&LSg("ark_pop")!=="0";
@@ -16672,7 +16673,7 @@ body.a8-res #main #results{grid-template-columns:repeat(auto-fill,minmax(260px,1
 /* v49.73 — ACESSO COM CÓDIGO NO E-MAIL: o login pede o e-mail, o servidor envia um código de 6 dígitos (vale 5 minutos,
    uso único) e só com o código certo a sessão é aberta. O painel do administrador passa a enviar a sessão junto da senha. */
 (function(){try{
- window.ARK_VERSION="v49.73";
+ window.ARK_VERSION="v49.74";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  let OTP=null,tick=null;/* {email, at} */
  const left=()=>OTP?Math.max(0,60-Math.floor((Date.now()-OTP.at)/1000)):0;
@@ -16701,6 +16702,16 @@ body.a8-res #main #results{grid-template-columns:repeat(auto-fill,minmax(260px,1
  try{const l=document.getElementById("login");l&&!l.classList.contains("hidden")&&paint()}catch(e){}
  try{Object.assign(TR,{"Receber código de acesso":["Get access code","Recibir código de acceso"],"Digite o e-mail da sua compra. Vamos enviar um código de acesso para ele.":["Enter the email you bought with. We'll send an access code to it.","Escribe el correo de tu compra. Te enviaremos un código de acceso."],"Enviamos um código de 6 dígitos para":["We sent a 6-digit code to","Enviamos un código de 6 dígitos a"],"Ele vale por 5 minutos.":["It's valid for 5 minutes.","Es válido por 5 minutos."],"Trocar e-mail":["Change email","Cambiar correo"],"Reenviar em":["Resend in","Reenviar en"],"Reenviar código":["Resend code","Reenviar código"],"Enviando…":["Sending…","Enviando…"],"Não foi possível enviar o código.":["Couldn't send the code.","No se pudo enviar el código."],"Código enviado.":["Code sent.","Código enviado."],"Digite os 6 números do código.":["Enter the 6 digits of the code.","Escribe los 6 números del código."],"Entrar no Estúdio":["Enter the Studio","Entrar al Estudio"]})}catch(e){}
 }catch(e){console.warn("[ArkLab] v49.73 código de acesso",e)}})();
+</script>
+<script id="v4974-estudios">
+/* v49.74 — Estúdio de Locução entra como estúdio em "Vídeos e avatares" (33 ambientes) e descrições mais claras em ferramentas de nomes parecidos. */
+(function(){try{
+ window.ARK_VERSION="v49.74";
+ try{const F=CATEGORIES.flatMap(c=>c.features),set=(id,d)=>{const f=F.find(x=>x.id===id);f&&(f.desc=d)};
+  set("img2prompt","Gera um prompt pronto (detalhado, curto ou para vídeo) para recriar a imagem em outra IA.");
+  set("ab-test","Só texto: headlines e textos de anúncio para testar A/B, sem gerar imagem.")}catch(e){}
+ try{Object.assign(TR,{"Gera um prompt pronto (detalhado, curto ou para vídeo) para recriar a imagem em outra IA.":["Creates a ready prompt (detailed, short or for video) to recreate the image in another AI.","Crea un prompt listo (detallado, corto o para video) para recrear la imagen en otra IA."],"Só texto: headlines e textos de anúncio para testar A/B, sem gerar imagem.":["Text only: headlines and ad copy for A/B testing, no image generated.","Solo texto: titulares y textos de anuncio para pruebas A/B, sin generar imagen."],"Locuções com vozes de IA, em vários idiomas e estilos":["AI voiceovers in several languages and styles","Locuciones con voces de IA, en varios idiomas y estilos"]})}catch(e){}
+}catch(e){console.warn("[ArkLab] v49.74",e)}})();
 </script>
 </body>
 </html>
