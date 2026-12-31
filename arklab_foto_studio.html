@@ -503,7 +503,7 @@ Escreva o texto final com início, desenvolvimento e encerramento. Faça-o fluir
       <button class="btn-login" data-act="admin-login">Entrar no painel</button>
       <p class="login-footer" style="margin-top:16px"><button class="linkbtn" data-act="back-login" style="color:#A068FF">← Voltar</button></p>
     </div>
-  `)}async function adminCall(action,data={}){const r=await AUTH.call(action,{adminEmail:AUTH.session?.email,password:adminPw,...data});if(!r.ok)throw new Error(r.error||"Erro");return r}async function adminLoad(){try{adminClients=(await adminCall("admin_list")).clients||[],renderAdmin()}catch(e){adminPw="",renderAdminLogin(e.message)}}const fmtDate=s=>{if(!s)return"—";const d=new Date(s);return isNaN(d)?"—":d.toLocaleDateString("pt-BR")},fmtDateTime=s=>{if(!s)return"—";const d=new Date(s);return isNaN(d)?"—":d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})},isExpired=c=>c.validade?new Date(c.validade+"T23:59:59")<new Date:!1;function renderAdmin(){const q=adminFilter.toLowerCase(),list=adminClients.filter(c=>!q||c.email.includes(q)||String(c.nome||"").toLowerCase().includes(q)),ativos=adminClients.filter(c=>c.status==="ativo"&&!isExpired(c)).length;showLogin(`
+  `)}async function adminCall(action,data={}){const r=await AUTH.call(action,{adminEmail:AUTH.session?.email,token:AUTH.session?.token,deviceId:deviceId(),password:adminPw,...data});if(!r.ok)throw new Error(r.error||"Erro");return r}async function adminLoad(){try{adminClients=(await adminCall("admin_list")).clients||[],renderAdmin()}catch(e){adminPw="",renderAdminLogin(e.message)}}const fmtDate=s=>{if(!s)return"—";const d=new Date(s);return isNaN(d)?"—":d.toLocaleDateString("pt-BR")},fmtDateTime=s=>{if(!s)return"—";const d=new Date(s);return isNaN(d)?"—":d.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})},isExpired=c=>c.validade?new Date(c.validade+"T23:59:59")<new Date:!1;function renderAdmin(){const q=adminFilter.toLowerCase(),list=adminClients.filter(c=>!q||c.email.includes(q)||String(c.nome||"").toLowerCase().includes(q)),ativos=adminClients.filter(c=>c.status==="ativo"&&!isExpired(c)).length;showLogin(`
     <div class="admin-wrap">
       <div class="admin">
       <div class="admin-top"><div><h2>🔐 Clientes e acessos</h2><p style="color:var(--muted)">${esc(CONFIG.appName)}</p></div>
@@ -16254,7 +16254,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
 </style>
 <script>
 /* v49.57 — PAINEL PREMIUM */
-(function(){try{window.ARK_VERSION="v49.72";
+(function(){try{window.ARK_VERSION="v49.73";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const fx=id=>{try{return byId(id)}catch(e){return null}};
  const on=()=>{try{return localStorage.getItem("ark_dash")!=="0"&&localStorage.getItem("ark_ui_simple")!=="0"}catch(e){return!0}};
@@ -16387,7 +16387,7 @@ body.ark-dash.ark-tool #main [data-act="generate"]{border-radius:14px!important}
    Central de Aprendizado, Favoritos e Mais ferramentas. Nenhuma ferramenta foi removida: cada uma vira uma modalidade
    do seu estúdio e continua com os mesmos campos, prompts e modelos. A busca acha todas pelo nome. "☰ Modo clássico" volta ao menu antigo. */
 (function(){try{
- window.ARK_VERSION="v49.72";
+ window.ARK_VERSION="v49.73";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const on=()=>{try{return localStorage.getItem("ark_ui_simple")!=="0"&&localStorage.getItem("ark_nav70")!=="0"}catch(e){return!0}};
  const F=id=>{try{return byId(id)}catch(e){return null}};
@@ -16574,7 +16574,7 @@ body.a7 .dh-nav [data-adscroll="d-earn"],body.a7 .dh-nav [data-adscroll="d-viral
    imagens sendo criadas em tela cheia, pode parar a geração e criar de novo. Os campos são os da própria ferramenta
    (mesmo envio de fotos, prompts e modelos). */
 (function(){try{
- window.ARK_VERSION="v49.72";
+ window.ARK_VERSION="v49.73";
  const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const LSg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  const on=()=>LSg("ark_ui_simple")!=="0"&&LSg("ark_nav70")!=="0"&&LSg("ark_pop")!=="0";
@@ -16668,5 +16668,39 @@ body.a8-res #main #results{grid-template-columns:repeat(auto-fill,minmax(260px,1
 @keyframes a8s{to{transform:rotate(360deg)}}
 @media (max-width:600px){#a8-pop{align-items:flex-end;padding:0}#a8-pop .a8-box{border-radius:22px 22px 0 0;max-height:94vh}.a8-bar{flex-direction:column;align-items:stretch}.a8-ba button{flex:1}}
 </style>
+<script id="v4973-acesso-codigo">
+/* v49.73 — ACESSO COM CÓDIGO NO E-MAIL: o login pede o e-mail, o servidor envia um código de 6 dígitos (vale 5 minutos,
+   uso único) e só com o código certo a sessão é aberta. O painel do administrador passa a enviar a sessão junto da senha. */
+(function(){try{
+ window.ARK_VERSION="v49.73";
+ const T=s=>{try{return I18N.t(s)}catch(e){return s}},E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ let OTP=null,tick=null;/* {email, at} */
+ const left=()=>OTP?Math.max(0,60-Math.floor((Date.now()-OTP.at)/1000)):0;
+ function paint(){const card=document.querySelector("#login .login-centered-card");if(!card)return;const em=card.querySelector("#login-email"),bt=card.querySelector('[data-act="login"]');if(!em||!bt)return;
+  const sub=card.querySelector(".sub");
+  if(!OTP){bt.textContent=T("Receber código de acesso");sub&&(sub.textContent=T("Digite o e-mail da sua compra. Vamos enviar um código de acesso para ele."));return}
+  em.value=OTP.email;em.style.display="none";sub&&(sub.innerHTML=E(T("Enviamos um código de 6 dígitos para"))+" <b>"+E(OTP.email)+"</b>. "+E(T("Ele vale por 5 minutos.")));
+  if(!card.querySelector("#login-code")){em.insertAdjacentHTML("afterend",`<input id="login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="text-align:center;letter-spacing:10px;font-size:24px;font-weight:800"><div class="ark-otp-l" style="display:flex;justify-content:space-between;gap:10px;margin:2px 0 14px;font-size:13px"><button class="linkbtn" data-act="otp-change" style="color:#A068FF;background:none;border:0;cursor:pointer">← ${E(T("Trocar e-mail"))}</button><button class="linkbtn" data-act="otp-resend" style="color:#A068FF;background:none;border:0;cursor:pointer"></button></div>`)}
+  bt.textContent=T("Entrar no Estúdio");const rs=card.querySelector('[data-act="otp-resend"]');const n=left();rs&&(rs.disabled=n>0,rs.textContent=n>0?T("Reenviar em")+" "+n+"s":T("Reenviar código"),rs.style.opacity=n>0?.5:1);
+  clearInterval(tick);if(n>0)tick=setInterval(()=>{const r=document.querySelector('[data-act="otp-resend"]');if(!r)return clearInterval(tick);const k=left();r.disabled=k>0;r.textContent=k>0?T("Reenviar em")+" "+k+"s":T("Reenviar código");r.style.opacity=k>0?.5:1;k||clearInterval(tick)},1000);
+  setTimeout(()=>{const c=document.getElementById("login-code");c&&c.focus()},30)}
+ const _rl=renderLogin;renderLogin=function(){const r=_rl.apply(this,arguments);try{paint()}catch(e){console.warn("[ArkLab] código",e)}return r};
+ async function call(a,d){let r;for(let k=0;k<4;k++){r=await AUTH.call(a,d);if(!(r.busy||/ocupado/i.test(r.error||"")))break;await new Promise(z=>setTimeout(z,1500*(k+1)))}return r}
+ async function ask(email,btn){btn&&(btn.disabled=!0,btn.textContent=T("Enviando…"));try{const r=await call("otp_request",{email,deviceId:deviceId(),lang:I18N.lang});if(!r.ok){if(r.wait&&OTP&&OTP.email===email)return renderLogin(r.error);return renderLogin(r.error||T("Não foi possível enviar o código."))}OTP={email,at:Date.now()};renderLogin("",r.msg||T("Código enviado."))}catch(e){renderLogin(T("Não foi possível conectar ao servidor. Verifique sua internet."))}}
+ doLogin=async function(){const btn=document.querySelector('[data-act="login"]');
+  if(!OTP){const email=(($("#login-email")||{}).value||"").trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email))return renderLogin(T("Digite um e-mail válido."));return ask(email,btn)}
+  const email=OTP.email,code=(($("#login-code")||{}).value||"").replace(/\D/g,"");if(code.length!==6)return renderLogin(T("Digite os 6 números do código."));
+  btn&&(btn.disabled=!0,btn.textContent=T("Verificando…"));
+  try{const r=await call("login",{email,code,deviceId:deviceId(),deviceName:deviceName(),lang:I18N.lang});if(!r.ok){/expirado|bloqueado por excesso/i.test(r.error||"")&&(OTP.at=0);return renderLogin(r.error||T("Acesso negado."))}
+   OTP=null;r.user&&r.user.lang&&!I18N.userPicked()&&I18N.set(r.user.lang,!1);store.set("studio_last_email",email);AUTH.session={email,token:r.token,user:r.user};startApp()}catch(e){renderLogin(T("Não foi possível conectar ao servidor. Verifique sua internet."))}};
+ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-act]");if(!t)return;
+  if(t.dataset.act==="otp-change"){e.preventDefault();OTP=null;renderLogin();return}
+  if(t.dataset.act==="otp-resend"){e.preventDefault();if(!OTP||left()>0)return;ask(OTP.email,t)}},!0);
+ document.addEventListener("keydown",e=>{e.key==="Enter"&&e.target&&e.target.id==="login-code"&&doLogin()});
+ document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="login-code"){const v=t.value.replace(/\D/g,"").slice(0,6);t.value!==v&&(t.value=v);v.length===6&&doLogin()}});
+ try{const l=document.getElementById("login");l&&!l.classList.contains("hidden")&&paint()}catch(e){}
+ try{Object.assign(TR,{"Receber código de acesso":["Get access code","Recibir código de acceso"],"Digite o e-mail da sua compra. Vamos enviar um código de acesso para ele.":["Enter the email you bought with. We'll send an access code to it.","Escribe el correo de tu compra. Te enviaremos un código de acceso."],"Enviamos um código de 6 dígitos para":["We sent a 6-digit code to","Enviamos un código de 6 dígitos a"],"Ele vale por 5 minutos.":["It's valid for 5 minutes.","Es válido por 5 minutos."],"Trocar e-mail":["Change email","Cambiar correo"],"Reenviar em":["Resend in","Reenviar en"],"Reenviar código":["Resend code","Reenviar código"],"Enviando…":["Sending…","Enviando…"],"Não foi possível enviar o código.":["Couldn't send the code.","No se pudo enviar el código."],"Código enviado.":["Code sent.","Código enviado."],"Digite os 6 números do código.":["Enter the 6 digits of the code.","Escribe los 6 números del código."],"Entrar no Estúdio":["Enter the Studio","Entrar al Estudio"]})}catch(e){}
+}catch(e){console.warn("[ArkLab] v49.73 código de acesso",e)}})();
+</script>
 </body>
 </html>
